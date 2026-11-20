@@ -147,8 +147,8 @@ async function renderExercise(id) {
       <button class="btn" id="save" title="Ctrl+S">💾 Lưu</button>
       <button class="btn" id="resetCode">↺ File gốc</button>
       ${STATIC ? '' : `<button class="btn" id="reload" title="Đọc lại file sau khi sửa trong VS Code">⟳ Tải lại</button>
-      <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">VS Code</a>
-      <button class="btn" id="solution">🔑 Lời giải</button>`}
+      <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">VS Code</a>`}
+      <button class="btn" id="solution" title="Lời giải tham khảo: mở sau khi bạn pass bài, hoặc sau 5 lần chạy fail">🔑 Lời giải</button>
       <span class="spacer"></span>
       <span class="hint-line" id="sizeInfo"></span>
       <button class="btn icon" id="toggleLesson" title="Ẩn / hiện bài học">📖</button>
@@ -323,13 +323,33 @@ function setupEditor(ex) {
     window.open(url, 'mini-ops');
   };
   if (!STATIC) document.getElementById('vscode').onclick = () => save();
-  if (!STATIC) document.getElementById('solution').onclick = async () => {
-    if (!ex.canUnlock && !(current.progress && (current.progress.done || current.progress.fails >= 5))) {
-      return flash('Lời giải mở sau khi bạn pass bài, hoặc sau 5 lần chạy fail.');
+  document.getElementById('solution').onclick = async () => {
+    // On the demo a Playwright exercise cannot be run (so never passed): its solution is open, with a nudge.
+    const demoOnly = STATIC && ex.file !== 'work.ts';
+    const unlocked = demoOnly || ex.canUnlock || (current.progress && (current.progress.done || current.progress.fails >= 5));
+    if (!unlocked) {
+      const fails = current.progress?.fails ?? 0;
+      return flash(`🔒 Lời giải mở sau khi bạn pass bài, hoặc sau 5 lần chạy fail (bạn đã fail ${fails}/5 lần).`);
     }
-    if (!confirm('Xem lời giải tham khảo? Hãy thử tự làm trước, vì bạn học được nhiều nhất khi tự sửa lỗi.')) return;
-    const { solution } = await api(`/api/exercise/${ex.id}/solution`, {});
-    document.getElementById('result').innerHTML = `<div class="section"><h4>🔑 Lời giải tham khảo</h4><pre><code>${esc(solution)}</code></pre></div>`;
+    const question = demoOnly
+      ? 'Bài Playwright này không chạy được trên bản demo. Xem lời giải tham khảo? Hãy thử tự viết trước, rồi so sánh.'
+      : 'Xem lời giải tham khảo? Hãy thử tự làm trước, vì bạn học được nhiều nhất khi tự sửa lỗi.';
+    if (!confirm(question)) return;
+    try {
+      const { solution } = await api(`/api/exercise/${ex.id}/solution`, {});
+      showResultTab('result');
+      document.getElementById('result').innerHTML = `<div class="section"><h4>🔑 Lời giải tham khảo</h4>
+        <p class="muted">Đây là một cách làm đúng, không phải cách duy nhất. Hãy so sánh với code của bạn và tìm chỗ khác nhau.</p>
+        <pre><code>${esc(solution)}</code></pre>
+        <button class="btn" id="useSolution">📋 Chép vào editor</button></div>`;
+      document.getElementById('useSolution').onclick = () => {
+        if (!confirm('Thay code trong editor bằng lời giải? Code hiện tại của bạn sẽ mất.')) return;
+        code.value = solution; paint();
+      };
+      reveal();
+    } catch (error) {
+      flash(error.message);
+    }
   };
 
   async function doRun(headed) {
@@ -392,7 +412,9 @@ function reveal() {
 
 function flash(text) {
   const el = document.getElementById('result');
-  el.insertAdjacentHTML('afterbegin', `<div class="section flash">✔ ${esc(text)}</div>`);
+  // A tick only for plain confirmations; messages that bring their own icon (🔒, ⚠…) keep it.
+  const mark = /^[\p{L}\p{N}]/u.test(text) ? '✔ ' : '';
+  el.insertAdjacentHTML('afterbegin', `<div class="section flash">${mark}${esc(text)}</div>`);
   reveal();
   setTimeout(() => el.querySelector('.flash')?.remove(), 2500);
 }

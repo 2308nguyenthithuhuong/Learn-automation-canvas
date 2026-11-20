@@ -74,7 +74,7 @@ export async function staticApi(path, body) {
         code: store.get(codeKey, ex.code),
         progress: progressAll()[id] ?? null,
         solution: null,
-        canUnlock: false,
+        canUnlock: !!(progressAll()[id]?.done || (progressAll()[id]?.fails ?? 0) >= 5),
         history: [],
         workspacePath: null,
         reference: [],
@@ -107,7 +107,14 @@ export async function staticApi(path, body) {
       return progress;
     }
     if (action === 'run') throw Object.assign(new Error(STATIC_RUN_NOTICE.title), { staticRun: true });
-    if (action === 'solution') throw new Error('Bản demo không có lời giải. Lời giải mở trên bản chạy local, sau khi bạn pass bài.');
+    if (action === 'solution') {
+      const p = progressAll()[id];
+      const open = ex.file !== 'work.ts' || p?.done || (p?.fails ?? 0) >= 5;
+      if (!open) throw new Error('🔒 Lời giải mở sau khi bạn pass bài, hoặc sau 5 lần chạy fail.');
+      if (!ex.solution) throw new Error('Bài này không có lời giải tham khảo.');
+      setProgress(id, (q) => { q.solutionUnlocked = true; });
+      return { solution: ex.solution };
+    }
   }
   throw new Error(`Bản demo không hỗ trợ: ${route}`);
 }

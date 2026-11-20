@@ -54,7 +54,7 @@ Bản demo có và không có (nhóm A **chạy được ngay trong trình duy�
 |---|---|
 | Lộ trình, bài học, đề bài, luật, danh sách kiểm tra ẩn | Chạy test Playwright của nhóm B/C (▶ Chạy hiện hướng dẫn cài trên máy) |
 | ▶ Chạy bài nhóm A ngay trong trình duyệt | Type-check TypeScript |
-| Editor (code lưu trong `localStorage` của trình duyệt) | Tài khoản, lịch sử chạy, lời giải |
+| Editor (code lưu trong `localStorage` của trình duyệt) · 🔑 Lời giải (nhóm A: sau khi pass hoặc 5 lần fail; nhóm B/C: mở sau khi xác nhận) | Tài khoản, lịch sử chạy |
 | Câu hỏi hiểu bài (chấm ngay trên trình duyệt) | Kiểm tra ẩn, screenshot, trace |
 | Mini Ops tại `/app/`, với kịch bản truyền qua URL (ví dụ `/app/?entry=grid&rows=1&blankMs=2000`) | |
 

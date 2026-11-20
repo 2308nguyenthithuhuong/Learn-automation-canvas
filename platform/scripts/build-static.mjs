@@ -2,7 +2,8 @@
 //   /            the learning UI in static mode (lessons, editor saved to localStorage, quizzes)
 //   /app/        Mini Ops, the mock application, served under a base path
 //   /data/       catalog.json + ex/<id>.json, generated from exercises/
-// Reference solutions and hidden tests are NOT copied: they only exist on the local platform.
+// Reference solutions ship too (they are public in the repo anyway); the UI opens them after a
+// pass or 5 failed runs, as the local platform does.
 // Plain Node, no dependencies:  node platform/scripts/build-static.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,9 +66,10 @@ const catalog = modules.map((m) => {
       scenario: meta.scenario ?? {},
       lesson: read(path.join(folder, 'lesson.md')) ?? '',
       code: read(path.join(folder, 'starter.ts')) ?? '',
+      solution: read(path.join(folder, 'solution.ts')),
       visibleSpec: read(path.join(folder, 'visible.spec.ts')),
       // Category A runs inside the page in the demo, so it needs its hidden tests and the sandbox
-      // module too. Reference solutions are never copied.
+      // module too.
       hiddenSpec: meta.file === 'work.ts' ? read(path.join(folder, 'hidden.spec.ts')) : undefined,
       sandbox: meta.file === 'work.ts' && /sandbox/.test([read(path.join(folder, 'starter.ts')), read(path.join(folder, 'visible.spec.ts')), read(path.join(folder, 'hidden.spec.ts'))].join(' ')) ? read(path.join(ROOT, 'practice-kit', 'kit', 'utils', 'sandbox.ts')) : undefined,
       checksRaw: meta.file === 'work.ts' ? (meta.checks ?? []) : undefined,
