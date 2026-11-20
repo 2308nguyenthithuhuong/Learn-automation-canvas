@@ -1,0 +1,21 @@
+{
+  "id": "B3-04",
+  "module": "B3",
+  "kind": "I",
+  "title": "press('Enter'): submit khi form không có nút",
+  "summary": "Bước password không có nút nào. Submit bằng phím Enter với locator.press() hoặc page.keyboard.press().",
+  "commands": [
+    { "name": "locator.press(key)", "cat": "B" },
+    { "name": "page.keyboard.press(key)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "login", "login": "enterOnly" },
+  "rules": {
+    "require": [
+      { "pattern": "press\\(\\s*['\"`]Enter['\"`]", "vi": "Phải submit bằng press('Enter')." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner", "via": "enter" }, "min": 1, "vi": "learner đăng nhập bằng phím Enter." }
+  ]
+}

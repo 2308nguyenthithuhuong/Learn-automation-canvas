@@ -1,0 +1,27 @@
+{
+  "id": "B2-03",
+  "module": "B2",
+  "kind": "I",
+  "title": "getByRole với name và exact",
+  "summary": "Tìm heading của trang và nút \"Actions\" theo role; dùng exact để không lẫn với nút \"Row actions\".",
+  "commands": [
+    { "name": "page.getByRole(role, { name })", "cat": "B" },
+    { "name": "{ exact: true }", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "getByRole\\(\\s*['\"`]heading['\"`]", "vi": "Phải tìm tiêu đề trang bằng getByRole('heading', ...)." },
+      { "pattern": "getByRole\\(\\s*['\"`]button['\"`]", "vi": "Phải tìm nút bằng getByRole('button', ...)." },
+      { "pattern": "exact:\\s*true", "vi": "Phải dùng { exact: true } cho tên nút \"Actions\"." }
+    ],
+    "forbid": [
+      { "pattern": "\\.locator\\(", "vi": "Bài này luyện getByRole: không dùng CSS selector." },
+      { "pattern": "\\.(first|last|nth)\\(", "vi": "Không chọn theo vị trí (.first/.last/.nth): hãy làm cho tên khớp đúng một nút." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "toolbarActions", "min": 1, "max": 1, "vi": "Nút \"Actions\" của thanh công cụ đã được bấm đúng một lần." }
+  ]
+}

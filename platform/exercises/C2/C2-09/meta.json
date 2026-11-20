@@ -1,0 +1,29 @@
+{
+  "id": "C2-09",
+  "module": "C2",
+  "kind": "I",
+  "title": "Di chuột, cuộn canvas và tránh popover che nút",
+  "summary": "Đọc popover của cột 'Active Stage', đưa chuột ra chỗ khác để popover đóng, bấm Export, rồi cuộn canvas xuống và sang phải để chụp phần bị ẩn.",
+  "commands": [
+    { "name": "locator.hover()", "cat": "B" },
+    { "name": "page.mouse.move(x, y)", "cat": "B" },
+    { "name": "page.mouse.wheel(dx, dy)", "cat": "B" },
+    { "name": "parkPointer(page)", "cat": "C" },
+    { "name": "attachStepShot(page, step, name)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "popover": true, "wide": true, "rows": 30 },
+  "rules": {
+    "require": [
+      { "pattern": "mouse\\.wheel\\(", "vi": "Phải cuộn canvas bằng page.mouse.wheel(dx, dy)." },
+      { "pattern": "mouse\\.move\\(|parkPointer\\(", "vi": "Phải đưa chuột ra khỏi tiêu đề cột (page.mouse.move hoặc parkPointer) trước khi bấm Export." }
+    ],
+    "forbid": [{ "pattern": "force\\s*:\\s*true", "vi": "Không dùng { force: true } để 'ép' click xuyên qua popover: người dùng thật không làm được vậy." }]
+  },
+  "checks": [
+    { "type": "event", "name": "exportClicked", "vi": "Nút Export đã thật sự được bấm." },
+    { "type": "event", "name": "scrolledDown", "vi": "Canvas đã được cuộn xuống." },
+    { "type": "event", "name": "scrolledRight", "vi": "Canvas đã được cuộn sang phải." },
+    { "type": "attachment", "pattern": "^step-\\d+", "vi": "Có screenshot bằng chứng đặt tên theo step (attachStepShot)." }
+  ]
+}

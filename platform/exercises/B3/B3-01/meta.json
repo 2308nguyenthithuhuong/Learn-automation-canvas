@@ -1,0 +1,23 @@
+{
+  "id": "B3-01",
+  "module": "B3",
+  "kind": "I",
+  "title": "click(): sang bước mật khẩu",
+  "summary": "Trang đăng nhập có hai bước. Bấm \"Next\" để từ bước username sang bước password.",
+  "commands": [
+    { "name": "locator.click()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "login" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.click\\(", "vi": "Phải bấm nút \"Next\" bằng .click()." }
+    ],
+    "forbid": [
+      { "pattern": "press\\(\\s*['\"`]Enter", "vi": "Bài này luyện click: đừng submit bằng phím Enter." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner" }, "min": 1, "vi": "Người dùng learner đã đăng nhập thành công." }
+  ]
+}

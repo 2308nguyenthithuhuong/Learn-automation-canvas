@@ -1,0 +1,21 @@
+{
+  "id": "A1-05",
+  "module": "A1",
+  "kind": "I",
+  "title": "Rẽ nhánh với if / else và toán tử ba ngôi",
+  "summary": "Viết orderSuffix(type) trả SO/PO/PR và báo lỗi với loại lạ; viết itemLabel(count) bằng toán tử ba ngôi.",
+  "commands": [
+    { "name": "if / else if / else", "cat": "A" },
+    { "name": "điều_kiện ? a : b", "cat": "A" },
+    { "name": "throw new Error(...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\bif\\s*\\(", "vi": "orderSuffix phải dùng `if (...)`." },
+      { "pattern": "\\belse\\b", "vi": "orderSuffix phải có nhánh `else`." },
+      { "pattern": "throw\\s+new\\s+Error\\(", "vi": "Loại đơn lạ phải báo lỗi bằng `throw new Error(...)`." },
+      { "pattern": "\\?[^?:;.]+:", "vi": "itemLabel phải dùng toán tử ba ngôi `điều_kiện ? a : b`." }
+    ]
+  }
+}

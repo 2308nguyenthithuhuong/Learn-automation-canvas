@@ -1,0 +1,31 @@
+{
+  "id": "B3-08",
+  "module": "B3",
+  "kind": "I",
+  "title": "dblclick(), chuột phải và hover()",
+  "summary": "Trên dashboard: double-click mở một hàng, chuột phải mở context menu \"Show Actions\", hover funnel để hiện tooltip.",
+  "commands": [
+    { "name": "locator.dblclick()", "cat": "B" },
+    { "name": "locator.click({ button: 'right' })", "cat": "B" },
+    { "name": "locator.hover()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.dblclick\\(", "vi": "Phải mở hàng bằng .dblclick()." },
+      { "pattern": "button:\\s*['\"`]right['\"`]", "vi": "Phải mở context menu bằng click({ button: 'right' })." },
+      { "pattern": "\\.hover\\(", "vi": "Phải hiện tooltip bằng .hover()." }
+    ],
+    "forbid": [
+      { "pattern": "dispatchEvent\\(", "vi": "Thao tác như người dùng thật: không dispatchEvent." },
+      { "pattern": "page\\.mouse\\.", "vi": "Bài này dùng thao tác trên locator, không dùng page.mouse." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "Sales Orders", "order": "SO-10002" }, "min": 1, "vi": "Hàng SO-10002 của widget Sales Orders đã được mở bằng double-click." },
+    { "type": "event", "name": "contextMenu", "match": { "widget": "Purchase Orders", "order": "PO-20001" }, "min": 1, "vi": "Context menu đã được mở trên hàng PO-20001." },
+    { "type": "event", "name": "showActions", "match": { "widget": "Purchase Orders", "order": "PO-20001" }, "min": 1, "vi": "\"Show Actions\" đã được bấm cho PO-20001." },
+    { "type": "event", "name": "tooltip", "match": { "widget": "Sales Orders Archive" }, "min": 1, "vi": "Tooltip của funnel \"Sales Orders Archive\" đã hiện." }
+  ]
+}

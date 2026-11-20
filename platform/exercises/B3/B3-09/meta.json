@@ -1,0 +1,50 @@
+{
+  "id": "B3-09",
+  "module": "B3",
+  "kind": "I",
+  "title": "keyboard.press('Escape'): đóng modal và mất rule chưa lưu",
+  "summary": "Nhấn Escape trong Advanced Filter đóng cả modal và bỏ rule chưa lưu. Chứng minh điều đó, rồi thêm lại rule và lưu.",
+  "commands": [
+    { "name": "page.keyboard.press('Escape')", "cat": "B" },
+    { "name": "expect(locator).toBeHidden()", "cat": "B" },
+    { "name": "expect(locator).toHaveCount(0)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "filter" },
+  "rules": {
+    "require": [
+      { "pattern": "keyboard\\.press\\(\\s*['\"`]Escape['\"`]", "vi": "Phải đóng modal bằng page.keyboard.press('Escape')." }
+    ],
+    "forbid": [
+      { "pattern": "name:\\s*['\"`]Cancel['\"`]", "vi": "Bài này luyện phím Escape: không bấm nút Cancel." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "filterSaved", "min": 1, "max": 1, "vi": "Bộ lọc chỉ được lưu một lần (sau khi thêm lại rule)." },
+    { "type": "lastEvent", "name": "filterSaved", "match": { "rules": [{ "property": "Plant", "operator": "Is", "value": ["B200"] }] }, "vi": "Bộ lọc được lưu với đúng một rule: Plant Is B200." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong hộp thoại Advanced Filter, bạn đã thêm một rule nhưng chưa bấm Save, rồi nhấn Escape. Điều gì xảy ra?",
+      "options": [
+        "Chỉ danh sách gợi ý (nếu đang mở) bị đóng, modal vẫn còn",
+        "Modal đóng lại và rule được tự động lưu",
+        "Modal đóng lại và rule chưa lưu bị bỏ đi",
+        "Không có gì xảy ra, vì Escape chỉ có tác dụng trong ô nhập"
+      ],
+      "answer": 2,
+      "why": "Mini Ops gắn Escape ở cấp document: nó đóng cả modal và bỏ mọi thay đổi chưa lưu. Mở lại funnel sẽ thấy 0 rule."
+    },
+    {
+      "q": "Một spec cần đóng một dropdown bên trong modal bằng Escape rồi bấm Save. Rủi ro là gì và kiểm tra thế nào?",
+      "options": [
+        "Không có rủi ro, Escape luôn chỉ đóng phần tử nhỏ nhất",
+        "Escape có thể đóng cả modal và làm mất dữ liệu; sau khi nhấn hãy kiểm tra modal vẫn hiển thị (toBeVisible) trước khi đi tiếp",
+        "Escape làm trình duyệt thoát khỏi trang",
+        "Phải dùng locator.press('Escape') thì modal mới không đóng"
+      ],
+      "answer": 1,
+      "why": "Phím Escape được xử lý theo cách app tự định nghĩa. Đừng giả định — sau khi nhấn, khẳng định trạng thái mình mong đợi (modal còn hay đã đóng) để lỗi lộ ra đúng chỗ."
+    }
+  ]
+}

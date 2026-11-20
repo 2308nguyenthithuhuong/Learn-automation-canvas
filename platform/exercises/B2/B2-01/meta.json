@@ -1,0 +1,26 @@
+{
+  "id": "B2-01",
+  "module": "B2",
+  "kind": "I",
+  "title": "CSS selector: tag, class và id",
+  "summary": "Dùng page.locator(css) để đếm widget theo tên tag, đếm dòng phân trang theo class và bấm nút Export theo id.",
+  "commands": [
+    { "name": "page.locator(css)", "cat": "B" },
+    { "name": "expect(locator).toHaveCount(n)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "locator\\(\\s*['\"`]app-widget-container['\"`]", "vi": "Phải tìm widget bằng selector tag `app-widget-container`." },
+      { "pattern": "locator\\(\\s*['\"`]\\.pagination__info['\"`]", "vi": "Phải tìm dòng phân trang bằng selector class `.pagination__info`." },
+      { "pattern": "locator\\(\\s*['\"`]#Action_export['\"`]", "vi": "Phải tìm nút Export bằng selector id `#Action_export`." }
+    ],
+    "forbid": [
+      { "pattern": "getBy\\w+\\(", "vi": "Bài này luyện CSS selector: chưa dùng getByRole/getByText." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "export", "min": 1, "max": 1, "vi": "Nút Export đã được bấm đúng một lần." }
+  ]
+}

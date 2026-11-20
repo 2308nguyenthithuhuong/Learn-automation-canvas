@@ -1,0 +1,36 @@
+{
+  "id": "C2-01",
+  "module": "C2",
+  "kind": "I",
+  "title": "Canvas nằm ở đâu? — boundingBox()",
+  "summary": "Đọc vị trí và kích thước của canvas, in ra log, rồi kiểm tra chiều cao đúng 8 hàng × 25px.",
+  "commands": [
+    { "name": "locator.boundingBox()", "cat": "B" },
+    { "name": "console.log", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid" },
+  "rules": {
+    "require": [
+      { "pattern": "boundingBox\\(", "vi": "Phải đọc toạ độ bằng boundingBox()." },
+      { "pattern": "console\\.log\\(", "vi": "Phải in kết quả ra log bằng console.log." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "\"height\"\\s*:\\s*200", "vi": "Log của test có in đối tượng box với height = 200 (in bằng JSON.stringify(box))." }
+  ],
+  "quiz": [
+    {
+      "q": "Canvas có box = { x: 40, y: 230, width: 700, height: 200 }. Tâm của hàng 0 (hàng dữ liệu đầu tiên) nằm quanh y bằng bao nhiêu?",
+      "options": ["y ≈ 230 + 12.5", "y ≈ 230 + 100", "y ≈ 230 − 30, vì phải trừ hàng tiêu đề"],
+      "answer": 0,
+      "why": "Tiêu đề cột là bảng HTML nằm PHÍA TRÊN canvas, nên mép trên của canvas là mép trên của hàng 0. Mỗi hàng cao 25px, tâm hàng 0 ở khoảng +12.5px."
+    },
+    {
+      "q": "Vì sao không dùng locator.dblclick() trực tiếp trên canvas để mở một hàng?",
+      "options": ["Vì Playwright không cho click vào canvas", "Vì locator.dblclick() bấm vào TÂM phần tử, mà tâm canvas không nhất thiết là hàng mình muốn", "Vì canvas không có bounding box"],
+      "answer": 1,
+      "why": "Phần tử canvas chỉ có một tâm. Muốn trúng một hàng cụ thể thì phải tự tính toạ độ của hàng đó."
+    }
+  ]
+}

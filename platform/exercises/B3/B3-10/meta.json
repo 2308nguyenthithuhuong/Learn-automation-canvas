@@ -1,0 +1,28 @@
+{
+  "id": "B3-10",
+  "module": "B3",
+  "kind": "I",
+  "title": "isVisible() và isEditable(): chỉ điền khi còn sửa được",
+  "summary": "Trang \"Quick Access Login\" hiện ô username đã điền sẵn nhưng bị khoá. Chỉ điền khi ô còn sửa được, rồi đăng nhập bằng Sign On.",
+  "commands": [
+    { "name": "locator.isVisible()", "cat": "B" },
+    { "name": "locator.isEditable()", "cat": "B" },
+    { "name": "expect(locator).toBeDisabled()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "login", "login": "sso" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.isEditable\\(\\)", "vi": "Phải hỏi ô username còn sửa được không bằng isEditable()." },
+      { "pattern": "\\.isVisible\\(\\)", "vi": "Phải hỏi trang Quick Access có đang hiện không bằng isVisible()." }
+    ],
+    "forbid": [
+      { "pattern": "force:\\s*true", "vi": "Không dùng { force: true } để ép điền vào ô bị khoá." },
+      { "pattern": "evaluate\\(", "vi": "Không sửa DOM bằng evaluate: thao tác như người dùng." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner", "via": "sso" }, "min": 1, "vi": "learner đăng nhập qua trang Quick Access (Sign On)." },
+    { "type": "stdout", "pattern": "username editable: false", "vi": "Console in ra \"username editable: false\"." }
+  ]
+}

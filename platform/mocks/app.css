@@ -1,0 +1,84 @@
+/* Mini Ops — the practice "application under test". Plain CSS, enterprise-dashboard look. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 "Segoe UI", Arial, sans-serif; color: #1f2933; background: #f3f5f8; }
+a { color: #0b5cad; }
+button { font: inherit; cursor: pointer; }
+button[disabled] { cursor: not-allowed; opacity: .55; }
+
+.shell-header { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 16px; background: #0b2e4f; color: #fff; }
+.shell-header__brand { font-weight: 600; letter-spacing: .3px; }
+app-main-navigation { display: flex; gap: 12px; }
+app-main-navigation a { color: #cfe3f7; text-decoration: none; }
+app-main-navigation a.active { color: #fff; border-bottom: 2px solid #4fb0ff; }
+.shell-header__spacer { flex: 1; }
+main { padding: 16px; }
+
+.btn { border: 1px solid #b7c2cf; background: #fff; border-radius: 4px; padding: 5px 12px; }
+.btn-primary { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+.btn-outline-secondary { background: #fff; color: #33475b; }
+.icon-btn { border: 1px solid #b7c2cf; background: #fff; border-radius: 4px; width: 30px; height: 28px; }
+
+/* Widgets */
+.widget-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+app-widget-container { display: block; background: #fff; border: 1px solid #d5dde6; border-radius: 6px; padding: 10px 12px; position: relative; }
+.widget-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.widget-header__title { font-weight: 600; flex: 1; }
+.widget-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.widget-table td, .widget-table th { border-bottom: 1px solid #eef1f4; padding: 4px 6px; text-align: left; }
+.widget-table tr.row:hover { background: #f0f6fd; }
+.pagination__info { color: #61758a; font-size: 12px; margin-top: 6px; }
+
+/* Overlays */
+.backdrop { position: fixed; inset: 0; background: rgba(15, 30, 45, .35); z-index: 1050; display: flex; align-items: flex-start; justify-content: center; padding-top: 70px; }
+.modal-card { background: #fff; border-radius: 8px; min-width: 520px; max-width: 760px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.modal-card__header { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #e3e8ee; }
+.modal-card__title { font-weight: 600; flex: 1; }
+.modal-card__body { padding: 14px 16px; }
+.modal-card__footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid #e3e8ee; }
+.context-menu { position: fixed; z-index: 1100; background: #fff; border: 1px solid #c9d3dd; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 4px 0; min-width: 150px; }
+.context-menu a { display: block; padding: 6px 12px; text-decoration: none; color: #1f2933; }
+.context-menu a:hover { background: #eef5fc; }
+.tooltip { position: absolute; z-index: 1080; background: #1f2933; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+.action-menu__item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 4px; }
+.action-menu__item:hover { background: #eef5fc; }
+.action-menu__locked { color: #8795a1; padding: 8px 10px; }
+
+/* Login */
+.login-card { width: 380px; margin: 80px auto; background: #fff; border: 1px solid #d5dde6; border-radius: 8px; padding: 24px; }
+.login-card h1 { font-size: 20px; margin: 0 0 16px; }
+.login-card label { display: block; margin: 10px 0 4px; font-weight: 600; }
+.login-card input { width: 100%; padding: 7px 9px; border: 1px solid #b7c2cf; border-radius: 4px; font: inherit; }
+.login-card input[disabled] { background: #eef1f4; }
+.login-card .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.login-error { color: #b42318; margin-top: 10px; }
+
+/* Advanced filter */
+.rule-entry { display: grid; grid-template-columns: 220px 130px 1fr 34px; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px dashed #e3e8ee; }
+.property-selector__typeahead { position: relative; }
+.property-selector__typeahead input, .rule-entry__comparison input[type="text"] { width: 100%; padding: 5px 8px; border: 1px solid #b7c2cf; border-radius: 4px; font: inherit; }
+.typeahead-single__options { position: absolute; z-index: 5; left: 0; right: 0; background: #fff; border: 1px solid #c9d3dd; border-radius: 4px; max-height: 180px; overflow: auto; }
+.typeahead-single__options--item__label { padding: 5px 8px; cursor: pointer; }
+.typeahead-single__options--item__label:hover { background: #eef5fc; }
+.dropdown { position: relative; }
+.dropdown-menu { position: absolute; z-index: 6; background: #fff; border: 1px solid #c9d3dd; border-radius: 4px; min-width: 130px; padding: 4px 0; }
+.dropdown-item { display: block; padding: 5px 10px; cursor: pointer; }
+.dropdown-item:hover { background: #eef5fc; }
+.checkbox-list label { display: block; padding: 2px 0; }
+.select-all { color: #61758a; font-size: 12px; }
+.filter-summary { font-size: 12px; color: #0b5cad; }
+
+/* Canvas grid */
+.grid-layout { display: grid; grid-template-columns: 1fr 330px; gap: 16px; align-items: start; }
+.grid-toolbar { display: flex; gap: 8px; margin-bottom: 6px; position: relative; }
+.data-table { position: relative; overflow: hidden; border: 1px solid #d5dde6; }
+table.table-header { border-collapse: collapse; table-layout: fixed; background: #f7f9fb; }
+table.table-header th { width: 140px; height: 30px; text-align: left; padding: 0 8px; border-right: 1px solid #e3e8ee; font-weight: 600; font-size: 13px; position: relative; }
+.popover { position: absolute; z-index: 20; top: -70px; left: 0; width: 260px; background: #fffbe6; border: 1px solid #e0c96b; border-radius: 4px; padding: 8px 10px; font-weight: 400; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.data-table__skeleton { height: 200px; background: repeating-linear-gradient(180deg, #eef1f4 0 20px, #fff 20px 25px); }
+.canvas-sheet canvas { display: block; }
+.details-panel { background: #fff; border: 1px solid #d5dde6; border-radius: 6px; }
+.details-panel__header { padding: 10px 12px; border-bottom: 1px solid #e3e8ee; font-weight: 600; }
+.details-panel table { width: 100%; border-collapse: collapse; }
+.details-panel th, .details-panel td { text-align: left; padding: 5px 12px; border-bottom: 1px solid #f0f3f6; font-size: 13px; }
+.details-panel th { color: #61758a; font-weight: 500; width: 45%; }
+.empty-state { padding: 30px; color: #61758a; text-align: center; }

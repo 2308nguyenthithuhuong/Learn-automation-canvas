@@ -1,0 +1,26 @@
+{
+  "id": "A1-06",
+  "module": "A1",
+  "kind": "T",
+  "title": "Tổng hợp: mã đơn hàng test theo quy ước",
+  "summary": "Viết orderNumber(run, index, type) tạo mã `<run><index><SO|PO|PR|ST>TST`, báo lỗi với loại đơn lạ hoặc số thứ tự không hợp lệ.",
+  "commands": [
+    { "name": "const / let", "cat": "A" },
+    { "name": "template literal", "cat": "A" },
+    { "name": "=== / && / ||", "cat": "A" },
+    { "name": "if / else, ternary", "cat": "A" },
+    { "name": "throw new Error(...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "`[^`]*\\$\\{[^`]*`", "vi": "Mã đơn phải được ghép bằng template literal." },
+      { "pattern": "throw\\s+new\\s+Error\\(", "vi": "Đầu vào không hợp lệ phải báo lỗi bằng `throw new Error(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "[^=!<>]==[^=]|!=[^=]", "vi": "Không dùng `==` hay `!=` — luôn dùng `===` và `!==`." },
+      { "pattern": "\\bvar\\s", "vi": "Không dùng `var`." }
+    ]
+  },
+  "consecutive": 2
+}

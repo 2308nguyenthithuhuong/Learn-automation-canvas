@@ -1,0 +1,25 @@
+{
+  "id": "C2-04",
+  "module": "C2",
+  "kind": "I",
+  "title": "Xác minh cú click qua DOM",
+  "summary": "Sau khi double-click canvas, chờ details panel thật sự gọi tên một hàng (không phải 'Please select a row' hay 'Loading…') rồi mới đọc giá trị.",
+  "commands": [
+    { "name": "expect.poll(fn).toMatch(regex)", "cat": "B" },
+    { "name": "locator.textContent()", "cat": "B" },
+    { "name": "regex lookahead (?!…)", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "panelDelayMs": 1500 },
+  "rules": {
+    "require": [{ "pattern": "expect\\s*\\.\\s*poll\\(", "vi": "Phải chờ bằng expect.poll(...) trên tiêu đề panel." }],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: chờ theo điều kiện, không chờ theo giờ." },
+      { "pattern": "SO-10002", "vi": "Không viết cứng mã đơn: bài này phải tự đọc mã từ panel sau khi panel đã sẵn sàng." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 1 }, "vi": "Hàng 1 đã được mở." },
+    { "type": "stdout", "pattern": "opened SO-10002", "vi": "Log in ra đúng mã đơn đọc được: \"opened SO-10002\"." }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@fixtures": ["./kit/fixtures.ts"],
+      "@utils/*": ["./kit/utils/*"],
+      "@env": ["./kit/env.ts"],
+      "@work": ["./runs/current/work.ts"]
+    }
+  },
+  "include": ["playwright.config.ts", "kit/**/*.ts"]
+}

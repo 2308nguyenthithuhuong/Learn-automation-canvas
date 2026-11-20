@@ -1,0 +1,20 @@
+{
+  "id": "C2-02",
+  "module": "C2",
+  "kind": "D",
+  "title": "Debug: double-click vào tâm canvas",
+  "summary": "Grid chỉ còn 1 hàng; locator.dblclick() bấm vào tâm canvas, rơi vào vùng trống. Sửa bằng toạ độ của hàng 0.",
+  "commands": [
+    { "name": "locator.dblclick()", "cat": "B" },
+    { "name": "page.mouse.dblclick(x, y)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "rows": 1 },
+  "rules": {
+    "require": [{ "pattern": "mouse\\.dblclick\\(", "vi": "Phải double-click bằng page.mouse.dblclick(x, y) tại hàng 0." }],
+    "forbid": [{ "pattern": "canvas\\.dblclick\\(", "vi": "Không double-click trực tiếp lên locator canvas (nó bấm vào tâm)." }]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 0 }, "vi": "Hàng 0 (SO-10001) đã được mở." }
+  ]
+}

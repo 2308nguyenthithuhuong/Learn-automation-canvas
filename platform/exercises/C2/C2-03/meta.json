@@ -1,0 +1,28 @@
+{
+  "id": "C2-03",
+  "module": "C2",
+  "kind": "I",
+  "title": "Double-click đúng hàng bằng toạ độ",
+  "summary": "Dùng page.mouse.dblclick với công thức toạ độ để mở hàng 0 rồi hàng 2 của canvas grid.",
+  "commands": [
+    { "name": "locator.boundingBox()", "cat": "B" },
+    { "name": "page.mouse.dblclick(x, y)", "cat": "B" },
+    { "name": "CANVAS_ROW_HEIGHT", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid" },
+  "rules": {
+    "require": [
+      { "pattern": "mouse\\.dblclick\\(", "vi": "Phải double-click bằng page.mouse.dblclick(x, y)." },
+      { "pattern": "boundingBox\\(", "vi": "Phải lấy toạ độ canvas bằng boundingBox()." }
+    ],
+    "forbid": [
+      { "pattern": "openGridRow|openFirstRow", "vi": "Bài này luyện cơ chế thô: không dùng helper openGridRow/openFirstRow." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 0 }, "vi": "Hàng 0 (SO-10001) đã được mở." },
+    { "type": "event", "name": "rowOpened", "match": { "row": 2 }, "vi": "Hàng 2 (SO-10003) đã được mở." },
+    { "type": "event", "name": "bareCanvasClick", "max": 0, "min": 0, "vi": "Không có cú double-click nào rơi vào vùng trống của canvas." }
+  ]
+}

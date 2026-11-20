@@ -1,0 +1,23 @@
+{
+  "id": "B3-07",
+  "module": "B3",
+  "kind": "I",
+  "title": "check(): chọn nhiều giá trị trong một rule",
+  "summary": "Thêm rule Plant (multi-select) và tick hai giá trị A301, A310 bằng check(); kiểm tra bộ đếm \"Select All (2/4)\".",
+  "commands": [
+    { "name": "locator.check()", "cat": "B" },
+    { "name": "getByRole('checkbox', { name })", "cat": "B" },
+    { "name": "expect(locator).toBeChecked()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "filter" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.check\\(", "vi": "Phải tick checkbox bằng .check()." },
+      { "pattern": "toBeChecked\\(", "vi": "Phải kiểm tra checkbox đã được tick bằng toBeChecked()." }
+    ]
+  },
+  "checks": [
+    { "type": "lastEvent", "name": "filterSaved", "match": { "rules": [{ "property": "Plant", "operator": "Is", "value": ["A301", "A310"] }] }, "vi": "Bộ lọc được lưu với đúng một rule: Plant Is A301, A310." }
+  ]
+}

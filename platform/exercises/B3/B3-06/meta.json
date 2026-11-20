@@ -1,0 +1,38 @@
+{
+  "id": "B3-06",
+  "module": "B3",
+  "kind": "D",
+  "title": "Debug: fill() không mở typeahead",
+  "summary": "Spec dùng fill() cho ô property nên danh sách gợi ý không bao giờ mở và click option bị timeout. Đọc log, sửa, giải thích.",
+  "commands": [
+    { "name": "fill vs pressSequentially", "cat": "B" },
+    { "name": "đọc log timeout của click()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "filter" },
+  "rules": {
+    "require": [
+      { "pattern": "property\\.pressSequentially\\(", "vi": "Ô property phải được gõ bằng property.pressSequentially()." }
+    ],
+    "forbid": [
+      { "pattern": "property\\.fill\\(", "vi": "property.fill() không phát sự kiện phím nên typeahead không mở." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ thêm cũng không làm danh sách mở ra." }
+    ]
+  },
+  "checks": [
+    { "type": "lastEvent", "name": "filterSaved", "match": { "rules": [{ "property": "Sales Order Number", "operator": "Is", "value": "SO-10003" }] }, "vi": "Bộ lọc được lưu với đúng một rule: Sales Order Number Is SO-10003." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao fill('Sales') không làm danh sách gợi ý hiện ra, còn pressSequentially('Sales') thì có?",
+      "options": [
+        "Vì fill() chạy quá nhanh, app chưa kịp vẽ danh sách",
+        "Vì fill() chỉ đặt giá trị và phát sự kiện input, không phát sự kiện phím; typeahead này mở danh sách khi nghe keyup",
+        "Vì fill() không focus vào ô nhập",
+        "Vì fill() chỉ dùng được cho ô password"
+      ],
+      "answer": 1,
+      "why": "Ô property lắng nghe keyup. fill() không tạo keydown/keyup nào, nên dù chờ bao lâu danh sách cũng không mở. pressSequentially() gõ từng phím thật."
+    }
+  ]
+}

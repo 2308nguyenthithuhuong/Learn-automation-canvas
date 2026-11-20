@@ -1,0 +1,26 @@
+{
+  "id": "B2-06",
+  "module": "B2",
+  "kind": "I",
+  "title": "filter({ hasText }) với regex có neo",
+  "summary": "Lọc danh sách tiêu đề widget bằng regex có neo để chỉ giữ \"Sales Orders\", không lấy \"Sales Orders Archive\".",
+  "commands": [
+    { "name": "locator.filter({ hasText })", "cat": "B" },
+    { "name": "regex có neo /^…$/", "cat": "A" },
+    { "name": "locator.textContent()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.filter\\(\\s*\\{\\s*hasText:\\s*\\/\\^", "vi": "Phải lọc bằng .filter({ hasText: /^…$/ }) — regex bắt đầu bằng ^." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(first|last|nth)\\(", "vi": "Không chọn theo vị trí (.first/.last/.nth)." },
+      { "pattern": "exact:", "vi": "Bài này luyện regex có neo: không dùng exact." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "(^|\\n)title: Sales Orders\\r?\\n", "vi": "Console in ra đúng dòng \"title: Sales Orders\"." }
+  ]
+}

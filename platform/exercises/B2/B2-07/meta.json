@@ -1,0 +1,26 @@
+{
+  "id": "B2-07",
+  "module": "B2",
+  "kind": "I",
+  "title": "filter({ has }): widget có tiêu đề đúng tên",
+  "summary": "Chọn widget container có chứa tiêu đề đúng \"Sales Orders\" rồi mở funnel của chính widget đó.",
+  "commands": [
+    { "name": "locator.filter({ has: locator })", "cat": "B" },
+    { "name": "locator.locator(css)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.filter\\(\\s*\\{\\s*has:", "vi": "Phải chọn widget bằng .filter({ has: <locator tiêu đề> })." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(first|last|nth)\\(", "vi": "Không chọn theo vị trí (.first/.last/.nth)." },
+      { "pattern": "@utils/grid", "vi": "Tự viết locator: không dùng helper widget() có sẵn." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Sales Orders" }, "min": 1, "vi": "Funnel của widget \"Sales Orders\" đã được mở." },
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Sales Orders Archive" }, "max": 0, "min": 0, "vi": "Funnel của \"Sales Orders Archive\" không bị bấm nhầm." }
+  ]
+}

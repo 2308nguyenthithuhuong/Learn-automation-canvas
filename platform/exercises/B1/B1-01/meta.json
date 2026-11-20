@@ -1,0 +1,48 @@
+{
+  "id": "B1-01",
+  "module": "B1",
+  "kind": "I",
+  "title": "Chạy spec mẫu và đọc kết quả",
+  "summary": "Chạy một spec có sẵn đang pass, đọc báo cáo kết quả, và trả lời câu hỏi về cấu trúc project Playwright.",
+  "commands": [
+    { "name": "npx playwright test", "cat": "B" },
+    { "name": "playwright.config.ts", "cat": "B" },
+    { "name": "import { test, expect } from '@fixtures'", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "checks": [
+    { "type": "testsRan", "count": 1, "titles": ["the home screen welcomes the user"], "vi": "Đã chạy đúng 1 test: 'the home screen welcomes the user'." }
+  ],
+  "quiz": [
+    {
+      "q": "Spec gọi `page.goto('/')` mà không ghi địa chỉ máy chủ. Địa chỉ đầy đủ lấy từ đâu?",
+      "options": [
+        "Từ `use.baseURL` trong playwright.config.ts",
+        "Playwright tự đoán từ tên file spec",
+        "Luôn là http://localhost"
+      ],
+      "answer": 0,
+      "why": "`baseURL` trong config được ghép vào trước mọi đường dẫn tương đối. Đổi môi trường chỉ cần đổi config, không phải sửa từng spec."
+    },
+    {
+      "q": "Config có `screenshot: 'only-on-failure'`. Test vừa chạy pass — báo cáo có ảnh chụp màn hình không?",
+      "options": [
+        "Có, mỗi test đều có một ảnh",
+        "Không, ảnh chỉ được chụp khi test fail",
+        "Chỉ có khi chạy bằng --headed"
+      ],
+      "answer": 1,
+      "why": "`only-on-failure` chụp ảnh ở cuối test chỉ khi test fail — đủ làm bằng chứng mà không làm báo cáo phình to."
+    },
+    {
+      "q": "Vì sao spec import `test` và `expect` từ `@fixtures` chứ không phải trực tiếp từ `@playwright/test`?",
+      "options": [
+        "Vì `@playwright/test` không có `expect`",
+        "Vì `@fixtures` là bản `test` của project, đã được mở rộng thêm fixture dùng chung",
+        "Không có lý do, hai cách hoàn toàn giống nhau"
+      ],
+      "answer": 1,
+      "why": "Các bộ test doanh nghiệp thật thường bọc `test` của Playwright để thêm fixture riêng (ở đây là `problems`). Mọi spec import từ cùng một chỗ để đều có những fixture đó."
+    }
+  ]
+}

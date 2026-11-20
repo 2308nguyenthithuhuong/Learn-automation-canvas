@@ -1,0 +1,51 @@
+{
+  "id": "B2-09",
+  "module": "B2",
+  "kind": "I",
+  "title": "count(), first() và nth()",
+  "summary": "Đếm số widget, đọc tiêu đề widget đầu và cuối theo vị trí, và hiểu khi nào chọn theo vị trí là nguy hiểm.",
+  "commands": [
+    { "name": "locator.count()", "cat": "B" },
+    { "name": "locator.first() / last()", "cat": "B" },
+    { "name": "locator.nth(i)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.count\\(\\)", "vi": "Phải đếm số widget bằng await ....count()." },
+      { "pattern": "\\.first\\(\\)", "vi": "Phải lấy widget đầu tiên bằng .first()." },
+      { "pattern": "\\.nth\\(", "vi": "Phải lấy widget theo chỉ số bằng .nth(i)." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "widgets: 3", "vi": "Console in ra \"widgets: 3\"." },
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Sales Orders" }, "min": 1, "vi": "Funnel của widget đầu tiên (Sales Orders) đã được mở." },
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Purchase Orders" }, "min": 1, "vi": "Funnel của widget cuối cùng (Purchase Orders) đã được mở." },
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Sales Orders Archive" }, "max": 0, "min": 0, "vi": "Funnel của widget ở giữa không bị bấm." }
+  ],
+  "quiz": [
+    {
+      "q": "Code dùng widgets.nth(1) để kiểm tra widget \"Sales Orders Archive\". Một ngày dev đổi thứ tự hiển thị widget. Điều gì có thể xảy ra?",
+      "options": [
+        "Playwright tự tìm lại đúng widget theo tên",
+        "Test kiểm tra nhầm widget khác; nếu các widget giống nhau về cấu trúc, test còn có thể vẫn xanh",
+        "Playwright báo strict mode violation",
+        "Không có gì thay đổi, vì nth(1) luôn là widget thứ hai được tạo ra"
+      ],
+      "answer": 1,
+      "why": "nth(i) chỉ nói \"phần tử thứ i theo thứ tự trong DOM lúc này\", không mang ý nghĩa nghiệp vụ. Khi thứ tự đổi, locator lặng lẽ trỏ sang phần tử khác — lỗi nguy hiểm nhất là test vẫn pass trên sai đối tượng."
+    },
+    {
+      "q": "Khi nào dùng .first()/.nth() là chấp nhận được?",
+      "options": [
+        "Khi muốn sửa nhanh một strict mode violation",
+        "Khi thứ tự chính là điều cần kiểm tra (ví dụ: hàng đầu tiên sau khi sắp xếp), hoặc khi mọi phần tử khớp đều tương đương nhau",
+        "Luôn chấp nhận được nếu test pass",
+        "Không bao giờ"
+      ],
+      "answer": 1,
+      "why": "Vị trí có nghĩa khi bản thân thứ tự là yêu cầu (danh sách đã sắp xếp, phần tử mới nhất…) hoặc khi chọn phần tử nào cũng như nhau. Dùng nth để \"chữa\" strict mode chỉ che giấu một locator mơ hồ."
+    }
+  ]
+}

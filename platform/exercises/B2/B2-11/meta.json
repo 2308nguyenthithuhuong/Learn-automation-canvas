@@ -1,0 +1,32 @@
+{
+  "id": "B2-11",
+  "module": "B2",
+  "kind": "T",
+  "title": "Tổng hợp: tự viết hàm widget(page, title)",
+  "summary": "Viết hàm tìm widget theo đúng tiêu đề, rồi dùng nó kiểm tra tiêu đề, phân trang và mở funnel của cả ba widget khi thứ tự bị xáo trộn.",
+  "commands": [
+    { "name": "locator.filter({ has })", "cat": "B" },
+    { "name": "regex có neo /^…$/", "cat": "A" },
+    { "name": "scope.locator(css)", "cat": "B" },
+    { "name": "hàm trả về Locator", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard", "shuffle": true },
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "function\\s+widgetByTitle\\s*\\(", "vi": "Phải tự viết hàm widgetByTitle(page, title)." },
+      { "pattern": "\\.filter\\(", "vi": "widgetByTitle phải lọc widget theo tiêu đề bằng .filter(...)." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(first|last|nth)\\(", "vi": "Không dùng .first()/.last()/.nth(): thứ tự widget thay đổi mỗi lần chạy." },
+      { "pattern": "@utils/grid", "vi": "Tự viết hàm: không import helper widget() có sẵn." },
+      { "pattern": "exact:", "vi": "Bài tổng hợp: dùng regex có neo (kèm escapeRegExp nếu muốn), không dùng exact." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Sales Orders" }, "min": 1, "max": 1, "vi": "Funnel của \"Sales Orders\" được mở đúng một lần." },
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Sales Orders Archive" }, "min": 1, "max": 1, "vi": "Funnel của \"Sales Orders Archive\" được mở đúng một lần." },
+    { "type": "event", "name": "filterOpened", "match": { "widget": "Purchase Orders" }, "min": 1, "max": 1, "vi": "Funnel của \"Purchase Orders\" được mở đúng một lần." }
+  ]
+}

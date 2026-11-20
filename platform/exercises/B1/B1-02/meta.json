@@ -1,0 +1,27 @@
+{
+  "id": "B1-02",
+  "module": "B1",
+  "kind": "I",
+  "title": "Test đầu tiên: mở app bằng đường dẫn tương đối",
+  "summary": "Tự viết test đầu tiên: page.goto('/') dựa vào baseURL, rồi kiểm tra heading chào mừng hiện ra.",
+  "commands": [
+    { "name": "test(title, async ({ page }) => { ... })", "cat": "B" },
+    { "name": "page.goto('/')", "cat": "B" },
+    { "name": "expect(locator).toBeVisible()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "rules": {
+    "require": [
+      { "pattern": "await\\s+page\\.goto\\(\\s*['\"`]/", "vi": "Phải mở app bằng `await page.goto('/')` — đường dẫn tương đối bắt đầu bằng `/`." },
+      { "pattern": "await\\s+expect\\(", "vi": "Phải có ít nhất một `await expect(...)` để kiểm tra trang." },
+      { "pattern": "Welcome to Mini Ops", "vi": "Phải kiểm tra heading 'Welcome to Mini Ops'." }
+    ],
+    "forbid": [
+      { "pattern": "goto\\(\\s*['\"`]https?:", "vi": "Không ghi địa chỉ đầy đủ (http://...) trong spec — địa chỉ app đã có trong `baseURL` của config." },
+      { "pattern": "localhost|127\\.0\\.0\\.1", "vi": "Không ghi cứng địa chỉ máy chủ trong spec." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 1, "titles": ["my first test opens the home screen"], "vi": "Đã chạy đúng 1 test tên 'my first test opens the home screen'." }
+  ]
+}

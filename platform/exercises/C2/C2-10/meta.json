@@ -1,0 +1,29 @@
+{
+  "id": "C2-10",
+  "module": "C2",
+  "kind": "I",
+  "title": "Tự viết openGridRow",
+  "summary": "Ghép các kỹ thuật C2-03 → C2-06 thành một helper openGridRow(page, scope, row) bền vững, rồi dùng nó mở hàng 3 và hàng 0 trên grid vẽ chậm.",
+  "commands": [
+    { "name": "openGridRow (tự viết)", "cat": "C" },
+    { "name": "toPass()", "cat": "B" },
+    { "name": "expect.poll()", "cat": "B" },
+    { "name": "page.mouse.dblclick()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "skeletonMs": 900, "blankMs": 1800 },
+  "rules": {
+    "require": [
+      { "pattern": "async function openGridRow", "vi": "Phải tự viết hàm async function openGridRow(page, scope, row)." },
+      { "pattern": "\\.toPass\\(", "vi": "openGridRow phải retry cú click bằng toPass()." }
+    ],
+    "forbid": [
+      { "pattern": "import[^;]*\\b(openGridRow|openFirstRow)\\b[^;]*from", "vi": "Không import openGridRow/openFirstRow có sẵn: bài này tự viết." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 3 }, "vi": "Hàng 3 (SO-10004) đã được mở." },
+    { "type": "event", "name": "rowOpened", "match": { "row": 0 }, "vi": "Hàng 0 (SO-10001) đã được mở." }
+  ]
+}

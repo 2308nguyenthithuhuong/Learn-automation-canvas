@@ -1,0 +1,390 @@
+import { esc, markdown } from './md.js';
+
+const view = document.getElementById('view');
+const KIND = { I: 'Luyện riêng', K: 'Kết hợp', T: 'Tổng hợp', D: 'Debug', Q: 'Câu hỏi' };
+const CAT = { A: 'TypeScript / JavaScript', B: 'Playwright chuẩn', C: 'Framework & Canvas' };
+const LEVELS = [
+  { id: 'A1', title: 'Tôi chưa biết lập trình', text: 'Bắt đầu từ biến, kiểu dữ liệu, điều kiện.' },
+  { id: 'A3', title: 'Tôi biết JavaScript cơ bản', text: 'Đã biết biến, hàm, mảng, vòng lặp. Bắt đầu từ xử lý dữ liệu nâng cao.' },
+  { id: 'A5', title: 'Tôi biết JavaScript, chưa biết TypeScript', text: 'Đã quen async/await. Bắt đầu từ TypeScript.' },
+  { id: 'B1', title: 'Tôi biết TypeScript, chưa biết Playwright', text: 'Bắt đầu từ project Playwright đầu tiên.' },
+  { id: 'C1', title: 'Tôi biết Playwright, muốn học phần framework & Canvas', text: 'Bắt đầu từ nền móng framework.' },
+];
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !path.includes('/login')) { location.hash = '#/login'; throw new Error(data.error ?? 'Chưa đăng nhập'); }
+  if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+  return data;
+}
+
+let me = null;
+
+async function header() {
+  const who = document.getElementById('who');
+  const nav = document.getElementById('nav');
+  if (!me) { who.textContent = ''; nav.innerHTML = ''; return; }
+  nav.innerHTML = `<a href="#/">Lộ trình</a><a href="#/start">Điểm bắt đầu</a>`;
+  who.innerHTML = `👤 ${esc(me.displayName)} <button class="btn" id="logout">Đăng xuất</button>`;
+  document.getElementById('logout').onclick = async () => { await api('/api/logout', {}); me = null; location.hash = '#/login'; };
+}
+
+// ---------- Auth ----------
+function renderAuth(mode = 'login') {
+  view.innerHTML = `
+    <div class="card auth">
+      <h2>${mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</h2>
+      <form id="f">
+        ${mode === 'register' ? '<label for="dn">Tên hiển thị</label><input type="text" id="dn" autocomplete="nickname">' : ''}
+        <label for="un">Tên đăng nhập</label><input type="text" id="un" autocomplete="username">
+        <label for="pw">Mật khẩu</label><input type="password" id="pw" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
+        <p class="error" id="err"></p>
+        <div class="row"><button class="btn btn-primary">${mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</button>
+        <a href="#/${mode === 'login' ? 'register' : 'login'}">${mode === 'login' ? 'Chưa có tài khoản? Tạo mới' : 'Đã có tài khoản? Đăng nhập'}</a></div>
+      </form>
+      <p class="muted" style="font-size:13px">Tài khoản và tiến độ chỉ lưu trên máy này (thư mục <code>platform/data/</code>).</p>
+    </div>`;
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const value = (id) => document.getElementById(id)?.value ?? '';
+      const body = { username: value('un'), password: value('pw'), displayName: mode === 'register' ? value('dn') : undefined };
+      await api(mode === 'login' ? '/api/login' : '/api/register', body);
+      me = await api('/api/me');
+      location.hash = me.startLevel ? '#/' : '#/start';
+    } catch (error) {
+      document.getElementById('err').textContent = error.message;
+    }
+  };
+}
+
+// ---------- Start level ----------
+function renderStart() {
+  view.innerHTML = `
+    <div class="card" style="max-width:760px;margin:20px auto">
+      <h2>Bạn muốn bắt đầu từ đâu?</h2>
+      <p class="muted">Chọn theo những gì bạn đã biết. Các module trước điểm bắt đầu được đánh dấu "Bỏ qua" nhưng vẫn mở để xem và làm lại. Có thể đổi bất cứ lúc nào.</p>
+      <div class="levels">${LEVELS.map((l) => `
+        <button class="level" data-level="${l.id}"><strong>${esc(l.title)} ${me.startLevel === l.id ? '✓' : ''}</strong>
+        <span class="muted">${esc(l.text)} → bắt đầu ở <b>${l.id}</b></span></button>`).join('')}</div>
+    </div>`;
+  for (const button of view.querySelectorAll('[data-level]')) {
+    button.onclick = async () => { await api('/api/start-level', { level: button.dataset.level }); me = await api('/api/me'); location.hash = '#/'; };
+  }
+}
+
+// ---------- Catalog ----------
+async function renderCatalog() {
+  const modules = await api('/api/catalog');
+  const groups = ['A', 'B', 'C'].map((cat) => {
+    const list = modules.filter((m) => m.category === cat);
+    return `
+      <h2 class="cat-title"><span class="chip chip-${cat}">${cat}</span> ${CAT[cat]}</h2>
+      <div class="modules">${list.map(moduleCard).join('')}</div>`;
+  });
+  const all = modules.flatMap((m) => m.exercises);
+  const done = all.filter((e) => e.status === 'done').length;
+  view.innerHTML = `
+    <div class="card"><div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:0">Lộ trình của bạn</h2><span class="muted">Điểm bắt đầu: <b>${me.startLevel ?? 'chưa chọn'}</b> · Đã xong ${done}/${all.length} bài đang có</span></div>
+      <a class="btn" href="#/start">Đổi điểm bắt đầu</a></div>
+      <div class="progressbar"><span style="width:${all.length ? (100 * done) / all.length : 0}%"></span></div>
+    </div>
+    ${groups.join('')}`;
+}
+
+function moduleCard(m) {
+  const done = m.exercises.filter((e) => e.status === 'done').length;
+  const body = m.exercises.length
+    ? `<div class="progressbar"><span style="width:${(100 * done) / m.exercises.length}%"></span></div>
+       <div class="ex-list">${m.exercises.map((e) => `<a class="ex ${e.status}" href="#/ex/${e.id}" title="${esc(e.title)} (${KIND[e.kind]})">${e.id}${e.needed > 1 && e.status !== 'done' && e.consecutive ? ` ${e.consecutive}/${e.needed}` : ''}</a>`).join('')}</div>`
+    : '<span class="muted" style="font-size:13px">Sắp có. Thuộc bản đầy đủ của Phase 4.</span>';
+  return `<div class="module ${m.skipped ? 'skipped' : ''}">
+    <h3><span class="chip chip-${m.category}">${m.id}</span> ${esc(m.title)} ${m.skipped ? '<span class="badge">Bỏ qua</span>' : ''} ${m.exercises.length && done === m.exercises.length ? '<span class="badge" style="background:#e3f5ea;color:#1f8a4c">Hoàn thành</span>' : ''}</h3>
+    <div class="goal">${esc(m.goal)}</div>${body}</div>`;
+}
+
+// ---------- Exercise ----------
+let current = null;
+
+async function renderExercise(id) {
+  const ex = await api(`/api/exercise/${id}`);
+  current = ex;
+  const tabs = [['lesson', 'Bài học'], ...(ex.visibleSpec ? [['visible', 'Test chấm (công khai)']] : []), ['checks', 'Luật & kiểm tra ẩn'], ['history', 'Lịch sử chạy'], ...(ex.reference.length ? [['ref', 'Trong repo thật']] : [])];
+  view.innerHTML = `
+    <div class="ex-head"><a href="#/">← Lộ trình</a><h1>${ex.id} · ${esc(ex.title)}</h1><span class="kind">${KIND[ex.kind]}</span>
+      ${ex.consecutive > 1 ? `<span class="badge">cần pass ${ex.consecutive} lần liên tiếp</span>` : ''}
+      <span id="status" class="badge"></span></div>
+    <div class="cmds">${ex.commands.map((c) => `<span class="cmd"><b class="chip-${c.cat}">${c.cat}</b>${esc(c.name)}</span>`).join('')}</div>
+    <div class="split">
+      <div class="card">
+        <div class="tabs">${tabs.map(([k, t], i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
+        <div class="lesson" id="tabbody"></div>
+      </div>
+      <div>
+        ${ex.kind === 'Q' ? '' : `
+        <div class="card" style="padding:12px">
+          <div class="row" style="justify-content:space-between"><b>📄 ${ex.file}</b><span class="hint-line">Ctrl+Enter: Chạy · Ctrl+S: Lưu · Tab: thụt lề</span></div>
+          <div class="editor" style="margin-top:8px"><div class="gutter" id="gutter"></div><textarea class="code" id="code" spellcheck="false"></textarea></div>
+          <div class="toolbar">
+            <button class="btn btn-run" id="run">▶ Chạy</button>
+            <button class="btn" id="runHeaded" title="Mở trình duyệt thật, chạy chậm để quan sát">▶ Chạy & xem trình duyệt</button>
+            <button class="btn" id="save">💾 Lưu</button>
+            <button class="btn" id="reload" title="Đọc lại file sau khi sửa trong VS Code">⟳ Tải lại từ file</button>
+            <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">Mở trong VS Code</a>
+            ${ex.file === 'work.ts' ? '' : '<button class="btn" id="preview">👁 Xem mock-up</button>'}
+            <button class="btn" id="resetCode">↺ Khôi phục file gốc</button>
+            <button class="btn" id="solution">🔑 Lời giải</button>
+          </div>
+        </div>`}
+        ${ex.quiz.length ? quizHtml(ex) : ''}
+        <div class="result" id="result"></div>
+      </div>
+    </div>`;
+
+  const body = document.getElementById('tabbody');
+  const showTab = (key) => {
+    for (const t of view.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.tab === key);
+    if (key === 'lesson') body.innerHTML = markdown(ex.lesson);
+    if (key === 'visible') body.innerHTML = `<p class="muted">Test dưới đây chạy trên code của bạn (bạn không sửa file này). Ngoài ra còn một bộ test ẩn với dữ liệu khác.</p><pre><code>${esc(ex.visibleSpec)}</code></pre>`;
+    if (key === 'checks') body.innerHTML = checksHtml(ex);
+    if (key === 'history') body.innerHTML = historyHtml(ex);
+    if (key === 'ref') body.innerHTML = `<p class="muted">Chỉ hiện trên máy có tài liệu nội bộ (<code>internal/</code>). Không được publish.</p><ul>${ex.reference.map((r) => `<li><code>${esc(r)}</code></li>`).join('')}</ul>`;
+  };
+  for (const t of view.querySelectorAll('.tab')) t.onclick = () => showTab(t.dataset.tab);
+  showTab('lesson');
+  updateStatus(ex.progress, ex);
+
+  if (ex.kind !== 'Q') setupEditor(ex);
+  if (ex.quiz.length) setupQuiz(ex);
+}
+
+function updateStatus(progress, ex) {
+  const el = document.getElementById('status');
+  if (!el) return;
+  if (!progress) { el.textContent = 'Chưa làm'; return; }
+  el.textContent = progress.done ? '✅ Hoàn thành' : `Đã chạy ${progress.attempts} lần · ${ex.consecutive > 1 ? `liên tiếp ${progress.consecutive}/${ex.consecutive}` : `${progress.passes} pass`}`;
+  el.style.background = progress.done ? '#e3f5ea' : '#fff6e0';
+}
+
+function checksHtml(ex) {
+  const req = (ex.rules.require ?? []).map((r) => `<li>Bắt buộc: ${esc(r.vi)}</li>`).join('');
+  const forbid = (ex.rules.forbid ?? []).map((r) => `<li>Cấm: ${esc(r.vi)}</li>`).join('');
+  return `<h3>Luật trên code</h3><ul>${req}${forbid}</ul>${!req && !forbid ? '<p class="muted">Không có luật riêng.</p>' : ''}
+    <h3>Kiểm tra ẩn</h3><p class="muted">Sau khi test của bạn chạy xong, hệ thống kiểm tra thêm những điều sau. Test pass mà kiểm tra ẩn chưa đạt thì bài vẫn chưa xong.</p>
+    <ul>${ex.checks.map((c) => `<li>${esc(c)}</li>`).join('') || '<li class="muted">Không có.</li>'}</ul>`;
+}
+
+function historyHtml(ex) {
+  if (!ex.history.length) return '<p class="muted">Chưa chạy lần nào.</p>';
+  return `<ul>${ex.history.map((h) => `<li>${h.passed ? '✅' : '❌'} <button class="linkish" data-run="${h.runId}">${esc(h.at.replace('T', ' ').slice(0, 19))}</button> — ${esc(h.summary)}</li>`).join('')}</ul>
+    <script></script>`;
+}
+
+document.addEventListener('click', async (e) => {
+  const run = e.target.closest?.('[data-run]');
+  if (run && current) {
+    const result = await api(`/api/run?exercise=${current.id}&run=${encodeURIComponent(run.dataset.run)}`);
+    showResult(result, null);
+  }
+  const jump = e.target.closest?.('[data-line]');
+  if (jump) gotoLine(Number(jump.dataset.line));
+});
+
+function setupEditor(ex) {
+  const code = document.getElementById('code');
+  const gutter = document.getElementById('gutter');
+  code.value = ex.code;
+  let marks = {};
+  const paint = () => {
+    const n = code.value.split('\n').length;
+    gutter.innerHTML = Array.from({ length: n }, (_, i) => {
+      const m = marks[i + 1];
+      return m ? `<span class="${m}">${m === 'bad' ? '●' : '▲'}${i + 1}</span>` : String(i + 1);
+    }).join('\n');
+    gutter.scrollTop = code.scrollTop;
+  };
+  window.__mark = (next) => { marks = next; paint(); };
+  code.addEventListener('input', paint);
+  code.addEventListener('scroll', () => { gutter.scrollTop = code.scrollTop; });
+  code.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const { selectionStart: s, selectionEnd: t } = code;
+      code.setRangeText('  ', s, t, 'end');
+      paint();
+    }
+    if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); doRun(false); }
+    if (e.key === 's' && e.ctrlKey) { e.preventDefault(); save(); }
+  });
+  paint();
+
+  const save = async () => { await api(`/api/exercise/${ex.id}/save`, { code: code.value }); flash('Đã lưu.'); };
+  document.getElementById('save').onclick = save;
+  document.getElementById('run').onclick = () => doRun(false);
+  document.getElementById('runHeaded').onclick = () => doRun(true);
+  document.getElementById('reload').onclick = async () => { const fresh = await api(`/api/exercise/${ex.id}`); code.value = fresh.code; paint(); flash('Đã tải lại nội dung file.'); };
+  document.getElementById('resetCode').onclick = async () => {
+    if (!confirm('Thay code hiện tại bằng file gốc của bài? Code của bạn sẽ mất.')) return;
+    const { code: starter } = await api(`/api/exercise/${ex.id}/reset`, {});
+    code.value = starter; paint();
+  };
+  if (document.getElementById('preview')) document.getElementById('preview').onclick = async () => {
+    const { url } = await api(`/api/exercise/${ex.id}/preview`, {});
+    window.open(url, 'mini-ops');
+  };
+  document.getElementById('vscode').onclick = () => save();
+  document.getElementById('solution').onclick = async () => {
+    if (!ex.canUnlock && !(current.progress && (current.progress.done || current.progress.fails >= 5))) {
+      return flash('Lời giải mở sau khi bạn pass bài, hoặc sau 5 lần chạy fail.');
+    }
+    if (!confirm('Xem lời giải tham khảo? Hãy thử tự làm trước, vì bạn học được nhiều nhất khi tự sửa lỗi.')) return;
+    const { solution } = await api(`/api/exercise/${ex.id}/solution`, {});
+    document.getElementById('result').innerHTML = `<div class="section"><h4>🔑 Lời giải tham khảo</h4><pre><code>${esc(solution)}</code></pre></div>`;
+  };
+
+  async function doRun(headed) {
+    const runBtn = document.getElementById('run');
+    const headedBtn = document.getElementById('runHeaded');
+    runBtn.disabled = headedBtn.disabled = true;
+    runBtn.innerHTML = '<span class="spinner"></span> Đang chạy…';
+    document.getElementById('result').innerHTML = '<div class="section">⏳ Đang kiểm tra code, biên dịch TypeScript và chạy Playwright…</div>';
+    try {
+      const { result, progress } = await api(`/api/exercise/${ex.id}/run`, { code: code.value, headed });
+      current.progress = progress;
+      ex.canUnlock = progress.done || progress.fails >= 5;
+      updateStatus(progress, ex);
+      showResult(result, progress);
+    } catch (error) {
+      document.getElementById('result').innerHTML = `<div class="section ko">Lỗi hệ thống: ${esc(error.message)}</div>`;
+    } finally {
+      runBtn.disabled = headedBtn.disabled = false;
+      runBtn.textContent = '▶ Chạy';
+    }
+  }
+}
+
+function gotoLine(line) {
+  const code = document.getElementById('code');
+  if (!code || !line) return;
+  const lines = code.value.split('\n');
+  const start = lines.slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
+  code.focus();
+  code.setSelectionRange(start, start + (lines[line - 1] ?? '').length);
+  code.scrollTop = Math.max(0, (line - 5) * 20);
+}
+
+function flash(text) {
+  const el = document.getElementById('result');
+  el.insertAdjacentHTML('afterbegin', `<div class="section">${esc(text)}</div>`);
+  setTimeout(() => el.firstElementChild?.remove(), 2500);
+}
+
+const lineLink = (line) => (line ? ` <button class="linkish" data-line="${line}">dòng ${line}</button>` : '');
+
+function explainHtml(x, original, line) {
+  return `<div class="explain"><div><span class="label">${esc(x.label)}</span>${lineLink(line)}</div>
+    <div>${esc(x.vi)}</div><div class="hint">💡 ${esc(x.hint)}</div>
+    ${original ? `<details><summary>Thông báo gốc (tiếng Anh)</summary><pre><code>${esc(original)}</code></pre></details>` : ''}</div>`;
+}
+
+function stepsHtml(steps) {
+  if (!steps?.length) return '';
+  return `<ul class="steps">${steps.map((s) => `<li class="${s.status === 'failed' ? 'ko' : 'ok'}">${s.status === 'failed' ? '✘' : '✔'} ${esc(s.title)} <span class="muted">(${s.durationMs} ms)</span>${s.error ? ` — ${esc(s.error)}` : ''}${stepsHtml(s.steps)}</li>`).join('')}</ul>`;
+}
+
+function showResult(result, progress) {
+  const marks = {};
+  for (const c of result.compile) marks[c.line] = 'bad';
+  for (const w of result.warnings) marks[w.line] ??= 'warn';
+  for (const t of result.tests) if (t.error?.line && !t.hidden) marks[t.error.line] = 'bad';
+  window.__mark?.(marks);
+
+  const needed = current?.consecutive ?? 1;
+  const verdict = result.passed
+    ? `✔ PASS${needed > 1 && progress ? ` — liên tiếp ${progress.consecutive}/${needed}${progress.consecutive < needed ? ' (chạy lại để chứng minh test ổn định)' : ''}` : ''}`
+    : result.phase === 'compile' ? '✘ Chưa chạy: code có lỗi TypeScript'
+    : result.phase === 'load' ? '✘ Không chạy được test'
+    : '✘ FAIL';
+  const parts = [`<div class="verdict ${result.passed ? 'pass' : 'fail'}">${verdict} <span class="muted" style="font-size:13px;font-weight:400">· ${(result.durationMs / 1000).toFixed(1)} s</span></div>`];
+
+  if (result.rules.length) {
+    parts.push(`<div class="section"><h4>Luật trên code</h4>${result.rules.map((r) => `<div class="item ${r.ok ? 'ok' : 'ko'}">${r.ok ? '✔' : '✘'} ${esc(r.vi)}</div>`).join('')}</div>`);
+  }
+  if (result.warnings.length) {
+    parts.push(`<div class="section"><h4>Cảnh báo</h4>${result.warnings.map((w) => `<div class="item wn">▲${lineLink(w.line)}: ${esc(w.vi)}</div>`).join('')}</div>`);
+  }
+  if (result.compile.length) {
+    parts.push(`<div class="section"><h4>TypeScript</h4>${result.compile.map((c) => explainHtml(c.explanation, `${c.code}: ${c.message}`, c.line)).join('')}</div>`);
+  }
+  if (result.loadErrors.length) {
+    parts.push(`<div class="section"><h4>Không nạp được file test</h4>${result.loadErrors.map((l) => explainHtml(l.explanation, l.message, l.line)).join('')}</div>`);
+  }
+  const visible = result.tests.filter((t) => !t.hidden);
+  const hidden = result.tests.filter((t) => t.hidden);
+  if (visible.length) parts.push(`<div class="section"><h4>Test</h4>${visible.map((t) => testHtml(t, result)).join('')}</div>`);
+  if (hidden.length || result.checks.length) {
+    const hiddenOk = hidden.filter((t) => t.status === 'passed').length;
+    parts.push(`<div class="section"><h4>Kiểm tra ẩn</h4>
+      ${hidden.length ? `<div class="item ${hiddenOk === hidden.length ? 'ok' : 'ko'}">${hiddenOk === hidden.length ? '✔' : '✘'} Bộ test ẩn: ${hiddenOk}/${hidden.length} đạt</div>
+        ${hidden.filter((t) => t.status !== 'passed').map((t) => `<div class="explain"><b>${esc(t.title)}</b><div>${esc((t.error?.message ?? '').split('\n').slice(0, 6).join('\n'))}</div></div>`).join('')}` : ''}
+      ${result.checks.map((c) => `<div class="item ${c.ok ? 'ok' : 'ko'}">${c.ok ? '✔' : '✘'} ${esc(c.vi)} ${c.ok || !c.detail ? '' : `<span class="muted">(${esc(c.detail)})</span>`}</div>`).join('')}</div>`);
+  }
+  if (result.log) parts.push(`<details class="section"><summary>Log đầy đủ của lần chạy</summary><pre><code>${esc(result.log)}</code></pre></details>`);
+  document.getElementById('result').innerHTML = parts.join('');
+}
+
+function testHtml(t, result) {
+  const icon = t.status === 'passed' ? '<span class="ok">✔</span>' : t.status === 'skipped' ? '⏭' : '<span class="ko">✘</span>';
+  const shots = t.attachments.filter((a) => a.contentType === 'image/png');
+  const trace = t.attachments.find((a) => a.name === 'trace');
+  const url = (a) => `/api/artifact/${result.exerciseId}/${result.runId}/${a.file.split('/').map(encodeURIComponent).join('/')}`;
+  return `<div class="item"><b>${icon} ${esc(t.title)}</b> <span class="muted">(${t.durationMs} ms)</span>
+    ${stepsHtml(t.steps)}
+    ${t.error ? explainHtml(t.error.explanation, t.error.message, t.error.line) : ''}
+    ${t.error?.snippet ? `<pre><code>${esc(t.error.snippet)}</code></pre>` : ''}
+    ${t.stdout ? `<details><summary>console.log của test</summary><pre><code>${esc(t.stdout)}</code></pre></details>` : ''}
+    ${shots.map((a) => `<div><span class="muted">${esc(a.name)}</span><img class="shot" src="${url(a)}" alt="${esc(a.name)}"></div>`).join('')}
+    ${trace ? `<div><a href="${url(trace)}">⬇ Tải trace</a> <span class="muted">rồi mở bằng <code>npx playwright show-trace trace.zip</code> hoặc trang trace.playwright.dev</span></div>` : ''}
+  </div>`;
+}
+
+function quizHtml(ex) {
+  return `<div class="card quiz"><h3>Câu hỏi hiểu bài</h3><form id="quiz">${ex.quiz.map((q, i) => `
+    <div class="q"><b>${i + 1}. ${esc(q.q)}</b>${q.options.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}<div class="muted" id="why${i}"></div></div>`).join('')}
+    <button class="btn btn-primary">Nộp câu trả lời</button> <span id="quizres"></span></form></div>`;
+}
+
+function setupQuiz(ex) {
+  document.getElementById('quiz').onsubmit = async (e) => {
+    e.preventDefault();
+    const answers = ex.quiz.map((_, i) => Number(new FormData(e.target).get(`q${i}`) ?? -1));
+    const { feedback, allOk, progress } = await api(`/api/exercise/${ex.id}/quiz`, { answers });
+    feedback.forEach((f, i) => { document.getElementById(`why${i}`).innerHTML = `${f.ok ? '<span class="ok">✔ Đúng.</span>' : '<span class="ko">✘ Chưa đúng.</span>'} ${f.ok ? esc(f.why) : ''}`; });
+    document.getElementById('quizres').innerHTML = allOk ? '<span class="ok">Đã trả lời đúng hết.</span>' : '<span class="ko">Còn câu chưa đúng, thử lại nhé.</span>';
+    current.progress = progress;
+    updateStatus(progress, ex);
+  };
+}
+
+// ---------- Router ----------
+async function routeTo() {
+  const hash = location.hash || '#/';
+  try {
+    if (hash === '#/login') { me = null; await header(); return renderAuth('login'); }
+    if (hash === '#/register') { me = null; await header(); return renderAuth('register'); }
+    me = me ?? (await api('/api/me'));
+    await header();
+    if (!me.startLevel && hash !== '#/start') { location.hash = '#/start'; return; }
+    if (hash === '#/start') return renderStart();
+    const ex = /^#\/ex\/([A-C]\d-\d{2})$/.exec(hash);
+    if (ex) return renderExercise(ex[1]);
+    return renderCatalog();
+  } catch (error) {
+    if (!location.hash.startsWith('#/login')) view.innerHTML = `<p class="error">${esc(error.message)}</p>`;
+  }
+}
+
+window.addEventListener('hashchange', routeTo);
+routeTo();

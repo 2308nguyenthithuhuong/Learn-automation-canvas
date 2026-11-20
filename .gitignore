@@ -1,0 +1,12 @@
+node_modules/
+test-results/
+playwright-report/
+.auth/
+.env
+*.log
+# Internal material: real reference-repo code, internal identifiers, the original brief. Never publish.
+internal/
+# Per-machine learner data (accounts, progress, workspaces, run output)
+platform/data/
+platform/practice-kit/runs/
+platform/practice-kit/test-results/

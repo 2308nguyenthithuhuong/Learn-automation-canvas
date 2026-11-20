@@ -1,0 +1,26 @@
+{
+  "id": "B1-03",
+  "module": "B1",
+  "kind": "I",
+  "title": "Kiểm tra title và URL sau khi app khởi động",
+  "summary": "Dùng toHaveTitle và toHaveURL — web-first assertion tự chờ — để kiểm tra trang chủ sau khi app khởi động xong.",
+  "commands": [
+    { "name": "expect(page).toHaveTitle(...)", "cat": "B" },
+    { "name": "expect(page).toHaveURL(...)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "welcome", "bootMs": 1500 },
+  "rules": {
+    "require": [
+      { "pattern": "await\\s+expect\\(\\s*page\\s*\\)\\.toHaveTitle\\(", "vi": "Phải kiểm tra title bằng `await expect(page).toHaveTitle(...)`." },
+      { "pattern": "await\\s+expect\\(\\s*page\\s*\\)\\.toHaveURL\\(", "vi": "Phải kiểm tra URL bằng `await expect(page).toHaveURL(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "page\\.title\\(\\)|page\\.url\\(\\)", "vi": "Không đọc `page.title()` / `page.url()` một lần rồi so sánh — giá trị đó chụp đúng một khoảnh khắc và không tự chờ." },
+      { "pattern": "waitForTimeout", "vi": "Không dùng `waitForTimeout` (chờ cứng) — web-first assertion đã tự chờ." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 1, "vi": "Đã chạy đúng 1 test." }
+  ]
+}

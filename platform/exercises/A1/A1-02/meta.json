@@ -1,0 +1,30 @@
+{
+  "id": "A1-02",
+  "module": "A1",
+  "kind": "I",
+  "title": "Kiểu dữ liệu cơ bản và typeof",
+  "summary": "Đoán kiểu của 6 giá trị (có null và undefined), rồi viết kindOf() phân biệt được null và mảng.",
+  "commands": [
+    { "name": "string / number / boolean", "cat": "A" },
+    { "name": "null / undefined", "cat": "A" },
+    { "name": "typeof", "cat": "A" },
+    { "name": "Array.isArray(...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "typeof\\s+value", "vi": "kindOf phải dùng `typeof value` cho các kiểu thông thường." }
+    ],
+    "forbid": [
+      { "pattern": "guesses\\s*=\\s*\\{[^}]*typeof", "vi": "Hãy tự đoán: trong `guesses` chỉ viết chuỗi như `'string'`, không dùng `typeof`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`typeof null` trả về gì?",
+      "options": ["'null'", "'undefined'", "'object'"],
+      "answer": 2,
+      "why": "Đây là một lỗi lịch sử của JavaScript, giữ lại để không phá code cũ. Muốn biết một giá trị có phải null không, so sánh trực tiếp: `value === null`."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "B2-04",
+  "module": "B2",
+  "kind": "I",
+  "title": "getByText và getByPlaceholder",
+  "summary": "Mở modal Global Search, tìm tiêu đề modal theo chữ và ô nhập theo placeholder.",
+  "commands": [
+    { "name": "page.getByText(text)", "cat": "B" },
+    { "name": "page.getByPlaceholder(text)", "cat": "B" },
+    { "name": "expect(locator).toHaveValue(value)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "getByText\\(\\s*['\"`]Global Search", "vi": "Phải tìm tiêu đề modal bằng getByText('Global Search')." },
+      { "pattern": "getByPlaceholder\\(\\s*['\"`]Search orders", "vi": "Phải tìm ô tìm kiếm của dashboard bằng getByPlaceholder('Search orders')." },
+      { "pattern": "getByPlaceholder\\(\\s*['\"`]Order number", "vi": "Phải tìm ô nhập trong modal bằng getByPlaceholder('Order number')." },
+      { "pattern": "toHaveValue\\(", "vi": "Phải kiểm tra giá trị đã nhập bằng toHaveValue()." }
+    ],
+    "forbid": [
+      { "pattern": "\\.locator\\(", "vi": "Bài này luyện getByText/getByPlaceholder: không dùng CSS selector." }
+    ]
+  },
+  "checks": []
+}

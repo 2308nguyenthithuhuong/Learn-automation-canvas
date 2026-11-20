@@ -1,0 +1,26 @@
+{
+  "id": "B3-03",
+  "module": "B3",
+  "kind": "D",
+  "title": "Debug: nút Login không có type",
+  "summary": "locator('[type=submit]') không khớp gì vì nút Login không có thuộc tính type. Đọc log, sửa bằng getByRole với exact.",
+  "commands": [
+    { "name": "getByRole('button', { name, exact: true })", "cat": "B" },
+    { "name": "đọc log timeout của click()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "login" },
+  "rules": {
+    "require": [
+      { "pattern": "getByRole\\(\\s*['\"`]button['\"`]\\s*,\\s*\\{\\s*name:\\s*['\"`]Login['\"`]", "vi": "Sửa bằng getByRole('button', { name: 'Login', ... })." }
+    ],
+    "forbid": [
+      { "pattern": "type\\s*=\\s*['\"]?submit", "vi": "Không tìm nút bằng [type=submit]: nút Login không có thuộc tính type." },
+      { "pattern": "press\\(\\s*['\"`]Enter", "vi": "Bài này sửa locator của nút: đừng né bằng phím Enter." },
+      { "pattern": "\\.(first|last|nth)\\(", "vi": "Không chọn nút theo vị trí (.first/.last/.nth)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner", "via": "button" }, "min": 1, "vi": "learner đăng nhập bằng nút Login." }
+  ]
+}

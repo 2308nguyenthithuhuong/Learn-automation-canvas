@@ -1,0 +1,26 @@
+{
+  "id": "B2-05",
+  "module": "B2",
+  "kind": "D",
+  "title": "Debug: strict mode violation",
+  "summary": "getByText('Sales Orders') khớp hai tiêu đề. Đọc log, sửa bằng exact hoặc regex có neo.",
+  "commands": [
+    { "name": "strict mode violation", "cat": "B" },
+    { "name": "getByText(text, { exact: true })", "cat": "B" },
+    { "name": "regex có neo /^…$/", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "getByText\\(", "vi": "Vẫn tìm tiêu đề bằng getByText — chỉ sửa cách so khớp." },
+      { "pattern": "exact:\\s*true|\\/\\^\\s*Sales Orders\\s*\\$\\/|\\/\\^\\\\s\\*Sales Orders\\\\s\\*\\$\\/", "vi": "Sửa bằng { exact: true } hoặc regex có neo /^Sales Orders$/." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(first|last|nth)\\(", "vi": "Không \"chữa cháy\" bằng .first()/.nth(): khi thứ tự widget đổi, test sẽ kiểm sai widget mà vẫn pass." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "refresh", "min": 1, "vi": "Bước cuối (bấm Refresh) vẫn được thực hiện." }
+  ]
+}

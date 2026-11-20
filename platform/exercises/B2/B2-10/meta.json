@@ -1,0 +1,27 @@
+{
+  "id": "B2-10",
+  "module": "B2",
+  "kind": "I",
+  "title": "locator.or(): menu có hai trạng thái",
+  "summary": "Menu \"Row actions\" hiện danh sách action hoặc \"No available actions\". Chờ một trong hai bằng or() rồi mới quyết định.",
+  "commands": [
+    { "name": "locator.or(other)", "cat": "B" },
+    { "name": "locator.isVisible()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.or\\(", "vi": "Phải chờ một trong hai trạng thái của menu bằng locator.or()." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: hãy chờ trạng thái bằng or() + expect." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "vi": "Cả hai test (menu có action / menu trống) đều chạy." },
+    { "type": "stdout", "pattern": "menu: actions", "vi": "Test thứ nhất nhận ra menu có action." },
+    { "type": "stdout", "pattern": "menu: empty", "vi": "Test thứ hai nhận ra menu trống." },
+    { "type": "event", "name": "action", "match": { "id": "mark_prioritized" }, "min": 1, "max": 1, "vi": "\"Mark as prioritized\" được bấm đúng một lần (chỉ khi menu có action)." }
+  ]
+}

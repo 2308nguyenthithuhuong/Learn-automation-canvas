@@ -1,0 +1,32 @@
+{
+  "id": "C2-11",
+  "module": "C2",
+  "kind": "T",
+  "title": "Tổng hợp: mở hàng và mở action trên grid khó",
+  "summary": "Grid vẽ chậm và tự làm mới mỗi giây. Dùng helper của framework, chia thành test.step, mở hàng 3 và kiểm tra mã đơn, rồi chuột phải hàng 1 → Show Actions → kiểm tra menu.",
+  "commands": [
+    { "name": "widget(page, title)", "cat": "C" },
+    { "name": "openGridRow / openFirstRow", "cat": "C" },
+    { "name": "openRowContextActions(page, scope, row)", "cat": "C" },
+    { "name": "detailsPanelSubject(page)", "cat": "C" },
+    { "name": "test.step", "cat": "B" },
+    { "name": "attachStepShot", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "skeletonMs": 700, "blankMs": 1500, "detach": true, "panelDelayMs": 400 },
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "test\\.step\\(", "vi": "Chia test thành các bước bằng test.step(...)." },
+      { "pattern": "openRowContextActions\\(", "vi": "Dùng helper openRowContextActions cho bước mở action." },
+      { "pattern": "attachStepShot\\(", "vi": "Đính screenshot bằng chứng cho từng bước bằng attachStepShot." }
+    ],
+    "forbid": [{ "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 3 }, "vi": "Hàng 3 (SO-10004) đã được mở." },
+    { "type": "event", "name": "showActions", "match": { "row": 1 }, "vi": "Đã mở Show Actions trên hàng 1 (SO-10002)." },
+    { "type": "attachment", "pattern": "^step-1", "vi": "Có screenshot cho step 1." },
+    { "type": "attachment", "pattern": "^step-2", "vi": "Có screenshot cho step 2." }
+  ]
+}

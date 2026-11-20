@@ -1,0 +1,23 @@
+{
+  "id": "B3-02",
+  "module": "B3",
+  "kind": "I",
+  "title": "fill(): điền username và password",
+  "summary": "Điền username ở bước 1 và password ở bước 2 bằng fill(), rồi kiểm tra giá trị đã điền.",
+  "commands": [
+    { "name": "locator.fill(value)", "cat": "B" },
+    { "name": "expect(locator).toHaveValue(value)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "login" },
+  "rules": {
+    "require": [
+      { "pattern": "#usernameInput['\"`]\\s*\\)\\s*\\.fill\\(|username\\w*\\.fill\\(", "vi": "Phải điền username bằng .fill()." },
+      { "pattern": "#passwordInput['\"`]\\s*\\)\\s*\\.fill\\(|password\\w*\\.fill\\(", "vi": "Phải điền password bằng .fill()." },
+      { "pattern": "toHaveValue\\(", "vi": "Phải kiểm tra ô username đã có giá trị bằng toHaveValue()." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner", "via": "button" }, "min": 1, "vi": "learner đăng nhập thành công bằng nút Login." }
+  ]
+}

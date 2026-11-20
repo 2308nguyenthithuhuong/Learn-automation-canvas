@@ -1,0 +1,24 @@
+{
+  "id": "C2-08",
+  "module": "C2",
+  "kind": "I",
+  "title": "Chuột phải trên canvas → Show Actions",
+  "summary": "Mở context menu của hàng 1 bằng chuột phải, rồi bấm 'Show Actions'. Grid tự làm mới mỗi giây và làm đóng menu, nên phải đặt cả hai bước trong một khối retry.",
+  "commands": [
+    { "name": "page.mouse.click(x, y, { button: 'right' })", "cat": "B" },
+    { "name": "getByRole('link', { name })", "cat": "B" },
+    { "name": "toPass()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "detach": true },
+  "rules": {
+    "require": [
+      { "pattern": "button\\s*:\\s*['\"]right['\"]", "vi": "Phải chuột phải bằng page.mouse.click(x, y, { button: 'right' })." },
+      { "pattern": "\\.toPass\\(", "vi": "Phải đặt chuột phải + bấm Show Actions trong cùng một khối toPass()." }
+    ],
+    "forbid": [{ "pattern": "openRowContextActions", "vi": "Bài này tự làm: không dùng helper openRowContextActions." }]
+  },
+  "checks": [
+    { "type": "event", "name": "showActions", "match": { "row": 1 }, "vi": "Đã bấm Show Actions trên hàng 1 (SO-10002)." }
+  ]
+}

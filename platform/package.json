@@ -1,0 +1,18 @@
+{
+  "name": "learn-automation-canvas-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Practice platform: lessons, mock apps and a Playwright runner that explains failures",
+  "packageManager": "pnpm@10.34.9",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.ts",
+    "validate": "node scripts/validate.ts",
+    "typecheck": "tsc --noEmit -p practice-kit/tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

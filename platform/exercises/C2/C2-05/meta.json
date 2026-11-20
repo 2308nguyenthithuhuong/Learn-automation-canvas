@@ -1,0 +1,20 @@
+{
+  "id": "C2-05",
+  "module": "C2",
+  "kind": "D",
+  "title": "Debug: canvas hiện ra trước khi vẽ xong",
+  "summary": "Canvas đã visible nhưng còn trống 2,5 giây; cú click đầu rơi vào canvas trống. Sửa bằng toPass: click lại cho tới khi panel gọi tên đúng hàng.",
+  "commands": [
+    { "name": "expect(async () => {…}).toPass()", "cat": "B" },
+    { "name": "page.mouse.dblclick(x, y)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "skeletonMs": 800, "blankMs": 2500 },
+  "rules": {
+    "require": [{ "pattern": "\\.toPass\\(", "vi": "Phải đặt cú click + kiểm tra vào trong expect(async () => {…}).toPass()." }],
+    "forbid": [{ "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout để \"đợi cho chắc\": thời gian vẽ mỗi lần một khác." }]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 2 }, "vi": "Hàng 2 (SO-10003) đã được mở." }
+  ]
+}

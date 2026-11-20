@@ -1,0 +1,23 @@
+[
+  { "id": "A1", "category": "A", "title": "Giá trị, biến và điều kiện", "goal": "Khai báo biến, hiểu kiểu dữ liệu cơ bản, ghép chuỗi và rẽ nhánh." },
+  { "id": "A2", "category": "A", "title": "Hàm, object, mảng và vòng lặp", "goal": "Viết hàm, làm việc với object và mảng, lặp qua dữ liệu." },
+  { "id": "A3", "category": "A", "title": "Hàm nâng cao và xử lý dữ liệu", "goal": "map/filter/find, destructuring, spread, ?. ??, closure, regex." },
+  { "id": "A4", "category": "A", "title": "Bất đồng bộ: Promise, async/await, lỗi", "goal": "Hiểu vì sao mọi lệnh Playwright phải await; try/catch/finally." },
+  { "id": "A5", "category": "A", "title": "TypeScript cho người đọc code", "goal": "Đọc được chữ ký hàm, type/interface, union, Record, enum, as const, module." },
+  { "id": "B1", "category": "B", "title": "Project Playwright và test đầu tiên", "goal": "Cấu trúc project, test đầu tiên, chạy và đọc báo cáo." },
+  { "id": "B2", "category": "B", "title": "Locator: tìm phần tử khi không có test id", "goal": "CSS, getByRole, filter has/hasText, regex có neo, scope, strict mode." },
+  { "id": "B3", "category": "B", "title": "Thao tác người dùng", "goal": "click, fill vs pressSequentially, check, phím, chuột phải, double-click." },
+  { "id": "B4", "category": "B", "title": "Assertion", "goal": "Web-first vs value assertion, thông điệp lỗi, expect.soft." },
+  { "id": "B5", "category": "B", "title": "Chờ và retry", "goal": "Auto-wait, toPass, expect.poll, kiểm tra phủ định." },
+  { "id": "B6", "category": "B", "title": "Tổ chức test và fixture", "goal": "describe, step, hook, tag, custom fixture, attachment." },
+  { "id": "B7", "category": "B", "title": "Đăng nhập và lưu session", "goal": "Project setup, storageState, sessionStorage, addInitScript." },
+  { "id": "B8", "category": "B", "title": "Trình duyệt và mạng", "goal": "evaluate, page.on, WebSocket frames, page.request." },
+  { "id": "C1", "category": "C", "title": "Nền móng của framework", "goal": "Fixture dùng chung, mở app đã đăng nhập, đổi role, bằng chứng, cleanup." },
+  { "id": "C2", "category": "C", "title": "Tương tác Canvas", "goal": "Click đúng hàng trên canvas theo toạ độ và xác minh qua DOM." },
+  { "id": "C3", "category": "C", "title": "Đọc dữ liệu Canvas", "goal": "Details panel, WebSocket feed, đếm hàng bằng pixel." },
+  { "id": "C4", "category": "C", "title": "Dashboard, bộ lọc và cột", "goal": "Lọc tới đúng dòng, thêm cột, và trả lại trạng thái dùng chung." },
+  { "id": "C5", "category": "C", "title": "Row action và dialog", "goal": "Mở action từ hàng, form có spinner, toast, phân quyền theo role." },
+  { "id": "C6", "category": "C", "title": "Dữ liệu test và backend bất đồng bộ", "goal": "Tạo dữ liệu mỗi lần chạy, chờ xử lý xong, kiểm tra 'không đổi'." },
+  { "id": "C7", "category": "C", "title": "Báo cáo, test case và convention", "goal": "Reporter, gắn test case/step, phân loại lỗi, quy ước viết spec." },
+  { "id": "C8", "category": "C", "title": "Capstone", "goal": "Viết một spec hoàn chỉnh từ đề bài nhiều bước." }
+]

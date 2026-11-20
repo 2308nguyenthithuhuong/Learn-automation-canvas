@@ -1,0 +1,39 @@
+{
+  "id": "B1-05",
+  "module": "B1",
+  "kind": "I",
+  "title": "Gắn tag và chỉ chạy test @smoke",
+  "summary": "Gắn tag @smoke cho hai test quan trọng nhất; platform chạy với --grep @smoke nên chỉ hai test đó được chạy.",
+  "commands": [
+    { "name": "test(title, { tag: '@smoke' }, fn)", "cat": "B" },
+    { "name": "npx playwright test --grep @smoke", "cat": "B" },
+    { "name": "--headed / --ui", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "grep": "@smoke",
+  "rules": {
+    "require": [
+      { "pattern": "tag\\s*:\\s*(\\[\\s*)?['\"`]@smoke['\"`]", "vi": "Phải gắn tag bằng tuỳ chọn `{ tag: '@smoke' }` của test." }
+    ],
+    "forbid": [
+      { "pattern": "test\\(\\s*['\"`][^'\"`]*@smoke", "vi": "Đừng nhét `@smoke` vào tên test — dùng tuỳ chọn `tag`." },
+      { "pattern": "test\\.(skip|only)\\(", "vi": "Không dùng `test.skip` / `test.only` — chọn test bằng tag." }
+    ]
+  },
+  "checks": [
+    {
+      "type": "testsRan",
+      "count": 2,
+      "titles": ["the home screen shows the welcome heading", "the navigation links to the dashboard"],
+      "vi": "Với --grep @smoke, đúng 2 test đã chạy: heading chào mừng và link Dashboard trên thanh điều hướng."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Lệnh nào chạy test với cửa sổ trình duyệt hiện ra để bạn nhìn thấy?",
+      "options": ["npx playwright test --headed", "npx playwright test --grep", "npx playwright test --visible"],
+      "answer": 0,
+      "why": "Mặc định Playwright chạy headless (không có cửa sổ). `--headed` hiện cửa sổ; `--ui` mở UI mode để chọn test, chạy lại và xem từng bước."
+    }
+  ]
+}

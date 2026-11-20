@@ -1,0 +1,40 @@
+{
+  "id": "B1-06",
+  "module": "B1",
+  "kind": "T",
+  "title": "Tổng hợp: spec đầu tiên hoàn chỉnh cho trang chủ",
+  "summary": "Viết một spec 2 test cho trang chủ: title và URL sau khi khởi động; heading và thanh điều hướng. Giữ trace khi fail bằng test.use.",
+  "commands": [
+    { "name": "test(...)", "cat": "B" },
+    { "name": "page.goto('/')", "cat": "B" },
+    { "name": "toHaveTitle / toHaveURL / toBeVisible", "cat": "B" },
+    { "name": "test.use({ trace: 'retain-on-failure' })", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "welcome", "bootMs": 1200 },
+  "rules": {
+    "require": [
+      { "pattern": "test\\.use\\(\\s*\\{[^}]*trace\\s*:\\s*['\"]retain-on-failure['\"]", "vi": "Spec phải khai báo `test.use({ trace: 'retain-on-failure' })`." },
+      { "pattern": "await\\s+page\\.goto\\(\\s*['\"`]/", "vi": "Phải mở app bằng đường dẫn tương đối: `await page.goto('/')`." },
+      { "pattern": "await\\s+expect\\(\\s*page\\s*\\)\\.toHaveTitle\\(", "vi": "Phải kiểm tra title bằng `await expect(page).toHaveTitle(...)`." },
+      { "pattern": "await\\s+expect\\(\\s*page\\s*\\)\\.toHaveURL\\(", "vi": "Phải kiểm tra URL bằng `await expect(page).toHaveURL(...)`." },
+      { "pattern": "Welcome to Mini Ops", "vi": "Phải kiểm tra heading 'Welcome to Mini Ops'." },
+      { "pattern": "app-main-navigation", "vi": "Phải kiểm tra thanh điều hướng `app-main-navigation`." }
+    ],
+    "forbid": [
+      { "pattern": "page\\.title\\(\\)|page\\.url\\(\\)", "vi": "Không đọc `page.title()` / `page.url()` một lần rồi so sánh — dùng web-first assertion." },
+      { "pattern": "waitForTimeout", "vi": "Không dùng `waitForTimeout`." },
+      { "pattern": "goto\\(\\s*['\"`]https?:|localhost|127\\.0\\.0\\.1", "vi": "Không ghi cứng địa chỉ máy chủ — dùng đường dẫn tương đối." },
+      { "pattern": "test\\.(skip|only)\\(", "vi": "Không dùng `test.skip` / `test.only`." }
+    ]
+  },
+  "checks": [
+    {
+      "type": "testsRan",
+      "count": 2,
+      "titles": ["the home screen has its title and URL", "the home screen shows the heading and the navigation"],
+      "vi": "Đúng 2 test với hai tên đã cho đã chạy và pass."
+    }
+  ],
+  "consecutive": 2
+}

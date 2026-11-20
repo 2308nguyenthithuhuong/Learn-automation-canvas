@@ -1,0 +1,47 @@
+{
+  "id": "A1-01",
+  "module": "A1",
+  "kind": "I",
+  "title": "Biến const và let",
+  "summary": "Khai báo một hằng số bằng const, một biến bằng let, đổi giá trị biến và in ra bằng console.log.",
+  "commands": [
+    { "name": "const", "cat": "A" },
+    { "name": "let", "cat": "A" },
+    { "name": "console.log(...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\bconst\\s+run\\b", "vi": "Phải khai báo `run` bằng `const` (mã lượt chạy không bao giờ đổi)." },
+      { "pattern": "\\blet\\s+index\\b", "vi": "Phải khai báo `index` bằng `let` (số thứ tự sẽ được tăng lên)." },
+      { "pattern": "(?<!let\\s+)\\bindex\\s*(\\+=|=(?!=))|\\bindex\\s*\\+\\+|\\+\\+\\s*index\\b", "vi": "Phải gán lại giá trị cho `index` sau khi khai báo (ví dụ `index = index + 1`)." },
+      { "pattern": "console\\.log\\(", "vi": "Phải in giá trị ra bằng `console.log(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bvar\\s", "vi": "Không dùng `var` — trong code hiện đại chỉ dùng `const` và `let`." },
+      { "pattern": "\\blet\\s+index\\s*(:\\s*number\\s*)?=\\s*2\\b", "vi": "`index` phải bắt đầu từ 1 rồi mới được tăng lên 2." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Nếu khai báo `const run = 'RUN7Q'` rồi viết `run = 'RUN8Z'`, chuyện gì xảy ra?",
+      "options": [
+        "TypeScript báo lỗi ngay khi kiểm tra kiểu: không được gán lại một const",
+        "Giá trị của run đổi thành 'RUN8Z' bình thường",
+        "Không có lỗi, nhưng run vẫn giữ giá trị cũ"
+      ],
+      "answer": 0,
+      "why": "`const` nghĩa là tên này luôn trỏ vào một giá trị. Gán lại là lỗi TS2588 (Cannot assign to 'run' because it is a constant) — lỗi được bắt trước khi test chạy."
+    },
+    {
+      "q": "Khi nào nên dùng `let` thay vì `const`?",
+      "options": [
+        "Luôn luôn, vì let linh hoạt hơn",
+        "Chỉ khi biến thật sự cần được gán lại giá trị (bộ đếm, kết quả tích luỹ…)",
+        "Khi giá trị là chuỗi"
+      ],
+      "answer": 1,
+      "why": "Mặc định dùng `const`; chỉ chọn `let` khi biết chắc sẽ gán lại. Người đọc code nhìn `const` là biết giá trị không đổi."
+    }
+  ]
+}

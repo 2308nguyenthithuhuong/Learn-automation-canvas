@@ -1,0 +1,26 @@
+{
+  "id": "B2-02",
+  "module": "B2",
+  "kind": "I",
+  "title": "Attribute selector [id^=…] và :visible",
+  "summary": "Tìm mọi nút có id bắt đầu bằng Action_ và chỉ giữ những nút đang hiển thị.",
+  "commands": [
+    { "name": "[id^=\"prefix\"]", "cat": "B" },
+    { "name": ":visible", "cat": "B" },
+    { "name": "locator.allInnerTexts()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "dashboard" },
+  "rules": {
+    "require": [
+      { "pattern": "\\[id\\^=", "vi": "Phải dùng attribute selector `[id^=\"Action_\"]` (id bắt đầu bằng)." },
+      { "pattern": ":visible", "vi": "Phải lọc phần tử đang hiển thị bằng `:visible`." }
+    ],
+    "forbid": [
+      { "pattern": "#Action_(export|refresh)", "vi": "Không liệt kê từng id: hãy để selector tự tìm theo tiền tố." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "^(?![\\s\\S]*Reset all)[\\s\\S]*Export[\\s\\S]*Refresh", "vi": "Console in ra nhãn các nút hiển thị: Export và Refresh, không có \"Reset all\"." }
+  ]
+}

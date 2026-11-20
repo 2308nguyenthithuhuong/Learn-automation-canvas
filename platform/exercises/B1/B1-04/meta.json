@@ -1,0 +1,54 @@
+{
+  "id": "B1-04",
+  "module": "B1",
+  "kind": "I",
+  "title": "Config: timeout, screenshot và trace",
+  "summary": "Đọc các thiết lập timeout/screenshot/trace của config, rồi bật trace cho spec bằng test.use({ trace: 'on' }) để có file trace kể cả khi test pass.",
+  "commands": [
+    { "name": "timeout / expect.timeout", "cat": "B" },
+    { "name": "screenshot / trace", "cat": "B" },
+    { "name": "test.use({ trace: 'on' })", "cat": "B" },
+    { "name": "npx playwright show-trace", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "rules": {
+    "require": [
+      { "pattern": "test\\.use\\(\\s*\\{[^}]*trace\\s*:\\s*['\"]on['\"]", "vi": "Phải bật trace cho spec bằng `test.use({ trace: 'on' })`." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout", "vi": "Không dùng `waitForTimeout`." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 1, "vi": "Đã chạy đúng 1 test." },
+    { "type": "attachment", "pattern": "trace", "vi": "Báo cáo có đính kèm file trace của test." }
+  ],
+  "quiz": [
+    {
+      "q": "Đã có file `trace.zip`. Lệnh nào mở nó trên máy bạn?",
+      "options": [
+        "npx playwright show-trace trace.zip",
+        "npx playwright test --trace trace.zip",
+        "npx playwright open trace.zip"
+      ],
+      "answer": 0,
+      "why": "`show-trace` mở Trace Viewer: từng bước của test, ảnh chụp trước/sau mỗi thao tác, DOM, console và network. (Cũng có thể kéo file vào trang trace.playwright.dev.)"
+    },
+    {
+      "q": "Config gốc có `trace: 'retain-on-failure'`. Điều đó nghĩa là gì?",
+      "options": [
+        "Không bao giờ ghi trace",
+        "Luôn ghi trace, nhưng chỉ giữ lại file khi test fail",
+        "Chỉ ghi trace khi chạy lại (retry)"
+      ],
+      "answer": 1,
+      "why": "Trace được ghi cho mọi test, test pass thì file bị xoá. Đó là lý do test pass bình thường không có trace — và bài này phải đổi sang `'on'` để thấy nó."
+    },
+    {
+      "q": "Config có `expect: { timeout: 5_000 }` và `timeout: 30_000`. Một `await expect(locator).toBeVisible()` chờ tối đa bao lâu?",
+      "options": ["30 giây", "5 giây", "Chờ mãi cho tới khi phần tử hiện ra"],
+      "answer": 1,
+      "why": "`expect.timeout` là giới hạn của từng assertion; `timeout` là giới hạn của cả test. Một assertion chờ 5 giây rồi fail, test sẽ dừng ở đó."
+    }
+  ]
+}

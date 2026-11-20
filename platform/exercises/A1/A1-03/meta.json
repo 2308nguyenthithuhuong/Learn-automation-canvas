@@ -1,0 +1,21 @@
+{
+  "id": "A1-03",
+  "module": "A1",
+  "kind": "I",
+  "title": "Ghép chuỗi bằng template literal",
+  "summary": "Viết salesOrderNumber(run, index) trả về mã đơn hàng test dạng `${run}${index}SOTST`.",
+  "commands": [
+    { "name": "`...${x}...` (template literal)", "cat": "A" },
+    { "name": "function / return", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "`[^`]*\\$\\{[^`]*`", "vi": "Phải ghép chuỗi bằng template literal: dấu backtick ` và `${...}`." }
+    ],
+    "forbid": [
+      { "pattern": "['\"`]\\s*\\+|\\+\\s*['\"`]", "vi": "Không ghép chuỗi bằng dấu `+` — dùng template literal." },
+      { "pattern": "\\.concat\\(", "vi": "Không dùng `.concat(...)` — dùng template literal." }
+    ]
+  }
+}

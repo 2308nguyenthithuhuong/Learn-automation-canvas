@@ -1,0 +1,24 @@
+{
+  "id": "C2-06",
+  "module": "C2",
+  "kind": "I",
+  "title": "Tự viết waitForGridBody: đã vẽ, rỗng, hay không có?",
+  "summary": "Viết hàm chờ grid ổn định và trả lời: true khi đã vẽ hàng, false khi grid báo rỗng, ném lỗi khi widget không có trên trang.",
+  "commands": [
+    { "name": "expect(locator).toHaveCount(0)", "cat": "B" },
+    { "name": "expect.poll(fn).toMatch()", "cat": "B" },
+    { "name": "locator.count()", "cat": "B" },
+    { "name": "waitForGridBody (tự viết)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid", "skeletonMs": 1200 },
+  "rules": {
+    "forbid": [
+      { "pattern": "import[^;]*\\b(waitForGridBody|waitForNoSkeleton)\\b[^;]*from", "vi": "Bài này tự viết hàm: không import waitForGridBody/waitForNoSkeleton có sẵn." }
+    ],
+    "require": [{ "pattern": "\\.count\\(\\)", "vi": "Dùng locator.count() để biết phần tử nào đang có trên trang." }]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 3, "vi": "Cả 3 test (painted / empty / absent) đều chạy." }
+  ]
+}

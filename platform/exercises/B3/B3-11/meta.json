@@ -1,0 +1,32 @@
+{
+  "id": "B3-11",
+  "module": "B3",
+  "kind": "T",
+  "title": "Tổng hợp: đăng nhập rồi lưu bộ lọc hai rule",
+  "summary": "Đăng nhập hai bước, mở Advanced Filter, thêm rule Material Number Contains 1020 (typeahead) và rule Plant A301 + C100 (multi-select), rồi Save.",
+  "commands": [
+    { "name": "locator.fill(value)", "cat": "B" },
+    { "name": "locator.click()", "cat": "B" },
+    { "name": "locator.pressSequentially(text)", "cat": "B" },
+    { "name": "locator.check()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "login", "afterLogin": "/filter" },
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "pressSequentially\\(", "vi": "Ô property là typeahead: phải gõ bằng pressSequentially()." },
+      { "pattern": "\\.check\\(", "vi": "Phải tick giá trị Plant bằng .check()." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." },
+      { "pattern": "type\\s*=\\s*['\"]?submit", "vi": "Nút Login không có thuộc tính type: đừng tìm bằng [type=submit]." },
+      { "pattern": "page\\.goto\\(\\s*['\"`]/filter", "vi": "Đi tới màn Filter bằng cách đăng nhập, không nhảy thẳng bằng page.goto('/filter')." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner" }, "min": 1, "vi": "learner đã đăng nhập." },
+    { "type": "event", "name": "filterSaved", "min": 1, "max": 1, "vi": "Bộ lọc được lưu đúng một lần." },
+    { "type": "lastEvent", "name": "filterSaved", "match": { "rules": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }, { "property": "Plant", "operator": "Is", "value": ["A301", "C100"] }] }, "vi": "Bộ lọc lưu đúng 2 rule: Material Number Contains 1020 và Plant Is A301, C100." }
+  ]
+}

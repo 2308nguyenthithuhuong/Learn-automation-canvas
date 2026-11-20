@@ -1,0 +1,33 @@
+{
+  "id": "A1-04",
+  "module": "A1",
+  "kind": "I",
+  "title": "So sánh và toán tử logic",
+  "summary": "Viết isEligible(stage, isPrioritized): đúng khi đơn chưa ở stage Delivered và chưa được ưu tiên.",
+  "commands": [
+    { "name": "=== / !==", "cat": "A" },
+    { "name": "&& / || / !", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "!==|===", "vi": "Phải so sánh bằng `===` hoặc `!==`." },
+      { "pattern": "&&|\\|\\|", "vi": "Phải kết hợp hai điều kiện bằng `&&` (hoặc `||`)." }
+    ],
+    "forbid": [
+      { "pattern": "[^=!<>]==[^=]|!=[^=]", "vi": "Không dùng `==` hay `!=` (so sánh lỏng) — luôn dùng `===` và `!==`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`0 == ''` cho kết quả gì, và `0 === ''` thì sao?",
+      "options": [
+        "Cả hai đều false",
+        "`0 == ''` là true (JavaScript tự đổi kiểu), `0 === ''` là false",
+        "Cả hai đều true"
+      ],
+      "answer": 1,
+      "why": "`==` tự chuyển kiểu trước khi so sánh nên cho ra những kết quả bất ngờ. `===` so sánh cả kiểu lẫn giá trị — đó là lý do chỉ dùng `===`."
+    }
+  ]
+}

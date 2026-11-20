@@ -1,0 +1,33 @@
+{
+  "id": "C2-07",
+  "module": "C2",
+  "kind": "I",
+  "title": "deviceScaleFactor làm lệch toạ độ",
+  "summary": "Máy chạy test có tỉ lệ hiển thị 1.25 nên grid bị thu nhỏ và click lệch hàng. Sửa bằng test.use({ deviceScaleFactor: 1 }).",
+  "commands": [
+    { "name": "test.use({ deviceScaleFactor })", "cat": "B" },
+    { "name": "openGridRow(page, scope, row)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "grid" },
+  "use": { "deviceScaleFactor": 1.25 },
+  "rules": {
+    "require": [{ "pattern": "deviceScaleFactor\\s*:\\s*1(?![.\\d])", "vi": "Phải cố định deviceScaleFactor: 1 cho file test." }]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "row": 3 }, "vi": "Hàng 3 (SO-10004) đã được mở." },
+    { "type": "event", "name": "rowOpened", "match": { "row": 4 }, "min": 0, "max": 0, "vi": "Không mở nhầm hàng 4." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao một bộ test click canvas theo toạ độ phải cố định deviceScaleFactor = 1 và viewport cố định?",
+      "options": [
+        "Để test chạy nhanh hơn",
+        "Vì công thức toạ độ dựa trên kích thước hàng đo được (25px); nếu trang bị co giãn, hàng không còn cao 25px và cú click rơi sai hàng",
+        "Vì Playwright không hỗ trợ màn hình độ phân giải cao"
+      ],
+      "answer": 1,
+      "why": "Mọi helper click canvas đều giả định hàng cao 25px. Khi trang bị co lại, giả định đó sai mà không có lỗi nào báo, cú click chỉ lặng lẽ trúng hàng khác."
+    }
+  ]
+}
