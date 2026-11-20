@@ -11,3 +11,5 @@ platform/data/
 platform/practice-kit/runs/
 platform/practice-kit/test-results/
 platform/dist/
+# A local clone of this repo (e.g. made while following the install guide) — not part of it.
+repo-auto-canvas/
