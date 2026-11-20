@@ -5,7 +5,7 @@ import { startAppServer, setScenario } from './app-server.ts';
 import { catalog, referenceFor, type Exercise } from './catalog.ts';
 import { cookies, json, readBody, send, serveFile } from './http-util.ts';
 import { APP_URL, MOCKS, UI_PORT, WEB } from './paths.ts';
-import { runExercise } from './runner.ts';
+import { isBusy, runExercise } from './runner.ts';
 import * as store from './store.ts';
 
 const LEVELS: store.StartLevel[] = ['A1', 'A3', 'A5', 'B1', 'C1'];
@@ -165,7 +165,8 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       return json(res, 200, { solution: exercise.solution });
     }
     if (req.method === 'POST' && action === 'preview') {
-      await setScenario(exercise.scenario ?? {}, false);
+      // Never reset the app under a running test: the preview then just shows the app as it is.
+      if (!isBusy()) await setScenario(exercise.scenario ?? {}, false);
       return json(res, 200, { url: `${APP_URL}/` });
     }
   }

@@ -93,6 +93,15 @@ export async function staticApi(path, body) {
       const progress = setProgress(id, (p) => { if (allOk) p.quizPassed = true; if (allOk && ex.kind === 'Q') p.done = true; });
       return { feedback, allOk, progress };
     }
+    if (action === 'data') return { ...ex, code: store.get(codeKey, ex.code) };
+    if (action === 'record') {
+      const progress = setProgress(id, (p) => {
+        p.attempts += 1;
+        if (body.passed) { p.passes += 1; p.consecutive += 1; } else { p.fails += 1; p.consecutive = 0; }
+        if (p.consecutive >= (ex.consecutive ?? 1) && (!(ex.quiz ?? []).length || p.quizPassed)) p.done = true;
+      });
+      return progress;
+    }
     if (action === 'run') throw Object.assign(new Error(STATIC_RUN_NOTICE.title), { staticRun: true });
     if (action === 'solution') throw new Error('Bản demo không có lời giải. Lời giải mở trên bản chạy local, sau khi bạn pass bài.');
   }

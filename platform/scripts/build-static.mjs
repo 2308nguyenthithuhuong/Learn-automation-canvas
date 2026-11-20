@@ -36,6 +36,10 @@ const featureDir = path.join(ROOT, 'mocks', 'backend');
 const features = fs.existsSync(featureDir) ? fs.readdirSync(featureDir).filter((f) => f.endsWith('.js') && f !== 'index.js').sort() : [];
 write(path.join(DIST, '_mock', 'backend', 'index.js'), features.map((f) => `import './${f}';`).join('\n') + '\n');
 
+// The TypeScript compiler, loaded by the page on the first in-browser run (category A).
+fs.mkdirSync(path.join(DIST, 'vendor'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'node_modules', 'typescript', 'lib', 'typescript.js'), path.join(DIST, 'vendor', 'typescript.js'));
+
 // Exercise data.
 const EXERCISES = path.join(ROOT, 'exercises');
 const modules = JSON.parse(read(path.join(EXERCISES, 'modules.json')));
@@ -58,6 +62,11 @@ const catalog = modules.map((m) => {
       lesson: read(path.join(folder, 'lesson.md')) ?? '',
       code: read(path.join(folder, 'starter.ts')) ?? '',
       visibleSpec: read(path.join(folder, 'visible.spec.ts')),
+      // Category A runs inside the page in the demo, so it needs its hidden tests and the sandbox
+      // module too. Reference solutions are never copied.
+      hiddenSpec: meta.file === 'work.ts' ? read(path.join(folder, 'hidden.spec.ts')) : undefined,
+      sandbox: meta.file === 'work.ts' && /sandbox/.test([read(path.join(folder, 'starter.ts')), read(path.join(folder, 'visible.spec.ts')), read(path.join(folder, 'hidden.spec.ts'))].join(' ')) ? read(path.join(ROOT, 'practice-kit', 'kit', 'utils', 'sandbox.ts')) : undefined,
+      checksRaw: meta.file === 'work.ts' ? (meta.checks ?? []) : undefined,
       rules: meta.rules ?? {},
       checks: (meta.checks ?? []).map((c) => c.vi),
       quiz: meta.quiz ?? [],

@@ -1,4 +1,5 @@
 import { esc, markdown } from './md.js';
+import { runInBrowser } from './browser-runner.js';
 import { STATIC_RUN_NOTICE, staticApi } from './static-api.js';
 
 /** The Vercel build: lessons and Mini Ops only, no practice server behind it. */
@@ -121,38 +122,59 @@ async function renderExercise(id) {
   const ex = await api(`/api/exercise/${id}`);
   current = ex;
   const tabs = [['lesson', 'Bài học'], ...(ex.visibleSpec ? [['visible', 'Test chấm (công khai)']] : []), ['checks', 'Luật & kiểm tra ẩn'], ['history', 'Lịch sử chạy'], ...(ex.reference.length ? [['ref', 'Trong repo thật']] : [])];
+  const layout = localStorage.getItem('lac.layout') ?? 'side';
+  const lessonHidden = localStorage.getItem('lac.lessonHidden') === '1';
+  const hasApp = ex.file !== 'work.ts';
   view.innerHTML = `
     <div class="ex-head"><a href="#/">← Lộ trình</a><h1>${ex.id} · ${esc(ex.title)}</h1><span class="kind">${KIND[ex.kind]}</span>
       ${ex.consecutive > 1 ? `<span class="badge">cần pass ${ex.consecutive} lần liên tiếp</span>` : ''}
       <span id="status" class="badge"></span></div>
     <div class="cmds">${ex.commands.map((c) => `<span class="cmd"><b class="chip-${c.cat}">${c.cat}</b>${esc(c.name)}</span>`).join('')}</div>
+    ${ex.kind === 'Q' ? `
     <div class="split">
-      <div class="card">
+      <div class="card"><div class="tabs">${tabs.map(([k, t], i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-tab="${k}">${t}</button>`).join('')}</div><div class="lesson" id="tabbody"></div></div>
+      <div>${quizHtml(ex)}<div class="result" id="result"></div></div>
+    </div>` : `
+    <div class="tryit-bar">
+      <button class="btn btn-run" id="run" title="Ctrl+Enter">▶ Chạy</button>
+      ${STATIC ? '' : '<button class="btn" id="runHeaded" title="Mở trình duyệt thật, chạy chậm để quan sát">▶ Chạy & xem trình duyệt</button>'}
+      <button class="btn" id="save" title="Ctrl+S">💾 Lưu</button>
+      <button class="btn" id="resetCode">↺ File gốc</button>
+      ${STATIC ? '' : `<button class="btn" id="reload" title="Đọc lại file sau khi sửa trong VS Code">⟳ Tải lại</button>
+      <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">VS Code</a>
+      <button class="btn" id="solution">🔑 Lời giải</button>`}
+      <span class="spacer"></span>
+      <span class="hint-line" id="sizeInfo"></span>
+      <button class="btn icon" id="toggleLesson" title="Ẩn / hiện bài học">📖</button>
+      <button class="btn icon" id="toggleLayout" title="Kết quả bên cạnh / bên dưới">${layout === 'side' ? '⇅' : '⇆'}</button>
+    </div>
+    <div class="workspace layout-${layout} ${lessonHidden ? 'no-lesson' : ''}" id="workspace">
+      <div class="pane pane-lesson card">
         <div class="tabs">${tabs.map(([k, t], i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
         <div class="lesson" id="tabbody"></div>
       </div>
-      <div>
-        ${ex.kind === 'Q' ? '' : `
-        <div class="card" style="padding:12px">
-          <div class="row" style="justify-content:space-between"><b>📄 ${ex.file}</b><span class="hint-line">Ctrl+Enter: Chạy · Ctrl+S: Lưu · Tab: thụt lề</span></div>
-          <div class="editor" style="margin-top:8px"><div class="gutter" id="gutter"></div><textarea class="code" id="code" spellcheck="false"></textarea></div>
-          <div class="toolbar">
-            <button class="btn btn-run" id="run">▶ Chạy</button>
-            <button class="btn" id="runHeaded" title="Mở trình duyệt thật, chạy chậm để quan sát">▶ Chạy & xem trình duyệt</button>
-            <button class="btn" id="save">💾 Lưu</button>
-            ${STATIC ? '' : `<button class="btn" id="reload" title="Đọc lại file sau khi sửa trong VS Code">⟳ Tải lại từ file</button>
-            <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">Mở trong VS Code</a>`}
-            ${ex.file === 'work.ts' ? '' : '<button class="btn" id="preview">👁 Xem mock-up</button>'}
-            <button class="btn" id="resetCode">↺ Khôi phục file gốc</button>
-            ${STATIC ? '' : '<button class="btn" id="solution">🔑 Lời giải</button>'}
-          </div>
-          ${STATIC ? '<p class="hint-line">🌐 Bản demo: code được lưu trong trình duyệt này. Muốn ▶ Chạy test thật, hãy cài nền tảng trên máy (bấm Chạy để xem hướng dẫn).</p>' : ''}
-        </div>`}
-        <div class="result" id="result"></div>
-        ${ex.quiz.length ? quizHtml(ex) : ''}
+      <div class="pane pane-editor">
+        <div class="pane-title"><b>📄 ${ex.file}</b><span class="hint-line">Ctrl+Enter: Chạy · Ctrl+S: Lưu · Tab: thụt lề</span></div>
+        <div class="editor"><div class="gutter" id="gutter"></div><textarea class="code" id="code" spellcheck="false"></textarea></div>
       </div>
-    </div>`;
+      <div class="pane pane-result">
+        <div class="pane-title">
+          <div class="rtabs">
+            <button class="rtab active" data-rtab="result">Kết quả</button>
+            ${hasApp ? '<button class="rtab" data-rtab="app">Ứng dụng (Mini Ops)</button>' : ''}
+          </div>
+          ${hasApp ? '<button class="linkish" id="openApp" title="Mở trong tab mới">↗</button>' : ''}
+        </div>
+        <div class="rbody" id="rbody-result"><div class="result" id="result"><div class="empty-result">
+          <p><b>Nhấn ▶ Chạy</b> để chạy code của bạn. Kết quả từng test, giải thích lỗi và log sẽ hiện ở đây.</p>
+          ${STATIC ? (hasApp ? '<p class="muted">🌐 Bản demo: bài này dùng Playwright nên chỉ chạy được trên bản cài trên máy. Bạn vẫn mở được Mini Ops ở tab <b>Ứng dụng</b> để thao tác tay.</p>' : '<p class="muted">🌐 Bản demo: bài này chạy ngay trong trình duyệt (không kiểm tra kiểu như bản local).</p>') : ''}
+        </div></div></div>
+        ${hasApp ? '<div class="rbody" id="rbody-app" hidden><iframe id="appframe" title="Mini Ops" loading="lazy"></iframe></div>' : ''}
+      </div>
+    </div>
+    ${ex.quiz.length ? quizHtml(ex) : ''}`}`;
 
+  setupWorkspace(ex);
   const body = document.getElementById('tabbody');
   const showTab = (key) => {
     for (const t of view.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.tab === key);
@@ -202,6 +224,55 @@ document.addEventListener('click', async (e) => {
   if (jump) gotoLine(Number(jump.dataset.line));
 });
 
+function setupWorkspace(ex) {
+  const ws = document.getElementById('workspace');
+  if (!ws) return;
+  const layoutBtn = document.getElementById('toggleLayout');
+  layoutBtn.onclick = () => {
+    const next = ws.classList.contains('layout-side') ? 'below' : 'side';
+    ws.classList.remove('layout-side', 'layout-below');
+    ws.classList.add(`layout-${next}`);
+    layoutBtn.textContent = next === 'side' ? '⇅' : '⇆';
+    localStorage.setItem('lac.layout', next);
+    showSize();
+  };
+  document.getElementById('toggleLesson').onclick = () => {
+    ws.classList.toggle('no-lesson');
+    localStorage.setItem('lac.lessonHidden', ws.classList.contains('no-lesson') ? '1' : '0');
+    showSize();
+  };
+  const pane = ws.querySelector('.pane-result');
+  const showSize = () => { const r = pane.getBoundingClientRect(); document.getElementById('sizeInfo').textContent = `Khung kết quả: ${Math.round(r.width)} × ${Math.round(r.height)}`; };
+  window.addEventListener('resize', showSize);
+  showSize();
+
+  let appLoaded = false;
+  const loadApp = async () => {
+    const frame = document.getElementById('appframe');
+    if (!frame) return;
+    const { url } = await api(`/api/exercise/${ex.id}/preview`, {});
+    frame.src = url;
+    appLoaded = true;
+  };
+  for (const b of ws.querySelectorAll('.rtab')) {
+    b.onclick = async () => {
+      showResultTab(b.dataset.rtab);
+      if (b.dataset.rtab === 'app' && !appLoaded) await loadApp();
+    };
+  }
+  document.getElementById('openApp')?.addEventListener('click', async () => {
+    const { url } = await api(`/api/exercise/${ex.id}/preview`, {});
+    window.open(url, 'mini-ops');
+  });
+  window.__reloadApp = loadApp;
+}
+
+/** Switch the right-hand pane between the run result and the live app. */
+function showResultTab(name) {
+  for (const b of document.querySelectorAll('.rtab')) b.classList.toggle('active', b.dataset.rtab === name);
+  for (const body of document.querySelectorAll('.rbody')) body.hidden = body.id !== `rbody-${name}`;
+}
+
 function setupEditor(ex) {
   const code = document.getElementById('code');
   const gutter = document.getElementById('gutter');
@@ -233,7 +304,7 @@ function setupEditor(ex) {
   const save = async () => { await api(`/api/exercise/${ex.id}/save`, { code: code.value }); flash('Đã lưu.'); };
   document.getElementById('save').onclick = save;
   document.getElementById('run').onclick = () => doRun(false);
-  document.getElementById('runHeaded').onclick = () => doRun(true);
+  document.getElementById('runHeaded')?.addEventListener('click', () => doRun(true));
   if (!STATIC) document.getElementById('reload').onclick = async () => { const fresh = await api(`/api/exercise/${ex.id}`); code.value = fresh.code; paint(); flash('Đã tải lại nội dung file.'); };
   document.getElementById('resetCode').onclick = async () => {
     if (!confirm('Thay code hiện tại bằng file gốc của bài? Code của bạn sẽ mất.')) return;
@@ -255,20 +326,24 @@ function setupEditor(ex) {
   };
 
   async function doRun(headed) {
-    if (STATIC) {
+    showResultTab('result');
+    if (STATIC && ex.file !== 'work.ts') {
+      // Playwright exercises need the local platform; show the app beside the notice.
       await save();
       document.getElementById('result').innerHTML = `<div class="section"><h4>ℹ️ ${esc(STATIC_RUN_NOTICE.title)}</h4>${STATIC_RUN_NOTICE.html}</div>`;
       reveal();
       return;
     }
     const runBtn = document.getElementById('run');
-    const headedBtn = document.getElementById('runHeaded');
+    const headedBtn = document.getElementById('runHeaded') ?? { disabled: false };
     runBtn.disabled = headedBtn.disabled = true;
     runBtn.innerHTML = '<span class="spinner"></span> Đang chạy…';
     document.getElementById('result').innerHTML = '<div class="section">⏳ Đang kiểm tra code, biên dịch TypeScript và chạy Playwright…</div>';
     reveal();
     try {
-      const { result, progress } = await api(`/api/exercise/${ex.id}/run`, { code: code.value, headed });
+      const { result, progress } = STATIC
+        ? await runStaticA(ex, code.value)
+        : await api(`/api/exercise/${ex.id}/run`, { code: code.value, headed });
       current.progress = progress;
       ex.canUnlock = progress.done || progress.fails >= 5;
       updateStatus(progress, ex);
@@ -280,6 +355,15 @@ function setupEditor(ex) {
       runBtn.textContent = '▶ Chạy';
     }
   }
+}
+
+/** Static demo, category A: run in the page and keep progress in this browser. */
+async function runStaticA(ex, code) {
+  await api(`/api/exercise/${ex.id}/save`, { code });
+  const data = await api(`/api/exercise/${ex.id}/data`);
+  const result = await runInBrowser(data, code);
+  const progress = await api(`/api/exercise/${ex.id}/record`, { passed: result.passed });
+  return { result, progress };
 }
 
 function gotoLine(line) {

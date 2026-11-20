@@ -43,10 +43,15 @@ const TSC = path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
 const PLAYWRIGHT = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
 
 let queue: Promise<unknown> = Promise.resolve();
+let pending = 0;
+
+/** True while a run is queued or in progress (a preview must not reset the app under it). */
+export const isBusy = (): boolean => pending > 0;
 
 /** Runs are strictly one at a time: one practice browser, one current scenario. */
 export function runExercise(exercise: Exercise, code: string, options: { outputDir: string; headed?: boolean }): Promise<RunResult> {
-  const next = queue.then(() => execute(exercise, code, options));
+  pending += 1;
+  const next = queue.then(() => execute(exercise, code, options)).finally(() => { pending -= 1; });
   queue = next.catch(() => undefined);
   return next;
 }

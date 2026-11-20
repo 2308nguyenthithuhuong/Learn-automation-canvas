@@ -48,11 +48,12 @@ Server mở 2 cổng:
 
 Trong *Project Settings* của Vercel, để **Root Directory** là thư mục gốc repo và **Framework Preset** là *Other*. Muốn người ngoài xem được link, tắt *Deployment Protection → Vercel Authentication*.
 
-Bản demo có và không có:
+Bản demo có và không có (nhóm A **chạy được ngay trong trình duyệt**: TypeScript compiler đóng gói kèm biên dịch code và chạy test công khai + test ẩn; chỉ thiếu type-check và bộ test ẩn của A5 vì chúng cần Node.js):
 
 | Có | Không có |
 |---|---|
-| Lộ trình, bài học, đề bài, luật, danh sách kiểm tra ẩn | Chạy test (▶ Chạy chỉ hiện hướng dẫn cài trên máy) |
+| Lộ trình, bài học, đề bài, luật, danh sách kiểm tra ẩn | Chạy test Playwright của nhóm B/C (▶ Chạy hiện hướng dẫn cài trên máy) |
+| ▶ Chạy bài nhóm A ngay trong trình duyệt | Type-check TypeScript |
 | Editor (code lưu trong `localStorage` của trình duyệt) | Tài khoản, lịch sử chạy, lời giải |
 | Câu hỏi hiểu bài (chấm ngay trên trình duyệt) | Kiểm tra ẩn, screenshot, trace |
 | Mini Ops tại `/app/`, với kịch bản truyền qua URL (ví dụ `/app/?entry=grid&rows=1&blankMs=2000`) | |
@@ -64,7 +65,10 @@ Kiểm tra bản build: `node platform/scripts/build-static.mjs`, phục vụ `p
 1. **Tạo tài khoản** ở trang đăng nhập. Tài khoản chỉ lưu trên máy này.
 2. **Chọn điểm bắt đầu**: chưa biết lập trình (A1), biết JS cơ bản (A3), biết JS (A5), biết TS (B1), hoặc biết Playwright (C1). Đổi lại được bất cứ lúc nào ở menu "Điểm bắt đầu".
 3. Ở trang **Lộ trình**, chọn một bài. Ô màu xanh là đã xong, màu vàng là đang làm.
-4. Trang bài tập gồm:
+4. Trang bài tập có bố cục kiểu "Try it": **bài học | editor | kết quả**.
+   - Thanh trên cùng có **▶ Chạy**, Lưu, File gốc… Bên phải thanh có 📖 (ẩn/hiện bài học) và ⇅/⇆ (khung kết quả bên cạnh hoặc bên dưới). Lựa chọn được nhớ cho lần sau.
+   - Khung kết quả có 2 tab: **Kết quả** (từng test, giải thích lỗi, screenshot, log) và **Ứng dụng (Mini Ops)**, là app thật với đúng kịch bản của bài (↗ mở trong tab mới).
+5. Các phần của trang bài tập:
    - **Bài học**: giải thích tiếng Việt, ví dụ code tiếng Anh, đề bài.
    - **Test chấm (công khai)** (chỉ có ở nhóm A): test chạy trên code của bạn. Ngoài ra còn một bộ test ẩn với dữ liệu khác.
    - **Luật & kiểm tra ẩn**: những gì hệ thống kiểm tra thêm.
