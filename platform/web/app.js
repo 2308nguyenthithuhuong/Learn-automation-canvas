@@ -1,5 +1,6 @@
 import { esc, markdown } from './md.js';
 import { runInBrowser } from './browser-runner.js';
+import { setupNoteHtml, setupPageHtml } from './setup-guide.js';
 import { STATIC_RUN_NOTICE, staticApi } from './static-api.js';
 
 /** The Vercel build: lessons and Mini Ops only, no practice server behind it. */
@@ -31,7 +32,7 @@ async function header() {
   const who = document.getElementById('who');
   const nav = document.getElementById('nav');
   if (!me) { who.textContent = ''; nav.innerHTML = ''; return; }
-  nav.innerHTML = `<a href="#/">Lộ trình</a><a href="#/start">Điểm bắt đầu</a>`;
+  nav.innerHTML = `<a href="#/">Lộ trình</a><a href="#/start">Điểm bắt đầu</a><a href="#/setup">💻 Cài trên máy</a>`;
   if (STATIC) {
     who.innerHTML = `<span title="Bản demo chỉ đọc bài và xem Mini Ops. Muốn chạy test, cài trên máy.">🌐 Bản demo tĩnh · <a href="/app/" target="mini-ops" style="color:#c9dbf2">Mở Mini Ops</a></span>`;
     return;
@@ -167,7 +168,7 @@ async function renderExercise(id) {
         </div>
         <div class="rbody" id="rbody-result"><div class="result" id="result"><div class="empty-result">
           <p><b>Nhấn ▶ Chạy</b> để chạy code của bạn. Kết quả từng test, giải thích lỗi và log sẽ hiện ở đây.</p>
-          ${STATIC ? (hasApp ? '<p class="muted">🌐 Bản demo: bài này dùng Playwright nên chỉ chạy được trên bản cài trên máy. Bạn vẫn mở được Mini Ops ở tab <b>Ứng dụng</b> để thao tác tay.</p>' : '<p class="muted">🌐 Bản demo: bài này chạy ngay trong trình duyệt (không kiểm tra kiểu như bản local).</p>') : ''}
+          ${STATIC ? (hasApp ? '<p class="muted">🌐 Bản demo: bài này dùng Playwright nên chỉ chạy được trên bản cài trên máy. Bạn vẫn mở được Mini Ops ở tab <b>Ứng dụng</b> để thao tác tay.</p>' + setupNoteHtml() : '<p class="muted">🌐 Bản demo: bài này chạy ngay trong trình duyệt (không kiểm tra kiểu như bản local).</p>') : ''}
         </div></div></div>
         ${hasApp ? '<div class="rbody" id="rbody-app" hidden><iframe id="appframe" title="Mini Ops" loading="lazy"></iframe></div>' : ''}
       </div>
@@ -487,6 +488,7 @@ async function routeTo() {
     await header();
     if (!me.startLevel && hash !== '#/start') { location.hash = '#/start'; return; }
     if (hash === '#/start') return renderStart();
+    if (hash === '#/setup') { view.innerHTML = setupPageHtml(); return; }
     const ex = /^#\/ex\/([A-C]\d-\d{2})$/.exec(hash);
     if (ex) return renderExercise(ex[1]);
     return renderCatalog();

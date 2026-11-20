@@ -34,6 +34,7 @@ export const STATIC_RUN_NOTICE = {
   title: 'Bản demo tĩnh không chạy được test',
   html: `Nút ▶ Chạy cần server luyện tập để mở Chromium và chạy Playwright thật. Trên bản demo bạn vẫn đọc được bài học, viết code (code được lưu trong trình duyệt này) và mở Mini Ops để thao tác tay.
     <br><br><b>Để chạy test, cài trên máy của bạn:</b>
+    <p class="muted">Chi tiết, yêu cầu và cách xử lý lỗi: <a href="#/setup">💻 Hướng dẫn cài trên máy</a>.</p>
     <pre><code>git clone https://github.com/2308nguyenthithuhuong/Learn-automation-canvas.git
 cd Learn-automation-canvas/platform
 npx pnpm@10 install
