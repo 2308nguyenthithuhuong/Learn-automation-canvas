@@ -13,6 +13,12 @@ npx pnpm@10 start
 
 Mở http://127.0.0.1:4400, tạo tài khoản và chọn điểm bắt đầu. Chi tiết ở [`learning-docs/04-Setup-and-usage.md`](learning-docs/04-Setup-and-usage.md).
 
+## Bản demo online (tĩnh)
+
+Repo có sẵn cấu hình deploy lên **Vercel** (`vercel.json`). Bản demo cho xem lộ trình, đọc toàn bộ bài học, viết thử code (code lưu trong trình duyệt), trả lời câu hỏi và mở **Mini Ops** tại `/app/` để thao tác tay. Bản demo **không chạy được test**, vì chạy Playwright cần server và Chromium: muốn chạy test thì cài trên máy theo hướng dẫn ở trên.
+
+Build thử: `node platform/scripts/build-static.mjs`, kết quả nằm ở `platform/dist/`.
+
 ## Trạng thái
 
 | Phase | Nội dung | Trạng thái |

@@ -35,6 +35,30 @@ Server mở 2 cổng:
 
 Đổi cổng bằng biến môi trường `UI_PORT` / `APP_PORT`.
 
+## 3b. Bản demo tĩnh (Vercel)
+
+`vercel.json` ở thư mục gốc repo cấu hình Vercel như sau:
+
+| Thiết lập | Giá trị |
+|---|---|
+| Install command | không cài gì (bản demo không cần thư viện) |
+| Build command | `node platform/scripts/build-static.mjs` |
+| Output directory | `platform/dist` |
+| Rewrite | `/app/*` → `/app/index.html` (Mini Ops là SPA) |
+
+Trong *Project Settings* của Vercel, để **Root Directory** là thư mục gốc repo và **Framework Preset** là *Other*. Muốn người ngoài xem được link, tắt *Deployment Protection → Vercel Authentication*.
+
+Bản demo có và không có:
+
+| Có | Không có |
+|---|---|
+| Lộ trình, bài học, đề bài, luật, danh sách kiểm tra ẩn | Chạy test (▶ Chạy chỉ hiện hướng dẫn cài trên máy) |
+| Editor (code lưu trong `localStorage` của trình duyệt) | Tài khoản, lịch sử chạy, lời giải |
+| Câu hỏi hiểu bài (chấm ngay trên trình duyệt) | Kiểm tra ẩn, screenshot, trace |
+| Mini Ops tại `/app/`, với kịch bản truyền qua URL (ví dụ `/app/?entry=grid&rows=1&blankMs=2000`) | |
+
+Kiểm tra bản build: `node platform/scripts/build-static.mjs`, phục vụ `platform/dist/` bằng một static server bất kỳ, rồi chạy `node platform/scripts/static-smoke.mjs <url>`.
+
 ## 4. Sử dụng
 
 1. **Tạo tài khoản** ở trang đăng nhập. Tài khoản chỉ lưu trên máy này.

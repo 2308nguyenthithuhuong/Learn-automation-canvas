@@ -21,6 +21,8 @@ export const scenario = (() => {
 
 /** Report something the user did to the practice server (used only by hidden checks). */
 export function emit(name, data = {}) {
+  // The static demo has no practice server to report to (and no hidden checks to feed).
+  if (window.__MOCK_BASE__) return;
   fetch('/__event', {
     method: 'POST',
     keepalive: true,
@@ -30,6 +32,15 @@ export function emit(name, data = {}) {
 }
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Path prefix the app is served under: '' locally, '/app' in the static demo build. */
+export const BASE = window.__MOCK_BASE__ ?? '';
+
+/** The current route without the base prefix, e.g. '/grid'. */
+export function appPath() {
+  const rest = location.pathname.slice(BASE.length) || '/';
+  return rest.startsWith('/') ? rest : `/${rest}`;
+}
 
 /** Tiny DOM helper: h('div.class#id', { attrs }, ...children). */
 export function h(tag, attrs = {}, ...children) {
@@ -62,14 +73,14 @@ const ROUTES = {
 const ENTRY = { welcome: '/home', login: '/login', dashboard: '/dashboard', filter: '/filter', grid: '/grid' };
 
 export function navigate(path) {
-  history.pushState({}, '', path);
+  history.pushState({}, '', BASE + path);
   route();
 }
 
 /** The app chrome every screen shares: brand, navigation and a <main>. */
 export function shell(active) {
   const link = (href, label) =>
-    h('a', { href, class: active === href ? 'active' : null, onClick: (e) => { e.preventDefault(); navigate(href); } }, label);
+    h('a', { href: BASE + href, class: active === href ? 'active' : null, onClick: (e) => { e.preventDefault(); navigate(href); } }, label);
   const root = document.querySelector('app-root');
   root.replaceChildren(
     h('header.shell-header', {},
@@ -83,9 +94,9 @@ export function shell(active) {
 }
 
 function route() {
-  let path = location.pathname;
-  if (path === '/' || path === '') path = ENTRY[scenario.entry ?? 'welcome'] ?? '/home';
-  (ROUTES[path] ?? renderWelcome)({ path, initial: location.pathname });
+  let path = appPath();
+  if (path === '/') path = ENTRY[scenario.entry ?? 'welcome'] ?? '/home';
+  (ROUTES[path] ?? renderWelcome)({ path, initial: appPath() });
 }
 
 window.addEventListener('popstate', route);

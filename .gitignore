@@ -10,3 +10,4 @@ internal/
 platform/data/
 platform/practice-kit/runs/
 platform/practice-kit/test-results/
+platform/dist/

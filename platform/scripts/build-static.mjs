@@ -1,0 +1,68 @@
+// Build the static demo (for Vercel or any static host) into platform/dist/:
+//   /            the learning UI in static mode (lessons, editor saved to localStorage, quizzes)
+//   /app/        Mini Ops, the mock application, served under a base path
+//   /data/       catalog.json + ex/<id>.json, generated from exercises/
+// Reference solutions and hidden tests are NOT copied: they only exist on the local platform.
+// Plain Node, no dependencies:  node platform/scripts/build-static.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const DIST = path.join(ROOT, 'dist');
+const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : undefined);
+const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
+
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.cpSync(path.join(ROOT, 'web'), DIST, { recursive: true });
+fs.cpSync(path.join(ROOT, 'mocks'), path.join(DIST, '_mock'), { recursive: true });
+
+// The learning UI, switched to static mode before its module script runs.
+const ui = read(path.join(DIST, 'index.html')).replace(
+  '<script type="module" src="/app.js"></script>',
+  '<script>window.LAC_STATIC = true;</script>\n    <script type="module" src="/app.js"></script>',
+);
+write(path.join(DIST, 'index.html'), ui);
+
+// Mini Ops under /app; the scenario comes from the URL query (?entry=grid&rows=1 …).
+const mock = read(path.join(ROOT, 'mocks', 'index.html')).replace(
+  '<!--SCENARIO-->',
+  "<script>window.__MOCK_BASE__ = '/app'; window.__SCENARIO__ = {};</script>",
+);
+write(path.join(DIST, 'app', 'index.html'), mock);
+fs.rmSync(path.join(DIST, '_mock', 'index.html'));
+
+// Exercise data.
+const EXERCISES = path.join(ROOT, 'exercises');
+const modules = JSON.parse(read(path.join(EXERCISES, 'modules.json')));
+let count = 0;
+const catalog = modules.map((m) => {
+  const dir = path.join(EXERCISES, m.id);
+  const ids = fs.existsSync(dir) ? fs.readdirSync(dir).filter((id) => fs.existsSync(path.join(dir, id, 'meta.json'))).sort() : [];
+  const exercises = ids.map((id) => {
+    const folder = path.join(dir, id);
+    const meta = JSON.parse(read(path.join(folder, 'meta.json')));
+    write(path.join(DIST, 'data', 'ex', `${id}.json`), JSON.stringify({
+      id: meta.id,
+      module: meta.module,
+      kind: meta.kind,
+      title: meta.title,
+      summary: meta.summary,
+      commands: meta.commands,
+      file: meta.file,
+      scenario: meta.scenario ?? {},
+      lesson: read(path.join(folder, 'lesson.md')) ?? '',
+      code: read(path.join(folder, 'starter.ts')) ?? '',
+      visibleSpec: read(path.join(folder, 'visible.spec.ts')),
+      rules: meta.rules ?? {},
+      checks: (meta.checks ?? []).map((c) => c.vi),
+      quiz: meta.quiz ?? [],
+      consecutive: meta.consecutive ?? 1,
+    }));
+    count += 1;
+    return { id: meta.id, title: meta.title, kind: meta.kind, needed: meta.consecutive ?? 1 };
+  });
+  return { id: m.id, category: m.category, title: m.title, goal: m.goal, exercises };
+});
+write(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog));
+
+console.log(`[build-static] ${count} exercises, ${modules.length} modules -> ${path.relative(process.cwd(), DIST) || DIST}`);

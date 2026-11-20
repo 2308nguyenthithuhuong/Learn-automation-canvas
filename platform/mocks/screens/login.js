@@ -1,4 +1,4 @@
-import { emit, h, navigate, scenario } from '../app.js';
+import { BASE, emit, h, navigate, scenario } from '../app.js';
 
 /** Accounts the mock identity provider knows. */
 const ACCOUNTS = { learner: 'practice@123', planner: 'practice@123' };
@@ -65,7 +65,7 @@ function passwordStep(user, error) {
 }
 
 function ssoStep(user) {
-  history.replaceState({}, '', '/login/sso');
+  history.replaceState({}, '', `${BASE}/login/sso`);
   const password = h('input#ssoPassword', { type: 'password', name: 'pf.pass' });
   const form = h('form', {},
     h('h1', {}, 'Quick Access Login'),

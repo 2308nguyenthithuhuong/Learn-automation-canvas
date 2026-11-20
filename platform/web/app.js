@@ -1,4 +1,8 @@
 import { esc, markdown } from './md.js';
+import { STATIC_RUN_NOTICE, staticApi } from './static-api.js';
+
+/** The Vercel build: lessons and Mini Ops only, no practice server behind it. */
+const STATIC = !!window.LAC_STATIC;
 
 const view = document.getElementById('view');
 const KIND = { I: 'Luyện riêng', K: 'Kết hợp', T: 'Tổng hợp', D: 'Debug', Q: 'Câu hỏi' };
@@ -12,6 +16,7 @@ const LEVELS = [
 ];
 
 async function api(path, body) {
+  if (STATIC) return staticApi(path, body);
   const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && !path.includes('/login')) { location.hash = '#/login'; throw new Error(data.error ?? 'Chưa đăng nhập'); }
@@ -26,6 +31,10 @@ async function header() {
   const nav = document.getElementById('nav');
   if (!me) { who.textContent = ''; nav.innerHTML = ''; return; }
   nav.innerHTML = `<a href="#/">Lộ trình</a><a href="#/start">Điểm bắt đầu</a>`;
+  if (STATIC) {
+    who.innerHTML = `<span title="Bản demo chỉ đọc bài và xem Mini Ops. Muốn chạy test, cài trên máy.">🌐 Bản demo tĩnh · <a href="/app/" target="mini-ops" style="color:#c9dbf2">Mở Mini Ops</a></span>`;
+    return;
+  }
   who.innerHTML = `👤 ${esc(me.displayName)} <button class="btn" id="logout">Đăng xuất</button>`;
   document.getElementById('logout').onclick = async () => { await api('/api/logout', {}); me = null; location.hash = '#/login'; };
 }
@@ -131,11 +140,11 @@ async function renderExercise(id) {
             <button class="btn btn-run" id="run">▶ Chạy</button>
             <button class="btn" id="runHeaded" title="Mở trình duyệt thật, chạy chậm để quan sát">▶ Chạy & xem trình duyệt</button>
             <button class="btn" id="save">💾 Lưu</button>
-            <button class="btn" id="reload" title="Đọc lại file sau khi sửa trong VS Code">⟳ Tải lại từ file</button>
-            <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">Mở trong VS Code</a>
+            ${STATIC ? '' : `<button class="btn" id="reload" title="Đọc lại file sau khi sửa trong VS Code">⟳ Tải lại từ file</button>
+            <a class="btn" id="vscode" href="vscode://file/${encodeURI(ex.workspacePath.replace(/\\/g, '/'))}">Mở trong VS Code</a>`}
             ${ex.file === 'work.ts' ? '' : '<button class="btn" id="preview">👁 Xem mock-up</button>'}
             <button class="btn" id="resetCode">↺ Khôi phục file gốc</button>
-            <button class="btn" id="solution">🔑 Lời giải</button>
+            ${STATIC ? '' : '<button class="btn" id="solution">🔑 Lời giải</button>'}
           </div>
         </div>`}
         ${ex.quiz.length ? quizHtml(ex) : ''}
@@ -224,7 +233,7 @@ function setupEditor(ex) {
   document.getElementById('save').onclick = save;
   document.getElementById('run').onclick = () => doRun(false);
   document.getElementById('runHeaded').onclick = () => doRun(true);
-  document.getElementById('reload').onclick = async () => { const fresh = await api(`/api/exercise/${ex.id}`); code.value = fresh.code; paint(); flash('Đã tải lại nội dung file.'); };
+  if (!STATIC) document.getElementById('reload').onclick = async () => { const fresh = await api(`/api/exercise/${ex.id}`); code.value = fresh.code; paint(); flash('Đã tải lại nội dung file.'); };
   document.getElementById('resetCode').onclick = async () => {
     if (!confirm('Thay code hiện tại bằng file gốc của bài? Code của bạn sẽ mất.')) return;
     const { code: starter } = await api(`/api/exercise/${ex.id}/reset`, {});
@@ -234,8 +243,8 @@ function setupEditor(ex) {
     const { url } = await api(`/api/exercise/${ex.id}/preview`, {});
     window.open(url, 'mini-ops');
   };
-  document.getElementById('vscode').onclick = () => save();
-  document.getElementById('solution').onclick = async () => {
+  if (!STATIC) document.getElementById('vscode').onclick = () => save();
+  if (!STATIC) document.getElementById('solution').onclick = async () => {
     if (!ex.canUnlock && !(current.progress && (current.progress.done || current.progress.fails >= 5))) {
       return flash('Lời giải mở sau khi bạn pass bài, hoặc sau 5 lần chạy fail.');
     }
@@ -245,6 +254,11 @@ function setupEditor(ex) {
   };
 
   async function doRun(headed) {
+    if (STATIC) {
+      await save();
+      document.getElementById('result').innerHTML = `<div class="section"><h4>ℹ️ ${esc(STATIC_RUN_NOTICE.title)}</h4>${STATIC_RUN_NOTICE.html}</div>`;
+      return;
+    }
     const runBtn = document.getElementById('run');
     const headedBtn = document.getElementById('runHeaded');
     runBtn.disabled = headedBtn.disabled = true;
@@ -372,6 +386,7 @@ function setupQuiz(ex) {
 async function routeTo() {
   const hash = location.hash || '#/';
   try {
+    if (STATIC && /^#\/(login|register)$/.test(hash)) { location.hash = '#/'; return; }
     if (hash === '#/login') { me = null; await header(); return renderAuth('login'); }
     if (hash === '#/register') { me = null; await header(); return renderAuth('register'); }
     me = me ?? (await api('/api/me'));

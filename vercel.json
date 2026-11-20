@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo \"static demo: no dependencies to install\"",
+  "buildCommand": "node platform/scripts/build-static.mjs",
+  "outputDirectory": "platform/dist",
+  "rewrites": [{ "source": "/app/:path*", "destination": "/app/index.html" }]
+}
