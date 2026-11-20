@@ -146,9 +146,10 @@ async function renderExercise(id) {
             <button class="btn" id="resetCode">↺ Khôi phục file gốc</button>
             ${STATIC ? '' : '<button class="btn" id="solution">🔑 Lời giải</button>'}
           </div>
+          ${STATIC ? '<p class="hint-line">🌐 Bản demo: code được lưu trong trình duyệt này. Muốn ▶ Chạy test thật, hãy cài nền tảng trên máy (bấm Chạy để xem hướng dẫn).</p>' : ''}
         </div>`}
-        ${ex.quiz.length ? quizHtml(ex) : ''}
         <div class="result" id="result"></div>
+        ${ex.quiz.length ? quizHtml(ex) : ''}
       </div>
     </div>`;
 
@@ -257,6 +258,7 @@ function setupEditor(ex) {
     if (STATIC) {
       await save();
       document.getElementById('result').innerHTML = `<div class="section"><h4>ℹ️ ${esc(STATIC_RUN_NOTICE.title)}</h4>${STATIC_RUN_NOTICE.html}</div>`;
+      reveal();
       return;
     }
     const runBtn = document.getElementById('run');
@@ -264,6 +266,7 @@ function setupEditor(ex) {
     runBtn.disabled = headedBtn.disabled = true;
     runBtn.innerHTML = '<span class="spinner"></span> Đang chạy…';
     document.getElementById('result').innerHTML = '<div class="section">⏳ Đang kiểm tra code, biên dịch TypeScript và chạy Playwright…</div>';
+    reveal();
     try {
       const { result, progress } = await api(`/api/exercise/${ex.id}/run`, { code: code.value, headed });
       current.progress = progress;
@@ -289,10 +292,16 @@ function gotoLine(line) {
   code.scrollTop = Math.max(0, (line - 5) * 20);
 }
 
+/** Bring the result area into view: the learner should never have to hunt for the outcome. */
+function reveal() {
+  document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function flash(text) {
   const el = document.getElementById('result');
-  el.insertAdjacentHTML('afterbegin', `<div class="section">${esc(text)}</div>`);
-  setTimeout(() => el.firstElementChild?.remove(), 2500);
+  el.insertAdjacentHTML('afterbegin', `<div class="section flash">✔ ${esc(text)}</div>`);
+  reveal();
+  setTimeout(() => el.querySelector('.flash')?.remove(), 2500);
 }
 
 const lineLink = (line) => (line ? ` <button class="linkish" data-line="${line}">dòng ${line}</button>` : '');
@@ -347,6 +356,7 @@ function showResult(result, progress) {
   }
   if (result.log) parts.push(`<details class="section"><summary>Log đầy đủ của lần chạy</summary><pre><code>${esc(result.log)}</code></pre></details>`);
   document.getElementById('result').innerHTML = parts.join('');
+  reveal();
 }
 
 function testHtml(t, result) {
