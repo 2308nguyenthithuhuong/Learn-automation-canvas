@@ -1,0 +1,35 @@
+{
+  "id": "C4-11",
+  "module": "C4",
+  "kind": "I",
+  "title": "Tự viết withColumns: thêm cột, đọc feed, luôn gỡ cột",
+  "summary": "Viết hàm withColumns(page, grid, columns, body): thêm cột, chạy body (đọc feed), rồi luôn gỡ đúng các cột đã thêm trong finally.",
+  "commands": [
+    { "name": "withColumns(page, grid, columns, body)", "cat": "C" },
+    { "name": "captureFeedRows(page)", "cat": "C" },
+    { "name": "try / finally + return", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "async function withColumns", "vi": "Giữ hàm withColumns và viết thân của nó." },
+      { "pattern": "finally", "vi": "withColumns phải gỡ cột trong khối finally." },
+      { "pattern": "removeGridColumn\\(", "vi": "Gỡ cột bằng removeGridColumn." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "sales-order-items", "columns": ["Is Prioritized", "Customer", "Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"] }, "vi": "Đã có lúc layout chứa cả Customer và Is Prioritized." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Cuối test, layout cột chung trở lại như ban đầu." },
+    { "type": "stdout", "pattern": "SO-10004: customer=Tailspin, prioritized=Yes", "vi": "Test in ra hai giá trị đọc từ feed." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong withColumns, `return await body()` nằm trong try. Khi body() ném lỗi thì sao?",
+      "options": ["finally không chạy", "finally vẫn chạy và gỡ cột, rồi lỗi của body được ném tiếp ra ngoài", "Lỗi bị nuốt mất"],
+      "answer": 1,
+      "why": "finally chạy dù try kết thúc bằng return hay bằng throw. Dùng restoreQuietly để lỗi dọn dẹp (nếu có) không che mất lỗi thật."
+    }
+  ]
+}

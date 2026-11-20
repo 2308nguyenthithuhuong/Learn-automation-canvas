@@ -1,0 +1,23 @@
+{
+  "id": "A2-05",
+  "module": "A2",
+  "kind": "I",
+  "title": "Vòng lặp for…of, break và continue",
+  "summary": "Tìm rule đầu tiên có operator 'Is not' (dừng bằng break) và gom các value không rỗng (bỏ qua bằng continue).",
+  "commands": [
+    { "name": "for (const x of list)", "cat": "A" },
+    { "name": "break", "cat": "A" },
+    { "name": "continue", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "for\\s*\\(\\s*const\\s+\\w+\\s+of\\s", "vi": "Phải lặp bằng `for (const rule of rules)`." },
+      { "pattern": "\\bbreak\\s*;", "vi": "firstExclusion phải dừng vòng lặp bằng `break` khi đã tìm thấy." },
+      { "pattern": "\\bcontinue\\s*;", "vi": "valuesOf phải bỏ qua rule có value rỗng bằng `continue`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(find|findIndex|filter|some|every|map|forEach|reduce)\\(", "vi": "Bài này luyện vòng lặp: không dùng `.find`, `.filter`, `.map`, `.forEach`… (sẽ học ở module A3)." }
+    ]
+  }
+}

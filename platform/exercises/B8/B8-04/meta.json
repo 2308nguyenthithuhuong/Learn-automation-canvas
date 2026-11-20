@@ -1,0 +1,37 @@
+{
+  "id": "B8-04",
+  "module": "B8",
+  "kind": "I",
+  "title": "getComputedStyle: đọc ý nghĩa nằm trong màu nền",
+  "summary": "Trên bảng Inventory projection, ý nghĩa của ô chỉ nằm ở màu nền. Đọc màu swatch \"Below zero\" trong legend rồi tìm các tuần của vật tư 102047 có cùng màu — không viết cứng màu.",
+  "commands": [
+    { "name": "getComputedStyle(el).backgroundColor", "cat": "B" },
+    { "name": "locator.evaluate(fn)", "cat": "B" },
+    { "name": "locator.evaluateAll(fn)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "colours", "theme": "contrast" },
+  "rules": {
+    "require": [
+      { "pattern": "getComputedStyle\\(", "vi": "Phải đọc màu bằng getComputedStyle(...) trong trình duyệt." },
+      { "pattern": "legend", "vi": "Màu mong đợi phải lấy từ legend, không tự nghĩ ra." }
+    ],
+    "forbid": [
+      { "pattern": "['\"`]\\s*(rgba?\\(|#[0-9a-fA-F]{3})", "vi": "Không viết cứng màu (rgb(...)/#...): theme có thể đổi, hãy đọc màu từ legend." },
+      { "pattern": "\\.style\\.background", "vi": "el.style chỉ đọc style viết inline; màu ở đây đến từ stylesheet. Dùng getComputedStyle." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Vì sao el.style.backgroundColor trả về chuỗi rỗng trên bảng này, còn getComputedStyle(el).backgroundColor trả về màu thật?",
+      "options": [
+        "Vì el.style chỉ chạy được trong Node",
+        "Vì el.style chỉ chứa style viết inline trên thẻ; màu ở đây đến từ stylesheet, chỉ thấy được sau khi trình duyệt tính style cuối cùng",
+        "Vì màu chưa được vẽ khi test chạy",
+        "Vì getComputedStyle tự chờ phần tử hiển thị"
+      ],
+      "answer": 1,
+      "why": "element.style phản ánh thuộc tính style=\"...\" trên chính thẻ đó. getComputedStyle trả về giá trị trình duyệt đã tính từ mọi nguồn (stylesheet, class, kế thừa), luôn ở dạng chuẩn như rgb(214, 40, 40)."
+    }
+  ]
+}

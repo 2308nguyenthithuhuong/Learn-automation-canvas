@@ -1,0 +1,22 @@
+{
+  "id": "A3-07",
+  "module": "A3",
+  "kind": "I",
+  "title": "Object.entries và Object.fromEntries",
+  "summary": "Biến các cặp [label, value] đọc từ details panel thành object và ngược lại, rồi tìm các trường đã đổi giữa hai lần đọc.",
+  "commands": [
+    { "name": "Object.fromEntries(pairs)", "cat": "A" },
+    { "name": "Object.entries(obj)", "cat": "A" },
+    { "name": "Record<string, string>", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "Object\\.fromEntries\\(", "vi": "toRecord phải dùng `Object.fromEntries(...)`." },
+      { "pattern": "Object\\.entries\\(", "vi": "toPairs và changedFields phải dùng `Object.entries(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bfor\\s*\\(|\\.forEach\\(|\\.reduce\\(", "vi": "Không lặp tay — `Object.entries` + `filter` / `map` là đủ." }
+    ]
+  }
+}

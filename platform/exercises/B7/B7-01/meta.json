@@ -1,0 +1,45 @@
+{
+  "id": "B7-01",
+  "module": "B7",
+  "kind": "I",
+  "title": "context.storageState({ path }): lưu session ra file",
+  "summary": "Đăng nhập một lần vào Session app, lưu cookie + localStorage của context ra file .auth/practice.json trong thư mục của test, đính kèm file và kiểm tra nó chứa dấu đăng nhập đã nhớ.",
+  "commands": [
+    { "name": "context.storageState({ path })", "cat": "B" },
+    { "name": "test.info().outputPath('.auth', 'practice.json')", "cat": "B" },
+    { "name": "fs.readFileSync / JSON.parse", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session" },
+  "rules": {
+    "require": [
+      { "pattern": "context\\.storageState\\(\\s*\\{\\s*path", "vi": "Phải lưu session bằng context.storageState({ path: ... })." }
+    ],
+    "forbid": [
+      { "pattern": "writeFileSync\\(", "vi": "Không tự ghi file: để context.storageState({ path }) ghi." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "match": { "user": "learner" }, "min": 1, "max": 1, "vi": "learner đăng nhập đúng một lần." },
+    { "type": "event", "name": "profileLoaded", "min": 1, "vi": "App đã đăng nhập xong (profile đã tải)." },
+    { "type": "attachment", "pattern": "^storage state$", "vi": "File session được đính kèm với tên 'storage state'." }
+  ],
+  "quiz": [
+    {
+      "q": "File storageState chứa những gì?",
+      "options": [
+        "Cookie và localStorage của từng origin",
+        "Cookie, localStorage và sessionStorage",
+        "Toàn bộ lịch sử trang đã mở"
+      ],
+      "answer": 0,
+      "why": "storageState lưu cookies và localStorage (tuỳ chọn thêm IndexedDB). sessionStorage KHÔNG nằm trong đó — điều này sẽ quan trọng ở B7-03."
+    },
+    {
+      "q": "File này có nên commit lên git không?",
+      "options": ["Có, để đồng nghiệp khỏi đăng nhập", "Không: nó chứa thông tin đăng nhập còn hiệu lực, giống một mật khẩu tạm thời", "Tuỳ dung lượng"],
+      "answer": 1,
+      "why": "Bộ test thật đưa thư mục .auth/ vào .gitignore. Ai có file là có session."
+    }
+  ]
+}

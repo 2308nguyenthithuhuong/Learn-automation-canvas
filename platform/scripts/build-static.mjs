@@ -31,6 +31,11 @@ const mock = read(path.join(ROOT, 'mocks', 'index.html')).replace(
 write(path.join(DIST, 'app', 'index.html'), mock);
 fs.rmSync(path.join(DIST, '_mock', 'index.html'));
 
+// Feature backends for the in-page backend of the static demo (client.js imports this list).
+const featureDir = path.join(ROOT, 'mocks', 'backend');
+const features = fs.existsSync(featureDir) ? fs.readdirSync(featureDir).filter((f) => f.endsWith('.js') && f !== 'index.js').sort() : [];
+write(path.join(DIST, '_mock', 'backend', 'index.js'), features.map((f) => `import './${f}';`).join('\n') + '\n');
+
 // Exercise data.
 const EXERCISES = path.join(ROOT, 'exercises');
 const modules = JSON.parse(read(path.join(EXERCISES, 'modules.json')));

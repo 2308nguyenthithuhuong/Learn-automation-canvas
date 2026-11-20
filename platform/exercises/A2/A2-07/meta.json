@@ -1,0 +1,27 @@
+{
+  "id": "A2-07",
+  "module": "A2",
+  "kind": "T",
+  "title": "Tổng hợp: mô tả bộ lọc bằng chữ",
+  "summary": "Viết describeFilterRule(rule) → 'Material Number Contains 1020' (mảng giá trị nối bằng ', ') và describeFilter(rules) nối các rule bằng ' AND '.",
+  "commands": [
+    { "name": "function / => / return", "cat": "A" },
+    { "name": "object, .property", "cat": "A" },
+    { "name": "mảng, .length, push", "cat": "A" },
+    { "name": "for…of / for", "cat": "A" },
+    { "name": "Array.isArray, .join(', ')", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "Array\\.isArray\\(", "vi": "describeFilterRule phải phân biệt value là mảng bằng `Array.isArray(...)`." },
+      { "pattern": "\\bfor\\s*\\(", "vi": "describeFilter phải duyệt các rule bằng một vòng lặp `for`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(map|filter|reduce|forEach)\\(", "vi": "Bài tổng hợp A2: dùng vòng lặp, chưa dùng `.map`, `.filter`, `.reduce`, `.forEach`." },
+      { "pattern": "[^=!<>]==[^=]|!=[^=]", "vi": "Không dùng `==` hay `!=` — luôn dùng `===` và `!==`." },
+      { "pattern": "\\bvar\\s", "vi": "Không dùng `var`." }
+    ]
+  },
+  "consecutive": 2
+}

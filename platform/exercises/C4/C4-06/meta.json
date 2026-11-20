@@ -1,0 +1,36 @@
+{
+  "id": "C4-06",
+  "module": "C4",
+  "kind": "D",
+  "title": "Debug: setGridFilter xoá mất bộ lọc của đội khác",
+  "summary": "Test xanh nhưng sau mỗi lần chạy, rule \"Material Number Contains 1020\" của đội khác biến mất. Giữ rule đó khi thu hẹp grid và trả lại đúng bộ lọc cũ.",
+  "commands": [
+    { "name": "setGridFilter(page, scope, rules)", "cat": "C" },
+    { "name": "readFilterRules(page, scope)", "cat": "C" },
+    { "name": "restoreQuietly(restore, what)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "readFilterRules\\(", "vi": "Đọc bộ lọc đang có (readFilterRules) trước khi thay nó." },
+      { "pattern": "finally", "vi": "Trả bộ lọc về trong khối finally." }
+    ],
+    "forbid": [
+      { "pattern": "setGridFilter\\([^)]*,\\s*\\[\\s*\\]\\s*\\)", "vi": "setGridFilter(page, grid, []) không phải là dọn dẹp: nó XOÁ bộ lọc chung." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetFilterSaved", "match": { "widget": "sales-order-items", "rules": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }, { "property": "Sales Order Number", "operator": "Contains", "value": "SO-10002" }] }, "vi": "Khi thu hẹp tới SO-10002, rule chung Material Number Contains 1020 vẫn được giữ." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Sau test, bộ lọc chung đúng bằng bộ lọc ban đầu (ops.widgets.sales-order-items.original.filter)." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao test xanh mà vẫn là test hỏng?",
+      "options": ["Vì nó chạy chậm", "Vì nó để lại tác dụng phụ trên trạng thái dùng chung: đội khác mở dashboard sẽ thấy bộ lọc bị xoá", "Vì nó không chụp screenshot"],
+      "answer": 1,
+      "why": "Một spec phải trả môi trường dùng chung về đúng như lúc nó gặp. 'Sạch' nghĩa là như cũ, không phải là rỗng."
+    }
+  ]
+}

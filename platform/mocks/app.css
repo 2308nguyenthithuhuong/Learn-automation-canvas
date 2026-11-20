@@ -82,3 +82,14 @@ table.table-header th { width: 140px; height: 30px; text-align: left; padding: 0
 .details-panel th, .details-panel td { text-align: left; padding: 5px 12px; border-bottom: 1px solid #f0f3f6; font-size: 13px; }
 .details-panel th { color: #61758a; font-weight: 500; width: 45%; }
 .empty-state { padding: 30px; color: #61758a; text-align: center; }
+
+/* Ops: user settings, picker, panel extras */
+.user-settings { display: none; }
+.user-settings.open { display: block; position: absolute; right: 0; top: 36px; z-index: 1200; width: 300px; background: #fff; color: #1f2933; border: 1px solid #c9d3dd; border-radius: 6px; padding: 8px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+.selection-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef1f4; }
+.selection-row__label { color: #61758a; font-size: 12px; }
+.fixed-shell-section__user-settings .trigger { color: #1f2933; }
+.dashboard-picker .dropdown-menu { min-width: 200px; }
+.dropdown-menu .dropdown-item, .dropdown-menu a.dropdown-item { display: block; padding: 5px 10px; cursor: pointer; color: #1f2933; text-decoration: none; }
+.modal-card__subtitle { display: none; }
+.action-select__locked { color: #8795a1; padding: 8px 10px; }

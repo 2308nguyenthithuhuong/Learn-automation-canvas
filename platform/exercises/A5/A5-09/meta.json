@@ -1,0 +1,34 @@
+{
+  "id": "A5-09",
+  "module": "A5",
+  "kind": "I",
+  "title": "import / export / import type qua path alias",
+  "summary": "Xóa các bản sao chép (kiểu và class lỗi) trong work.ts, thay bằng import / import type / re-export từ module dùng chung qua alias @utils/sandbox.",
+  "commands": [
+    { "name": "import { x } from '@alias/...'", "cat": "A" },
+    { "name": "import type { T }", "cat": "A" },
+    { "name": "export { x } from / export type { T } from", "cat": "A" },
+    { "name": "paths trong tsconfig.json", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "from\\s+['\"]@utils/sandbox['\"]", "vi": "Phải import từ module dùng chung qua alias: `from '@utils/sandbox'`." },
+      { "pattern": "\\bimport\\s+type\\s*\\{", "vi": "Kiểu chỉ dùng làm kiểu phải được import bằng `import type { ... }`." },
+      { "pattern": "\\bexport\\s+(?:type\\s+)?\\{[^}]*\\}\\s*from\\s+['\"]@utils/sandbox['\"]", "vi": "Phải re-export từ module gốc: `export { ... } from '@utils/sandbox'` (hoặc `export type { ... } from`)." }
+    ],
+    "forbid": [
+      { "pattern": "from\\s+['\"]\\.{1,2}/", "vi": "Không import bằng đường dẫn tương đối (`./`, `../../`): dùng alias `@utils/...`." },
+      { "pattern": "\\bclass\\s+SandboxError\\b", "vi": "Không giữ bản sao của `SandboxError`: re-export bản gốc." },
+      { "pattern": "\\btype\\s+OrderStatus\\s*=", "vi": "Không tự khai báo lại `OrderStatus`: lấy kiểu gốc từ `@utils/sandbox`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Vì sao nên viết `import type { Order } from '@utils/sandbox'` thay vì `import { Order } ...` khi `Order` chỉ là một kiểu?",
+      "options": ["Để code chạy nhanh hơn rõ rệt", "Nói rõ đây chỉ là kiểu: dòng import bị xóa hẳn khi biên dịch, không kéo theo code lúc chạy", "Vì `import` thường không import được kiểu", "Để TypeScript bỏ qua kiểm tra kiểu"],
+      "answer": 1,
+      "why": "`import type` chỉ tồn tại lúc biên dịch. Người đọc biết ngay đó là kiểu, và module kia không bị nạp lúc chạy chỉ vì một kiểu."
+    }
+  ]
+}

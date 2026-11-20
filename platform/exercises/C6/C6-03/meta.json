@@ -1,0 +1,29 @@
+{
+  "id": "C6-03",
+  "module": "C6",
+  "kind": "D",
+  "title": "Pipeline báo xanh nhưng không produce gì",
+  "summary": "Hàm publish tự viết chỉ tin vào \"succeeded\" nên spec chờ một đơn không bao giờ tới. Đọc log của lần publish, bắt lỗi ngay tại bước publish.",
+  "commands": [
+    { "name": "fetch(`${APP_URL}/api/ops/publish/${runId}/log`)", "cat": "B" },
+    { "name": "throw new Error(...)", "cat": "A" },
+    { "name": "expect(promise).rejects.toThrow(/.../)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 2500, "passMs": 1000, "publishSilentlyFails": true },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "/log", "vi": "publish() phải đọc log của lần publish: GET /api/ops/publish/<runId>/log." },
+      { "pattern": "throw new Error\\(", "vi": "Khi log nói không có message nào được ghi, publish() phải throw một Error nêu nguyên nhân." },
+      { "pattern": "rejects\\.toThrow\\(", "vi": "Test phải chứng minh publish() thất bại ngay: `await expect(publish(...)).rejects.toThrow(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "publishMessages\\(", "vi": "Bài này luyện cơ chế thô: tự đọc log trong publish() của bạn, không dùng publishMessages của kit." },
+      { "pattern": "findSeededOrder\\(|waitForTimeout\\(", "vi": "Đơn sẽ không bao giờ tới: đừng chờ nó trên giao diện." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "sales-orders", "count": 1, "produced": false }], "vi": "Đúng một lần publish vào sales-orders (và môi trường đã không produce gì, đúng như kịch bản)." }
+  ]
+}

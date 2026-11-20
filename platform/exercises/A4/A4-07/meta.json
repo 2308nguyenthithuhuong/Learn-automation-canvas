@@ -1,0 +1,19 @@
+{
+  "id": "A4-07",
+  "module": "A4",
+  "kind": "I",
+  "title": "Promise.race: form đăng nhập nào hiện ra trước?",
+  "summary": "Viết detectLoginForm(api, timeoutMs): chờ cùng lúc hai kiểu form đăng nhập, trả về kiểu hiện ra trước, báo lỗi nếu quá hạn.",
+  "commands": [
+    { "name": "Promise.race([...])", "cat": "A" },
+    { "name": "promise.then(() => value)", "cat": "A" },
+    { "name": "timeout bằng setTimeout + reject", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "timeoutMs": 10000,
+  "rules": {
+    "require": [
+      { "pattern": "Promise\\.race\\(", "vi": "Phải chờ \"cái nào đến trước\" bằng `Promise.race(...)`." }
+    ]
+  }
+}

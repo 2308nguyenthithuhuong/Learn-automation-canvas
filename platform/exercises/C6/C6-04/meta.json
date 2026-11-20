@@ -1,0 +1,27 @@
+{
+  "id": "C6-04",
+  "module": "C6",
+  "kind": "I",
+  "title": "runStamp và quy ước mã đơn",
+  "summary": "Đặt mã đơn theo quy ước `${RUN}<số thứ tự><SO|PO>TST` bằng runStamp: duy nhất mỗi lần chạy, ổn định khi worker khởi động lại.",
+  "commands": [
+    { "name": "runStamp(key)", "cat": "C" },
+    { "name": "`${RUN}${index}${kind}TST`", "cat": "A" },
+    { "name": "purchaseOrders(...) / salesOrders(...)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 2500, "passMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "runStamp\\(", "vi": "Lấy tiền tố của lần chạy bằng runStamp(...)." }
+    ],
+    "forbid": [
+      { "pattern": "Math\\.random\\(|Date\\.now\\(", "vi": "Không tự sinh tiền tố bằng Math.random/Date.now: worker khởi động lại sẽ ra mã khác và mất dấu dữ liệu đã seed." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "sales-orders", "count": 1, "produced": true }, { "topic": "purchase-orders", "count": 1, "produced": true }], "vi": "Một lần publish sales-orders và một lần purchase-orders, mỗi lần một message." },
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." }
+  ]
+}

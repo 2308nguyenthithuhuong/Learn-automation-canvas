@@ -1,0 +1,38 @@
+{
+  "id": "B8-01",
+  "module": "B8",
+  "kind": "I",
+  "title": "page.evaluate: code chạy trong trình duyệt",
+  "summary": "Đọc document.title bằng page.evaluate. Code có sẵn dùng một biến Node bên trong evaluate nên báo ReferenceError: tìm hiểu hai runtime rồi sửa.",
+  "commands": [
+    { "name": "page.evaluate(fn)", "cat": "B" },
+    { "name": "hai runtime: Node và trình duyệt", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed" },
+  "rules": {
+    "require": [
+      { "pattern": "evaluate\\(\\s*\\(\\)\\s*=>\\s*document\\.title\\s*\\)", "vi": "Phải đọc tiêu đề trong trình duyệt bằng page.evaluate(() => document.title)." }
+    ],
+    "forbid": [
+      { "pattern": "page\\.title\\(", "vi": "Bài này luyện page.evaluate: không dùng page.title()." },
+      { "pattern": "evaluate\\(\\s*\\(\\)\\s*=>[^;]*expectedTitle", "vi": "Hàm truyền vào evaluate chạy trong trình duyệt: nó không thấy biến expectedTitle của Node." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "title: Mini Ops — Live feed", "vi": "Test in ra tiêu đề đọc được từ trình duyệt (title: ...)." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao page.evaluate(() => document.title === expectedTitle) báo \"ReferenceError: expectedTitle is not defined\" dù expectedTitle được khai báo ngay dòng trên?",
+      "options": [
+        "Vì thiếu await trước page.evaluate",
+        "Vì Playwright gửi mã nguồn của hàm sang trình duyệt và chạy ở đó; biến của Node không đi theo",
+        "Vì expectedTitle là const nên không đọc được trong arrow function",
+        "Vì document.title chưa có giá trị khi trang đang tải"
+      ],
+      "answer": 1,
+      "why": "Hàm truyền cho evaluate được chuyển thành chuỗi mã, gửi sang trình duyệt và chạy trong trang. Ở đó chỉ có window, document, sessionStorage… của trang; các biến của file test (Node) không tồn tại."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "C3-11",
+  "module": "C3",
+  "kind": "I",
+  "title": "Đọc tới khi hai lần đếm bằng nhau",
+  "summary": "Bảng Users vẽ hàng 2,5 giây sau khi canvas hiện ra, nên lần đếm đầu là 0. Viết settledRowCount: đếm lặp lại cho tới khi hai lần đọc liên tiếp bằng nhau VÀ khác 0, vì một canvas trống cũng 'ổn định'.",
+  "commands": [
+    { "name": "settledRowCount (tự viết)", "cat": "C" },
+    { "name": "canvasRowCount(scope)", "cat": "C" },
+    { "name": "page.waitForTimeout (khoảng nghỉ ngắn giữa hai lần đọc)", "cat": "B" },
+    { "name": "vòng lặp có hạn chót (deadline)", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "admin", "extraUsers": 6, "usersPaintMs": 2500 },
+  "rules": {
+    "require": [
+      { "pattern": "async function settledRowCount", "vi": "Phải tự viết hàm async function settledRowCount(scope)." },
+      { "pattern": "canvasRowCount\\(", "vi": "Mỗi lần đọc dùng canvasRowCount(scope)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(\\s*[1-9]\\d{3,}", "vi": "Không ngủ một lần thật lâu (≥ 1 giây) để 'chắc là vẽ xong': đọc lặp lại với khoảng nghỉ ngắn." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." }
+  ],
+  "quiz": [
+    {
+      "q": "settledRowCount trả về ngay khi hai lần đọc liên tiếp bằng nhau. Canvas vẽ trễ 2,5 giây, khoảng nghỉ giữa hai lần đọc là 0,5 giây. Hàm trả về gì?",
+      "options": ["8: số hàng đúng", "0: hai lần đọc đầu đều là 0, và 0 = 0 là 'ổn định'", "Hàm throw vì hết giờ"],
+      "answer": 1,
+      "why": "Canvas trống cũng ổn định. Vì vậy phải đòi thêm một điều kiện: số đếm khác 0 (hoặc grid tự báo là rỗng bằng một tín hiệu DOM)."
+    }
+  ]
+}

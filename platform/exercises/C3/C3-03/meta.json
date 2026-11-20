@@ -1,0 +1,29 @@
+{
+  "id": "C3-03",
+  "module": "C3",
+  "kind": "I",
+  "title": "Section thu gọn: đọc được mà không cần mở",
+  "summary": "Linked Purchase Order và Prioritized Reason nằm trong section đang thu gọn (display:none), nên toBeVisible fail. Đọc chúng bằng rowDetailValue mà không mở section; chỉ mở bằng expandRowDetailSections để chụp bằng chứng.",
+  "commands": [
+    { "name": "rowDetailValue (đọc trường bị ẩn)", "cat": "C" },
+    { "name": "expandRowDetailSections(page)", "cat": "C" },
+    { "name": "attachStepShot", "cat": "C" },
+    { "name": "textContent vs visible", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [
+      { "pattern": "rowDetailValue\\(\\s*page\\s*,\\s*['\"]Linked Purchase Order['\"]", "vi": "Đọc 'Linked Purchase Order' bằng rowDetailValue." },
+      { "pattern": "expandRowDetailSections\\(", "vi": "Mở các section bằng expandRowDetailSections trước khi chụp bằng chứng." },
+      { "pattern": "attachStepShot\\(", "vi": "Chụp bằng chứng bằng attachStepShot." }
+    ],
+    "forbid": [
+      { "pattern": "accordion-toggle", "vi": "Không tự bấm accordion để đọc giá trị: trường bị ẩn vẫn đọc được qua rowDetailValue." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "linked: PO-20004, reason: Tender", "vi": "Log in ra đúng hai giá trị bị ẩn: \"linked: PO-20004, reason: Tender\"." },
+    { "type": "attachment", "pattern": "^step-1 — ", "vi": "Có screenshot bằng chứng step 1." }
+  ]
+}

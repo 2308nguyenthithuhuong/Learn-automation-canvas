@@ -1,0 +1,28 @@
+{
+  "id": "C1-06",
+  "module": "C1",
+  "kind": "I",
+  "title": "attachStepShot: bằng chứng cho từng step",
+  "summary": "Thay page.screenshot lưu file rời bằng attachStepShot(page, step, name), để mỗi step 2 và 3 có một screenshot đính vào báo cáo với tên step-<n> — <tên>.",
+  "commands": [
+    { "name": "attachStepShot(page, step, name)", "cat": "C" },
+    { "name": "test.step(title, fn)", "cat": "B" },
+    { "name": "testInfo.attach", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [
+      { "pattern": "attachStepShot\\(\\s*page\\s*,\\s*2\\s*,", "vi": "Đính bằng chứng cho step 2: attachStepShot(page, 2, '…')." },
+      { "pattern": "attachStepShot\\(\\s*page\\s*,\\s*3\\s*,", "vi": "Đính bằng chứng cho step 3: attachStepShot(page, 3, '…')." }
+    ],
+    "forbid": [
+      { "pattern": "page\\.screenshot\\(", "vi": "Không gọi page.screenshot tự lưu file rời: file đó không vào báo cáo và không gắn với step nào." }
+    ]
+  },
+  "checks": [
+    { "type": "attachment", "pattern": "^step-2 — ", "vi": "Báo cáo có screenshot tên 'step-2 — …'." },
+    { "type": "attachment", "pattern": "^step-3 — ", "vi": "Báo cáo có screenshot tên 'step-3 — …'." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10001" }, "vi": "Hàng đầu tiên (SO-10001) của grid SO đã được mở." }
+  ]
+}

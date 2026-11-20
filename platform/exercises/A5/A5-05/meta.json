@@ -1,0 +1,21 @@
+{
+  "id": "A5-05",
+  "module": "A5",
+  "kind": "I",
+  "title": "enum: danh sách role có tên",
+  "summary": "Hoàn thành enum Role (giá trị là nhãn hiển thị), rồi viết roleFromLabel(label) và canApprove(role).",
+  "commands": [
+    { "name": "enum Role { A = 'label', ... }", "cat": "A" },
+    { "name": "Object.values(Role)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\benum\\s+Role\\s*\\{", "vi": "`Role` phải là một `enum`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." },
+      { "pattern": "\\bas\\s+Role\\b", "vi": "Không ép kiểu `as Role`: hãy tìm đúng giá trị trong `Object.values(Role)`." }
+    ]
+  }
+}

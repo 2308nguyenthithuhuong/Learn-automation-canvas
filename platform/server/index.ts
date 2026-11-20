@@ -165,7 +165,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       return json(res, 200, { solution: exercise.solution });
     }
     if (req.method === 'POST' && action === 'preview') {
-      setScenario(exercise.scenario ?? {}, false);
+      await setScenario(exercise.scenario ?? {}, false);
       return json(res, 200, { url: `${APP_URL}/` });
     }
   }

@@ -1,0 +1,37 @@
+{
+  "id": "B6-02",
+  "module": "B6",
+  "kind": "I",
+  "title": "test.step: chia test thành bước, bước trả về giá trị",
+  "summary": "Thứ tự đơn trong bảng đổi mỗi lần tải trang. Bước 1 đọc mã đơn ở hàng đầu và trả về nó; bước 2 mở đơn đó và kiểm tra details panel.",
+  "commands": [
+    { "name": "await test.step(title, async () => { ... })", "cat": "B" },
+    { "name": "const value = await test.step(...)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy", "shuffle": true },
+  "rules": {
+    "require": [
+      { "pattern": "=\\s*await\\s+test\\.step\\(\\s*['\"`]Step 1", "vi": "Bước 1 phải là `const ... = await test.step('Step 1 ...', ...)` và trả về mã đơn." },
+      { "pattern": "await\\s+test\\.step\\(\\s*['\"`]Step 2", "vi": "Phải có bước `test.step('Step 2 ...', ...)` mở đơn." }
+    ],
+    "forbid": [
+      { "pattern": "['\"`]SO-2000\\d['\"`]", "vi": "Không viết cứng mã đơn: thứ tự bảng đổi mỗi lần tải trang." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "orderOpened", "match": { "first": true }, "min": 1, "vi": "Đơn ở hàng đầu tiên của bảng đã được mở." }
+  ],
+  "quiz": [
+    {
+      "q": "Một test có 3 test.step, bước 2 fail. Báo cáo cho thấy gì?",
+      "options": [
+        "Chỉ dòng code fail, không có tên bước",
+        "Bước 1 pass, bước 2 fail kèm lỗi, bước 3 không chạy",
+        "Cả 3 bước đều fail"
+      ],
+      "answer": 1,
+      "why": "Mỗi step là một nút trong báo cáo. Bước fail mang lỗi; test dừng ở đó nên bước sau không chạy. Người đọc báo cáo biết ngay test hỏng ở bước nghiệp vụ nào."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "C4-08",
+  "module": "C4",
+  "kind": "I",
+  "title": "narrowToRow và restore trong finally",
+  "summary": "Thu hẹp bộ lọc chung tới SO-10007 bằng narrowToRow, kiểm tra panel, và luôn gọi restore() trong finally.",
+  "commands": [
+    { "name": "narrowToRow(page, dashboard, rules) → { grid, restore }", "cat": "C" },
+    { "name": "restoreQuietly(restore, what)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "narrowToRow\\(", "vi": "Thu hẹp tới đơn bằng narrowToRow." },
+      { "pattern": "finally\\s*\\{[^}]*restore", "vi": "Gọi restore trong khối finally, để nó chạy cả khi một kiểm tra fail." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items", "key": "SO-10007" }, "vi": "Hàng SO-10007 đã được mở." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Cuối test, bộ lọc chung trở lại như ban đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "narrowToRow không tìm được hàng nào khớp rule. Bộ lọc chung ra sao?",
+      "options": ["Vẫn còn rule của test, bạn phải tự gỡ", "Helper tự gỡ rule nó vừa thêm rồi mới báo lỗi 'no row … matches …'", "Bộ lọc bị xoá trắng"],
+      "answer": 1,
+      "why": "Khi chưa trả restore cho bạn được, helper tự dọn trước khi throw. Có restore rồi thì việc dọn là của bạn, trong finally."
+    }
+  ]
+}

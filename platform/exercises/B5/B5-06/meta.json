@@ -1,0 +1,41 @@
+{
+  "id": "B5-06",
+  "module": "B5",
+  "kind": "I",
+  "title": "intervals và message của poll",
+  "summary": "Đặt intervals hợp lý và message có nghĩa cho expect.poll. Rồi cho một poll 'không bao giờ đúng' (Delivery Status không bao giờ thành Shipped) fail có chủ đích, bắt lỗi và in nó ra để xem message cùng giá trị cuối cùng.",
+  "commands": [
+    { "name": "expect.poll(fn, { message, intervals, timeout })", "cat": "B" },
+    { "name": "try / catch (error as Error).message", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "view": "order", "skeletonMs": 800, "stageDelayMs": 6000 },
+  "rules": {
+    "require": [
+      { "pattern": "intervals:\\s*\\[", "vi": "Phải đặt intervals: [...] cho poll." },
+      { "pattern": "message:\\s*['\"`]", "vi": "Phải đặt message cho poll." },
+      { "pattern": "['\"`]Delivery Status never became Shipped['\"`]", "vi": "Poll của Delivery Status phải có message 'Delivery Status never became Shipped'." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "stageChanged", "match": { "stage": "Order Confirmed" }, "min": 1, "vi": "Active Stage đã đổi thành Order Confirmed trong lúc test chạy." },
+    { "type": "stdout", "pattern": "Delivery Status never became Shipped", "vi": "Log in ra lỗi của poll 'không bao giờ đúng', mở đầu bằng message của bạn." },
+    { "type": "stdout", "pattern": "Awaiting carrier", "vi": "Lỗi in ra cho thấy giá trị cuối cùng poll đọc được (Awaiting carrier)." }
+  ],
+  "quiz": [
+    {
+      "q": "`intervals: [500, 1_000]` nghĩa là gì?",
+      "options": [
+        "Poll đúng 2 lần",
+        "Chờ 500 ms trước lần thử thứ hai, rồi 1 000 ms giữa các lần sau đó cho tới hết timeout",
+        "Poll trong khoảng từ 500 đến 1 000 ms",
+        "Timeout là 1,5 giây"
+      ],
+      "answer": 1,
+      "why": "Mỗi số là khoảng nghỉ trước lần thử kế tiếp; số cuối được dùng lại cho mọi lần sau. Mặc định là [100, 250, 500, 1000]. Giá trị đổi chậm (vài giây) thì không cần hỏi trang mỗi 100 ms."
+    }
+  ]
+}

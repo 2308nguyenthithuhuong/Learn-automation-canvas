@@ -1,0 +1,46 @@
+{
+  "id": "C4-13",
+  "module": "C4",
+  "kind": "T",
+  "title": "Tổng hợp: tìm đơn, thêm cột, đọc panel và feed, trả lại cả bộ lọc lẫn cột",
+  "summary": "Thu hẹp tới đơn duy nhất đang In Production ở plant A301, đọc Customer trên panel, thêm cột Linked Purchase Order để đọc nó từ feed, rồi trả lại cả bộ lọc lẫn layout cột như cũ.",
+  "commands": [
+    { "name": "narrowToRow", "cat": "C" },
+    { "name": "addGridColumn / removeGridColumn", "cat": "C" },
+    { "name": "captureFeedRows", "cat": "C" },
+    { "name": "rowDetailValue", "cat": "C" },
+    { "name": "restoreQuietly", "cat": "C" },
+    { "name": "attachStepShot", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 90000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "test\\.step\\(", "vi": "Chia test thành các bước bằng test.step(...)." },
+      { "pattern": "attachStepShot\\(page,\\s*1", "vi": "Đính screenshot bằng chứng cho step 1." },
+      { "pattern": "attachStepShot\\(page,\\s*2", "vi": "Đính screenshot bằng chứng cho step 2." },
+      { "pattern": "narrowToRow\\(", "vi": "Tìm đơn bằng narrowToRow." },
+      { "pattern": "addGridColumn\\(", "vi": "Thêm cột bằng addGridColumn." },
+      { "pattern": "finally[\\s\\S]*removeGridColumn\\(", "vi": "Gỡ cột trong finally." },
+      { "pattern": "finally[\\s\\S]*restoreQuietly\\(restore", "vi": "Trả bộ lọc bằng restoreQuietly(restore, ...) trong finally." },
+      { "pattern": "significant\\(problems", "vi": "Kết thúc bằng kiểm tra significant(problems.pageErrors)." }
+    ],
+    "forbid": [
+      { "pattern": "setGridFilter\\(|clearFilterRules\\(", "vi": "Không thay hay xoá bộ lọc chung." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." },
+      { "pattern": "['\"]Sales Order Number['\"],\\s*value", "vi": "Không lọc theo mã đơn: tìm đơn theo điều kiện (plant + stage), rồi đọc mã đơn từ panel." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items", "key": "SO-10013" }, "vi": "Đơn SO-10013 đã được mở." },
+    { "type": "event", "name": "widgetFilterSaved", "match": { "widget": "sales-order-items", "rules": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }, { "property": "Plant", "operator": "Is", "value": ["A301"] }, { "property": "Active Stage", "operator": "Is", "value": ["In Production"] }] }, "vi": "Bộ lọc khi thu hẹp giữ rule chung và thêm đúng hai rule." },
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "sales-order-items", "columns": ["Linked Purchase Order", "Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"] }, "vi": "Cột Linked Purchase Order đã được thêm." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Cuối test, bộ lọc chung như ban đầu." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Cuối test, layout cột chung như ban đầu." },
+    { "type": "stdout", "pattern": "SO-10013: linked purchase order PO-20005", "vi": "Test in ra purchase order đọc từ feed." },
+    { "type": "attachment", "pattern": "^step-1", "vi": "Có screenshot cho step 1." },
+    { "type": "attachment", "pattern": "^step-2", "vi": "Có screenshot cho step 2." }
+  ]
+}

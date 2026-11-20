@@ -1,6 +1,6 @@
 # 04 — Cài đặt và sử dụng nền tảng luyện tập
 
-> **Phase 4: bản thử.** Gồm 45 bài của các module **A1, B1, B2, B3, C2**. Các module còn lại hiện "Sắp có".
+> **Phase 4: bản đầy đủ.** 21 module (A1–A5, B1–B8, C1–C8), **194 bài** (149 luyện riêng, 22 debug, 21 tổng hợp, 2 chỉ có câu hỏi). Nhiều bài có thêm câu hỏi hiểu bài. Mini Ops gồm 11 màn hình luyện tập, cộng với ứng dụng **Ops** đầy đủ cho nhóm C.
 
 ## 1. Yêu cầu
 
@@ -134,10 +134,10 @@ platform/
 │   ├── catalog.ts     đọc module / bài tập
 │   └── store.ts       tài khoản (mật khẩu băm scrypt), tiến độ, file làm bài, lịch sử
 ├── web/               giao diện học (HTML/CSS/JS thuần, tiếng Việt)
-├── mocks/             Mini Ops: welcome, login, dashboard, filter, canvas grid
+├── mocks/             Mini Ops: 11 màn hình luyện tập + ứng dụng Ops (screens/ops/*) + backend giả (backend.js, backend/*.js)
 ├── practice-kit/      project Playwright của người học: config, tsconfig (alias), kit/fixtures.ts, kit/utils/*
 ├── exercises/         modules.json + <module>/<bài>/{meta.json, lesson.md, starter.ts, solution.ts, visible/hidden.spec.ts}
-├── scripts/           validate.ts, ui-smoke.mjs
+├── scripts/           validate.ts, kit-check.ts (tự kiểm tra helper), ui-smoke.mjs, build-static.mjs, static-smoke.mjs
 └── data/              (KHÔNG commit) tài khoản, tiến độ, file làm bài, kết quả chạy
 ```
 

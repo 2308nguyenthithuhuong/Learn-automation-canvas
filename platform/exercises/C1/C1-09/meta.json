@@ -1,0 +1,144 @@
+{
+  "id": "C1-09",
+  "module": "C1",
+  "kind": "T",
+  "title": "Tổng hợp: một spec đúng khung chuẩn",
+  "summary": "Viết trọn một spec theo khung của framework: automatedOn → openAuthenticatedApp → switchRole(Role.ReadOnly) → 2 test.step có attachStepShot → finally + restoreQuietly trả lại role → significant(problems.*).",
+  "commands": [
+    {
+      "name": "automatedOn",
+      "cat": "C"
+    },
+    {
+      "name": "openAuthenticatedApp",
+      "cat": "C"
+    },
+    {
+      "name": "switchRole + Role",
+      "cat": "C"
+    },
+    {
+      "name": "test.step",
+      "cat": "B"
+    },
+    {
+      "name": "attachStepShot",
+      "cat": "C"
+    },
+    {
+      "name": "restoreQuietly",
+      "cat": "C"
+    },
+    {
+      "name": "significant(problems.*)",
+      "cat": "C"
+    },
+    {
+      "name": "patience",
+      "cat": "C"
+    }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": {
+    "entry": "ops",
+    "roleSwitchDelayMs": 1200,
+    "blankMs": 800,
+    "panelDelayMs": 700
+  },
+  "timeoutMs": 90000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      {
+        "pattern": "automatedOn\\(\\s*['\"]practice-test['\"]\\s*\\)",
+        "vi": "Khai báo automatedOn('practice-test') ở đầu file."
+      },
+      {
+        "pattern": "switchRole\\(\\s*page\\s*,\\s*Role\\.ReadOnly\\s*\\)",
+        "vi": "Đổi role bằng switchRole(page, Role.ReadOnly)."
+      },
+      {
+        "pattern": "test\\.step\\([\\s\\S]*test\\.step\\(",
+        "vi": "Chia test thành 2 test.step."
+      },
+      {
+        "pattern": "attachStepShot\\(\\s*page\\s*,\\s*1\\s*,[\\s\\S]*attachStepShot\\(\\s*page\\s*,\\s*2\\s*,",
+        "vi": "Đính bằng chứng cho step 1 và step 2 bằng attachStepShot."
+      },
+      {
+        "pattern": "finally\\s*\\{[\\s\\S]*restoreQuietly\\(",
+        "vi": "Trả lại role cũ trong finally, bọc bằng restoreQuietly."
+      },
+      {
+        "pattern": "significant\\(\\s*problems\\.consoleErrors",
+        "vi": "Kiểm tra significant(problems.consoleErrors)."
+      },
+      {
+        "pattern": "significant\\(\\s*problems\\.pageErrors",
+        "vi": "Kiểm tra significant(problems.pageErrors)."
+      },
+      {
+        "pattern": "significant\\(\\s*problems\\.failedResponses",
+        "vi": "Kiểm tra significant(problems.failedResponses)."
+      }
+    ],
+    "forbid": [
+      {
+        "pattern": "switchRole\\([\\s\\S]*openAuthenticatedApp\\(",
+        "vi": "openAuthenticatedApp phải đứng trước switchRole."
+      },
+      {
+        "pattern": "from\\s+['\"]@playwright/test['\"]",
+        "vi": "Không import test/expect từ '@playwright/test'."
+      },
+      {
+        "pattern": "['\"`](Super|Planner|Read Only) Role['\"`]",
+        "vi": "Không gõ tên role bằng chuỗi: dùng enum Role."
+      },
+      {
+        "pattern": "waitForTimeout\\(",
+        "vi": "Không dùng waitForTimeout."
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "event",
+      "name": "dashboardShown",
+      "match": {
+        "name": "Sales Orders",
+        "byUser": false
+      },
+      "vi": "App đã boot dưới role Read Only (dashboard mặc định 'Sales Orders')."
+    },
+    {
+      "type": "event",
+      "name": "rowOpened",
+      "match": {
+        "widget": "sales-order-items",
+        "key": "SO-10001"
+      },
+      "vi": "Đơn SO-10001 đã được mở trên grid Sales Order Items."
+    },
+    {
+      "type": "attachment",
+      "pattern": "^step-1 — ",
+      "vi": "Có bằng chứng cho step 1."
+    },
+    {
+      "type": "attachment",
+      "pattern": "^step-2 — ",
+      "vi": "Có bằng chứng cho step 2."
+    },
+    {
+      "type": "event",
+      "name": "dashboardShown",
+      "match": {
+        "name": "Sales Orders",
+        "byUser": false
+      },
+      "min": 2,
+      "vi": "App đã reload thêm một lần nữa sau khi role cũ được trả lại."
+    }
+  ]
+}

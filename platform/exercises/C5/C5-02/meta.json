@@ -1,0 +1,35 @@
+{
+  "id": "C5-02",
+  "module": "C5",
+  "kind": "I",
+  "title": "openRowAction: lối vào thứ hai qua nút Actions của panel",
+  "summary": "Mở hàng đầu, bấm Actions trên details panel, chọn #Action_add_comment, và nhận lại mã đơn của hàng để dùng tiếp.",
+  "commands": [
+    { "name": "openRowAction(page, grid, { action, keyField })", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "openRowAction\\(page,\\s*grid,\\s*\\{[^}]*#Action_add_comment", "vi": "Mở action bằng openRowAction(page, grid, { action: '#Action_add_comment', keyField: ... })." }
+    ],
+    "forbid": [
+      { "pattern": "['\"]SO-1\\d{4}['\"]", "vi": "Không hard-code mã đơn: dùng giá trị openRowAction trả về." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "panelOpened", "match": { "key": "SO-10001" }, "vi": "Hàng đầu (SO-10001) đã được mở trên panel." },
+    { "type": "event", "name": "actionMenuOpened", "match": { "key": "SO-10001" }, "vi": "Action menu được mở cho SO-10001." },
+    { "type": "event", "name": "showActions", "min": 0, "max": 0, "vi": "Lối vào là nút Actions của panel, không phải chuột phải → Show Actions." },
+    { "type": "event", "name": "actionDialogOpened", "match": { "action": "add_comment", "key": "SO-10001" }, "vi": "Dialog Add comment của SO-10001 đã mở." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao openRowAction trả về mã đơn thay vì để bạn tự đọc sau?",
+      "options": ["Cho đẹp", "Vì sau khi dialog mở, mã đơn là thứ cần để kiểm tra toast và trạng thái sau action; đọc ngay lúc mở hàng thì chắc chắn đúng hàng", "Vì panel bị đóng sau khi chọn action"],
+      "answer": 1,
+      "why": "Khi grid lọc theo điều kiện (không theo mã), bạn chỉ biết đơn nào được mở sau khi mở nó. Giá trị trả về là nguồn sự thật cho các bước sau."
+    }
+  ]
+}

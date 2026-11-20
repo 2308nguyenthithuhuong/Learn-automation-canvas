@@ -1,0 +1,40 @@
+{
+  "id": "C6-05",
+  "module": "C6",
+  "kind": "I",
+  "title": "Seed một lần: seededAlready / markSeeded trong beforeAll",
+  "summary": "Hai nhóm test dùng chung dữ liệu, mỗi nhóm có beforeAll seed. Dùng seededAlready/markSeeded để chỉ publish một lần; hiểu E2E_REUSE_RUN.",
+  "commands": [
+    { "name": "test.beforeAll", "cat": "B" },
+    { "name": "seededAlready(stamp) / markSeeded(stamp)", "cat": "C" },
+    { "name": "E2E_REUSE_RUN", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 2500, "passMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "seededAlready\\(", "vi": "Kiểm tra seededAlready(RUN) trước khi publish." },
+      { "pattern": "markSeeded\\(", "vi": "Gọi markSeeded(RUN) sau khi publish thành công." },
+      { "pattern": "beforeAll\\(", "vi": "Seed trong test.beforeAll." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "sales-orders", "count": 1, "produced": true }], "vi": "Server chỉ nhận ĐÚNG MỘT lần publish dù có hai beforeAll." },
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." }
+  ],
+  "quiz": [
+    {
+      "q": "Bạn đang sửa bước 5 của một spec, bước seed mất 40 giây. Bạn chạy `E2E_REUSE_RUN=K3M9Q2AB npx playwright test ...`. Điều gì xảy ra?",
+      "options": ["Spec seed lại đơn mới với tiền tố K3M9Q2AB", "runStamp() trả về K3M9Q2AB và seededAlready() trả về true: spec bỏ qua bước seed và dùng lại đơn của lần chạy K3M9Q2AB", "Playwright chạy lại đúng các test đã fail của lần K3M9Q2AB", "Không có tác dụng gì nếu không xoá dữ liệu cũ"],
+      "answer": 1,
+      "why": "E2E_REUSE_RUN chỉ dành cho lúc phát triển: dùng lại đơn đã seed để đi nhanh tới bước đang sửa. Lần chạy chính thức vẫn phải seed dữ liệu mới."
+    },
+    {
+      "q": "Vì sao gọi markSeeded SAU publishMessages chứ không phải trước?",
+      "options": ["Vì markSeeded chậm", "Nếu publish thất bại mà dấu đã được đặt, lần sau (worker khởi động lại) sẽ tưởng đã seed và chờ những đơn không tồn tại", "Vì thứ tự không quan trọng", "Vì markSeeded xoá dữ liệu cũ"],
+      "answer": 1,
+      "why": "Dấu \"đã seed\" chỉ được đặt khi dữ liệu thật sự đã được gửi đi."
+    }
+  ]
+}

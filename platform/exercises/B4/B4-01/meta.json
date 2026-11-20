@@ -1,0 +1,35 @@
+{
+  "id": "B4-01",
+  "module": "B4",
+  "kind": "I",
+  "title": "toBeVisible và toHaveCount: panel đã mở, có đúng 7 tab",
+  "summary": "Khẳng định details panel hiện ra và có đúng 7 tab, bằng hai web-first assertion toBeVisible và toHaveCount.",
+  "commands": [
+    { "name": "expect(locator).toBeVisible()", "cat": "B" },
+    { "name": "expect(locator).toHaveCount(n)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details", "panelLoadMs": 1000 },
+  "rules": {
+    "require": [
+      { "pattern": "\\.toBeVisible\\(", "vi": "Phải khẳng định panel hiện ra bằng toBeVisible()." },
+      { "pattern": "\\.toHaveCount\\(\\s*7\\s*\\)", "vi": "Phải khẳng định có đúng 7 tab bằng toHaveCount(7)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: web-first assertion tự chờ." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Panel mất khoảng 1 giây mới hiện. Vì sao `await expect(header).toBeVisible()` vẫn pass mà không cần chờ thêm?",
+      "options": [
+        "Vì Playwright chạy chậm hơn app",
+        "Vì web-first assertion thử lại liên tục cho tới khi đúng hoặc hết expect timeout (5 giây ở đây)",
+        "Vì page.goto() chờ mọi timer của trang chạy xong",
+        "Vì toBeVisible chỉ kiểm tra phần tử có trong DOM"
+      ],
+      "answer": 1,
+      "why": "expect(locator).toXxx() hỏi lại trang nhiều lần cho tới khi điều kiện đúng. page.goto chỉ chờ sự kiện load, không chờ dữ liệu mà app tải sau đó."
+    }
+  ]
+}

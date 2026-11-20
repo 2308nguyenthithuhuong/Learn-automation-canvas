@@ -1,0 +1,30 @@
+{
+  "id": "A3-10",
+  "module": "A3",
+  "kind": "I",
+  "title": "Closure và hàm trả về hàm",
+  "summary": "Viết has('PEND-CONF', 'LATE') trả về một predicate, atLeast('Medium') để dùng với filter, và makeOrderNumbers(run) có bộ đếm riêng cho từng lượt chạy.",
+  "commands": [
+    { "name": "hàm trả về hàm: (...) => (x) => ...", "cat": "A" },
+    { "name": "closure", "cat": "A" },
+    { "name": "kiểu hàm: (alerts: Alert[]) => boolean", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\bhas\\s*(=\\s*)?\\(\\s*\\.\\.\\.\\s*codes", "vi": "`has` phải nhận các code bằng rest parameter: `has(...codes: string[])`." },
+      { "pattern": "makeOrderNumbers[\\s\\S]*\\blet\\s+\\w+\\s*=\\s*0", "vi": "Bộ đếm (`let ... = 0`) phải được khai báo bên trong makeOrderNumbers." }
+    ],
+    "forbid": [
+      { "pattern": "^(export\\s+)?let\\s", "flags": "m", "vi": "Không dùng biến `let` ở cấp module — bộ đếm phải nằm **bên trong** makeOrderNumbers để mỗi lượt chạy có bộ đếm riêng." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`const next = makeOrderNumbers('RUN7Q')`. Sau khi `makeOrderNumbers` đã chạy xong, biến đếm bên trong nó ra sao?",
+      "options": ["Bị xoá, nên next() luôn trả về số 1", "Vẫn sống, vì hàm `next` còn giữ (closure) nó — mỗi lần gọi next() nó tăng lên", "Trở thành biến toàn cục"],
+      "answer": 1,
+      "why": "Hàm bên trong \"đóng gói\" (close over) các biến của hàm bao nó. Chừng nào còn giữ `next`, biến đếm còn sống — và chỉ `next` nhìn thấy nó."
+    }
+  ]
+}

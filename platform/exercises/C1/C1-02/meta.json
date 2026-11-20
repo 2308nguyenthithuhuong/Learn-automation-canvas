@@ -1,0 +1,38 @@
+{
+  "id": "C1-02",
+  "module": "C1",
+  "kind": "I",
+  "title": "automatedOn: spec này chạy ở môi trường nào?",
+  "summary": "Spec được chép từ một bộ test khác vẫn khai báo môi trường cũ và fail ngay từ đầu. Khai báo đúng môi trường practice-test, rồi kiểm tra môi trường app đang báo.",
+  "commands": [
+    { "name": "automatedOn(...environments)", "cat": "C" },
+    { "name": "ENVIRONMENT (@env)", "cat": "C" },
+    { "name": "readAppConfig(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [
+      { "pattern": "automatedOn\\(\\s*['\"]practice-test['\"]\\s*\\)", "vi": "Phải khai báo automatedOn('practice-test') ở đầu file." },
+      { "pattern": "readAppConfig\\(", "vi": "Phải đọc cấu hình app bằng readAppConfig(page)." }
+    ],
+    "forbid": [
+      { "pattern": "automatedOn\\([^)]*(staging|production)", "vi": "Bỏ các môi trường không tồn tại ở đây (staging, production) khỏi automatedOn." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "app environment: practice-test", "vi": "Log in ra môi trường app báo: \"app environment: practice-test\"." }
+  ],
+  "quiz": [
+    {
+      "q": "automatedOn('practice-test') được gọi ở đầu file. Khi chạy với E2E_ENV=staging thì điều gì xảy ra?",
+      "options": [
+        "Các test trong file được bỏ qua (skipped) mà không báo gì",
+        "beforeAll ném lỗi ngay, mọi test của file fail với thông điệp nói rõ spec chỉ dành cho practice-test",
+        "Test vẫn chạy bình thường vì automatedOn chỉ là chú thích"
+      ],
+      "answer": 1,
+      "why": "automatedOn đăng ký một test.beforeAll. Môi trường không nằm trong danh sách thì nó throw, nên lỗi hiện rõ ngay thay vì test chạy rồi fail giữa chừng vì sai dữ liệu."
+    }
+  ]
+}

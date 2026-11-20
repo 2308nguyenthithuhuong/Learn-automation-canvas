@@ -1,0 +1,39 @@
+{
+  "id": "C5-05",
+  "module": "C5",
+  "kind": "I",
+  "title": "Điền form của action: dropdown, chữ, ngày, checkbox",
+  "summary": "Dùng các helper điền form theo NHÃN trường: fillActionFormField (chữ, ngày), chooseActionFormValue (dropdown), tickActionFormCheckbox, actionFormOptions.",
+  "commands": [
+    { "name": "fillActionFormField(page, label, value)", "cat": "C" },
+    { "name": "chooseActionFormValue(page, label, value)", "cat": "C" },
+    { "name": "tickActionFormCheckbox(page, label)", "cat": "C" },
+    { "name": "actionFormOptions(page, label)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "fillActionFormField\\(page,\\s*['\"]New Requested Date['\"]", "vi": "Điền ngày bằng fillActionFormField(page, 'New Requested Date', ...)." },
+      { "pattern": "chooseActionFormValue\\(page,\\s*['\"]Reason['\"]", "vi": "Chọn Reason bằng chooseActionFormValue." },
+      { "pattern": "tickActionFormCheckbox\\(", "vi": "Tick checkbox bằng tickActionFormCheckbox." },
+      { "pattern": "actionFormOptions\\(", "vi": "Đọc các lựa chọn của dropdown bằng actionFormOptions." }
+    ],
+    "forbid": [
+      { "pattern": "\\d{4}-\\d{2}-\\d{2}", "vi": "Không hard-code ngày: ngày cố định rồi sẽ thành quá khứ. Tính từ hôm nay bằng inDays(...)." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "vi": "Cả hai test đều chạy." },
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "change_delivery_date", "order": "SO-10001", "fields": { "Reason": "Customer request" } }, { "action": "add_comment", "order": "SO-10001", "fields": { "Comment": "Customer informed by phone", "Visible to customer": true } }], "vi": "Server chạy đúng hai action với đúng các giá trị đã điền." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao các helper điền form nhận NHÃN trường (\"Reason\") thay vì vị trí (trường thứ 2)?",
+      "options": ["Vì nhãn ngắn hơn", "Vì thứ tự trường có thể đổi khi form thêm trường; nhãn nói đúng ý người viết test case", "Vì form không có thứ tự"],
+      "answer": 1,
+      "why": "Mỗi trường là `.action-field[data-label=\"…\"]`. Tìm theo nhãn thì giữ được nghĩa khi bố cục đổi."
+    }
+  ]
+}

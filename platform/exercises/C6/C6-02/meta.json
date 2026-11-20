@@ -1,0 +1,36 @@
+{
+  "id": "C6-02",
+  "module": "C6",
+  "kind": "I",
+  "title": "publishMessages: \"succeeded\" chưa phải \"đã có trong app\"",
+  "summary": "Publish một sales order, chứng minh ngay sau đó đơn CHƯA có trong app (404), rồi chờ tới khi app trả về đơn (200).",
+  "commands": [
+    { "name": "publishMessages([salesOrders(...)])", "cat": "C" },
+    { "name": "apiGet(page, 'ops/orders/so-<số đơn>')", "cat": "C" },
+    { "name": "expect.poll(...)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 4000, "passMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "publishMessages\\(", "vi": "Tạo đơn bằng publishMessages(...)." },
+      { "pattern": "expect\\s*\\.poll\\(|\\.toPass\\(", "vi": "Chờ đơn xuất hiện bằng expect.poll(...) (hoặc toPass)." },
+      { "pattern": "toBe\\(\\s*404\\s*\\)", "vi": "Kiểm tra rằng ngay sau khi publish, app vẫn trả 404 cho đơn." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ đúng điều kiện." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "sales-orders", "count": 1, "produced": true }], "vi": "Đúng một lần publish, một message vào topic sales-orders, và message thật sự được produce." }
+  ],
+  "quiz": [
+    {
+      "q": "publishMessages trả về runId ngay lập tức. Điều đó chứng minh gì?",
+      "options": ["Đơn đã hiển thị trên dashboard", "Message đã được nhận (và, nhờ đọc log, đã được produce) — chưa nói gì về việc app đã xử lý xong", "Enrichment đã tính xong alert của đơn", "Không chứng minh gì cả"],
+      "answer": 1,
+      "why": "Publish chỉ là bước nhận message. App cần thêm vài giây (enrichment) mới tạo ra đơn — luôn chờ đúng thứ mình cần sau một lần publish."
+    }
+  ]
+}

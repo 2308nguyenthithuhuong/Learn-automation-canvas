@@ -1,0 +1,50 @@
+{
+  "id": "C7-07",
+  "module": "C7",
+  "kind": "T",
+  "title": "Tổng hợp: reporter phân loại lỗi và triage.md tiếng Việt",
+  "summary": "Mở rộng reporter: xếp mỗi test fail vào một bucket (theo thứ tự quy tắc), ghi triage.json và một báo cáo triage.md bằng tiếng Việt cho người đọc buổi sáng.",
+  "commands": [
+    { "name": "result.status / result.error?.message", "cat": "B" },
+    { "name": "classify(message, status) → bucket", "cat": "C" },
+    { "name": "fs.writeFileSync(triage.md)", "cat": "A" }
+  ],
+  "file": "reporter.ts",
+  "ignoreTestOutcome": true,
+  "consecutive": 2,
+  "timeoutMs": 30000,
+  "rules": {
+    "require": [
+      { "pattern": "RUN_OUTPUT", "vi": "Ghi file vào process.env.RUN_OUTPUT." },
+      { "pattern": "triage\\.md", "vi": "Ghi báo cáo triage.md." },
+      { "pattern": "timedOut", "vi": "Dùng result.status === 'timedOut' để nhận ra nhóm timeout-budget." }
+    ],
+    "forbid": [
+      { "pattern": "stopped environment|broker is down|never paints|programming slip|wrong severity", "vi": "Không phân loại theo tên test: phân loại theo thông điệp lỗi và trạng thái." }
+    ]
+  },
+  "checks": [
+    {
+      "type": "outputFile",
+      "file": "triage.json",
+      "json": {
+        "total": 9,
+        "failures": [
+          { "title": "9701: opens the dashboard of a stopped environment", "bucket": "infra-unreachable" },
+          { "title": "9702: reads the profile after the token expired", "bucket": "session-lost" },
+          { "title": "9703: seeds an order while the broker is down", "bucket": "seeding" },
+          { "title": "9704: waits for a grid that never paints", "bucket": "app-stall" },
+          { "title": "9705: a wait that outlives the test budget", "bucket": "timeout-budget" },
+          { "title": "9706: the overdue alert has the wrong severity", "bucket": "assertion" },
+          { "title": "9707: a programming slip in the spec", "bucket": "unknown" }
+        ]
+      },
+      "vi": "triage.json: 9 test, đúng 7 lỗi, mỗi lỗi đúng bucket."
+    },
+    { "type": "outputFile", "file": "triage.md", "pattern": "^# Phân loại lỗi\\r?\\n", "vi": "triage.md bắt đầu bằng tiêu đề \"# Phân loại lỗi\"." },
+    { "type": "outputFile", "file": "triage.md", "pattern": "\\nTổng: 7 lỗi / 9 test\\r?\\n", "vi": "triage.md có dòng \"Tổng: 7 lỗi / 9 test\"." },
+    { "type": "outputFile", "file": "triage.md", "pattern": "\\n## infra-unreachable \\(1\\)\\r?\\n- 9701: [^\\n]* — [^\\n]*ERR_CONNECTION_REFUSED", "vi": "triage.md có mục infra-unreachable (1) với dòng \"- <tên test> — <dòng đầu của lỗi>\"." },
+    { "type": "outputFile", "file": "triage.md", "pattern": "\\n## timeout-budget \\(1\\)\\r?\\n- 9705: ", "vi": "triage.md có mục timeout-budget (1)." },
+    { "type": "outputFile", "file": "triage.md", "pattern": "## infra-unreachable[\\s\\S]*## session-lost[\\s\\S]*## seeding[\\s\\S]*## app-stall[\\s\\S]*## timeout-budget[\\s\\S]*## assertion[\\s\\S]*## unknown", "vi": "Các mục trong triage.md theo đúng thứ tự của các bucket." }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "A5-02",
+  "module": "A5",
+  "kind": "I",
+  "title": "type / interface và thuộc tính optional ?",
+  "summary": "Định nghĩa interface FilterRule (có negate?) và type Column (có visible?), rồi viết describeRule và visibleColumns.",
+  "commands": [
+    { "name": "interface X { ... }", "cat": "A" },
+    { "name": "type X = { ... }", "cat": "A" },
+    { "name": "thuộc tính optional `prop?: T`", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\binterface\\s+FilterRule\\b", "vi": "`FilterRule` phải được khai báo bằng `interface`." },
+      { "pattern": "\\btype\\s+Column\\s*=", "vi": "`Column` phải được khai báo bằng `type Column = { ... }`." },
+      { "pattern": "\\bnegate\\?\\s*:", "vi": "`negate` phải là thuộc tính optional: `negate?: boolean`." },
+      { "pattern": "\\bvisible\\?\\s*:", "vi": "`visible` phải là thuộc tính optional: `visible?: boolean`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Với `interface FilterRule { column: string; negate?: boolean }`, đọc `rule.negate` khi không truyền nó thì được gì?",
+      "options": ["`false`", "`undefined`", "Lỗi lúc chạy", "Lỗi biên dịch"],
+      "answer": 1,
+      "why": "Thuộc tính optional có kiểu `boolean | undefined`. Không truyền thì nó là `undefined` — hãy tự quyết giá trị mặc định (thường bằng `??` hoặc `=== true`)."
+    }
+  ]
+}

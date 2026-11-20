@@ -7,6 +7,14 @@ import { renderLogin } from './screens/login.js';
 import { renderDashboard } from './screens/dashboard.js';
 import { renderFilter } from './screens/filter.js';
 import { renderGrid } from './screens/grid.js';
+import { renderDetails } from './screens/details.js';
+import { renderSlow } from './screens/slow.js';
+import { renderNoisy } from './screens/noisy.js';
+import { renderSession } from './screens/session.js';
+import { renderFeed } from './screens/feed.js';
+import { renderColours } from './screens/colours.js';
+import { renderOpsDashboard } from './screens/ops/dashboard.js';
+import { renderOpsAdmin, renderOpsMasterdata } from './screens/ops/admin.js';
 
 /** Scenario = server-provided defaults, overridden by `?key=value` in the URL. */
 export const scenario = (() => {
@@ -69,8 +77,19 @@ const ROUTES = {
   '/dashboard': renderDashboard,
   '/filter': renderFilter,
   '/grid': renderGrid,
+  '/details': renderDetails,
+  '/slow': renderSlow,
+  '/noisy': renderNoisy,
+  '/session': renderSession,
+  '/feed': renderFeed,
+  '/colours': renderColours,
+  '/ops': renderOpsDashboard,
+  '/ops/dashboard': renderOpsDashboard,
+  '/ops/auth-callback': renderOpsDashboard,
+  '/ops/admin/users': renderOpsAdmin,
+  '/ops/masterdata': renderOpsMasterdata,
 };
-const ENTRY = { welcome: '/home', login: '/login', dashboard: '/dashboard', filter: '/filter', grid: '/grid' };
+const ENTRY = { welcome: '/home', login: '/login', dashboard: '/dashboard', filter: '/filter', grid: '/grid', details: '/details', slow: '/slow', noisy: '/noisy', session: '/session', feed: '/feed', colours: '/colours', ops: '/ops/dashboard', admin: '/ops/admin/users', masterdata: '/ops/masterdata' };
 
 export function navigate(path) {
   history.pushState({}, '', BASE + path);

@@ -1,0 +1,37 @@
+{
+  "id": "B8-08",
+  "module": "B8",
+  "kind": "D",
+  "title": "Debug: listener WebSocket gắn quá muộn",
+  "summary": "Spec gắn page.on('websocket') sau page.goto nên không thấy frame nào và expect.poll hết giờ. Đọc log, sửa thứ tự, giải thích.",
+  "commands": [
+    { "name": "page.on('websocket') trước page.goto", "cat": "B" },
+    { "name": "đọc log timeout của expect.poll", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed" },
+  "timeoutMs": 40000,
+  "rules": {
+    "require": [
+      { "pattern": "page\\.on\\(\\s*['\"]websocket['\"][\\s\\S]*page\\.goto\\(", "vi": "Listener page.on('websocket') phải được gắn TRƯỚC page.goto('/')." }
+    ],
+    "forbid": [
+      { "pattern": "page\\.goto\\([\\s\\S]*page\\.on\\(\\s*['\"]websocket['\"]", "vi": "Không còn listener websocket nào được gắn sau page.goto." },
+      { "pattern": "reload\\(", "vi": "Đừng tải lại trang để 'bắt kịp' socket: gắn listener đúng lúc là đủ." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ bao lâu cũng không thấy socket đã mở trước đó." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Vì sao gắn page.on('websocket') ngay sau await page.goto('/') lại không thấy frame nào, dù feed còn gửi keepalive mãi về sau?",
+      "options": [
+        "Vì page.goto đóng mọi WebSocket khi nó xong",
+        "Vì sự kiện 'websocket' chỉ phát MỘT lần, lúc trang mở socket; trang mở socket trong lúc goto còn chạy, nên listener gắn sau đó đã lỡ sự kiện và không bao giờ có trong tay đối tượng socket để nghe frame",
+        "Vì keepalive không phải frame",
+        "Vì expect.poll chỉ chờ 5 giây"
+      ],
+      "answer": 1,
+      "why": "page.on chỉ nhận sự kiện xảy ra SAU khi gắn. Socket được mở trong lúc trang render (trước khi goto trả về), nên sự kiện 'websocket' đã qua. Không có đối tượng socket thì không gắn được 'framereceived', dù frame vẫn tiếp tục tới."
+    }
+  ]
+}

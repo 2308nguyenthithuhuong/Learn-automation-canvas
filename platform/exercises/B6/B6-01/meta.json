@@ -1,0 +1,40 @@
+{
+  "id": "B6-01",
+  "module": "B6",
+  "kind": "I",
+  "title": "test.describe và tag: chỉ chạy nhóm @smoke",
+  "summary": "Gom 2 test vào một test.describe gắn tag @smoke, gắn thêm tag @case:9001 cho một test, rồi để bộ lọc --grep @smoke chỉ chạy đúng 2 test đó.",
+  "commands": [
+    { "name": "test.describe(title, { tag }, fn)", "cat": "B" },
+    { "name": "test(title, { tag }, fn)", "cat": "B" },
+    { "name": "test.info().tags", "cat": "B" },
+    { "name": "npx playwright test --grep @smoke", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy" },
+  "grep": "@smoke",
+  "rules": {
+    "require": [
+      { "pattern": "test\\.describe\\(\\s*['\"`][^'\"`]+['\"`]\\s*,\\s*\\{\\s*tag\\s*:\\s*\\[?\\s*['\"]@smoke['\"]", "vi": "Phải gom test bằng test.describe('...', { tag: '@smoke' }, () => { ... })." },
+      { "pattern": "tag\\s*:\\s*\\[?[^\\]}]*['\"]@case:9001['\"]", "vi": "Một test phải mang tag riêng '@case:9001'." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "titles": ["shows the orders table", "opens the first order"], "vi": "Bộ lọc @smoke chạy đúng 2 test: \"shows the orders table\" và \"opens the first order\" (test @regression bị loại)." },
+    { "type": "stdout", "pattern": "tags: (?=[^\\n]*@smoke)(?=[^\\n]*@case:9001)", "vi": "test.info().tags của test \"opens the first order\" có cả @smoke (thừa hưởng từ describe) và @case:9001." }
+  ],
+  "quiz": [
+    {
+      "q": "describe có tag '@smoke', bên trong một test có tag '@case:9001'. test.info().tags của test đó là gì?",
+      "options": ["['@case:9001']", "['@smoke', '@case:9001']", "['@smoke']"],
+      "answer": 1,
+      "why": "Tag cộng dồn: test thừa hưởng tag của mọi describe bao quanh nó, rồi thêm tag của chính nó. Reporter đọc được cả hai."
+    },
+    {
+      "q": "Lệnh nào chạy mọi test TRỪ các test có tag @regression?",
+      "options": ["npx playwright test --grep @regression", "npx playwright test --grep-invert @regression", "npx playwright test --tag !@regression"],
+      "answer": 1,
+      "why": "--grep giữ lại test khớp; --grep-invert bỏ đi test khớp. Cả hai so khớp regex với tiêu đề đầy đủ kèm tag."
+    }
+  ]
+}

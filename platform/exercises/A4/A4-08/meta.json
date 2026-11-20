@@ -1,0 +1,28 @@
+{
+  "id": "A4-08",
+  "module": "A4",
+  "kind": "T",
+  "title": "Tổng hợp: retryUntil, bản tự chế của toPass",
+  "summary": "Viết retryUntil(fn, { timeout, interval, cleanup }): thử lại tới khi fn thành công hoặc hết giờ, lỗi cuối nêu số lần thử, cleanup luôn chạy đúng một lần.",
+  "commands": [
+    { "name": "async / await", "cat": "A" },
+    { "name": "try / catch / finally", "cat": "A" },
+    { "name": "throw new Error", "cat": "A" },
+    { "name": "Promise<T>, setTimeout", "cat": "A" },
+    { "name": "while (...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "timeoutMs": 20000,
+  "rules": {
+    "require": [
+      { "pattern": "\\bfinally\\s*\\{", "vi": "`cleanup` phải được gọi trong `finally` để luôn chạy." },
+      { "pattern": "\\bcatch\\s*\\(", "vi": "Mỗi lần thử thất bại phải được bắt bằng `catch` để thử lại." },
+      { "pattern": "throw\\s+new\\s+Error\\(", "vi": "Khi hết giờ phải ném `new Error(...)` có số lần thử và lỗi cuối cùng." },
+      { "pattern": "setTimeout\\(", "vi": "Giữa hai lần thử phải chờ `interval` (dùng `setTimeout`), không thử dồn dập." }
+    ],
+    "forbid": [
+      { "pattern": "\\btoPass\\b|expect\\.poll", "vi": "Bài này tự viết lại cơ chế thử lại: không dùng `toPass` / `expect.poll`." }
+    ]
+  },
+  "consecutive": 2
+}

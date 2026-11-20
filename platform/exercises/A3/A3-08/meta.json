@@ -1,0 +1,32 @@
+{
+  "id": "A3-08",
+  "module": "A3",
+  "kind": "I",
+  "title": "Map và Set",
+  "summary": "Gom các dòng feed theo documentId, bản có version cao nhất thắng (Map), và lấy danh sách stage khác nhau (Set).",
+  "commands": [
+    { "name": "new Map(), .get / .set / .has", "cat": "A" },
+    { "name": "new Set(list)", "cat": "A" },
+    { "name": "[...map.values()]", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "new\\s+Map\\b", "vi": "latestByDocument phải gom dữ liệu bằng `new Map()`." },
+      { "pattern": "\\.set\\(", "vi": "Phải ghi vào Map bằng `.set(key, value)`." },
+      { "pattern": "\\.get\\(", "vi": "Phải đọc bản đang có trong Map bằng `.get(key)` để so version." },
+      { "pattern": "new\\s+Set\\b", "vi": "distinctStages phải loại trùng bằng `new Set(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.indexOf\\(|\\.includes\\(", "vi": "Không loại trùng bằng `indexOf` / `includes` — đó là việc của `Set`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`new Set(['LATE', 'NO-ETA', 'LATE']).size` là bao nhiêu?",
+      "options": ["3", "2", "1"],
+      "answer": 1,
+      "why": "Một `Set` chỉ giữ mỗi giá trị một lần, nên 'LATE' thứ hai bị bỏ. Thứ tự giữ theo lần xuất hiện đầu tiên."
+    }
+  ]
+}

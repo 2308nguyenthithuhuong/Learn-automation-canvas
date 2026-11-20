@@ -1,0 +1,36 @@
+{
+  "id": "B8-02",
+  "module": "B8",
+  "kind": "I",
+  "title": "Truyền tham số vào page.evaluate",
+  "summary": "Viết readSession(page, key) đọc một khoá trong sessionStorage, truyền key làm tham số của evaluate thay vì dùng biến Node.",
+  "commands": [
+    { "name": "page.evaluate(fn, arg)", "cat": "B" },
+    { "name": "sessionStorage.getItem(key)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed" },
+  "rules": {
+    "require": [
+      { "pattern": "evaluate\\(\\s*\\(\\s*\\w+[^)]*\\)\\s*=>", "vi": "Hàm truyền vào evaluate phải nhận một tham số, ví dụ page.evaluate((name) => ..., key)." },
+      { "pattern": "sessionStorage\\.getItem\\(", "vi": "Phải đọc bằng sessionStorage.getItem(...)." }
+    ],
+    "forbid": [
+      { "pattern": "getItem\\(\\s*['\"`]", "vi": "Không viết cứng tên khoá trong evaluate: truyền nó vào làm tham số." },
+      { "pattern": "getItem\\(\\s*key\\s*\\)", "vi": "Bên trong evaluate không có biến key của Node: dùng tham số của hàm trình duyệt." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Giá trị nào truyền được làm tham số thứ hai của page.evaluate(fn, arg)?",
+      "options": [
+        "Bất kỳ thứ gì, kể cả một Locator hay một function của Node",
+        "Dữ liệu serialize được (chuỗi, số, boolean, mảng, object thuần…) — nó được gửi sang trình duyệt dưới dạng dữ liệu",
+        "Chỉ chuỗi",
+        "Không gì cả: evaluate không nhận tham số"
+      ],
+      "answer": 1,
+      "why": "Tham số được serialize (chuyển thành dữ liệu) rồi gửi sang trang. Chuỗi, số, mảng, object thuần đi được; function hay object có kết nối (Page, Locator thường) thì không. Muốn truyền nhiều giá trị, gói chúng vào một object."
+    }
+  ]
+}

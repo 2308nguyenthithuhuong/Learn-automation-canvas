@@ -1,0 +1,29 @@
+{
+  "id": "A3-03",
+  "module": "A3",
+  "kind": "I",
+  "title": "some và every",
+  "summary": "Viết hasAll(alerts, codes), hasAny(alerts, codes) và noHigh(alerts) bằng some / every.",
+  "commands": [
+    { "name": "list.some(x => ...)", "cat": "A" },
+    { "name": "list.every(x => ...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\.some\\(", "vi": "Phải dùng `.some(...)` (có ít nhất một phần tử thoả)." },
+      { "pattern": "\\.every\\(", "vi": "Phải dùng `.every(...)` (mọi phần tử đều thoả)." }
+    ],
+    "forbid": [
+      { "pattern": "\\bfor\\s*\\(|\\.forEach\\(|\\.filter\\(|\\.find\\(|\\.length", "vi": "Không lặp tay, không `.filter(...).length`, không `.find` — `some` / `every` trả thẳng `boolean`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`[].every((x) => x > 100)` trả về gì?",
+      "options": ["false", "true", "undefined"],
+      "answer": 1,
+      "why": "Với mảng rỗng, không có phần tử nào vi phạm, nên `every` là `true`. Ngược lại `[].some(...)` là `false`. Vì thế `hasAll(alerts, [])` là `true`."
+    }
+  ]
+}

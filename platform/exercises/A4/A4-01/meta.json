@@ -1,0 +1,27 @@
+{
+  "id": "A4-01",
+  "module": "A4",
+  "kind": "I",
+  "title": "Promise và setTimeout: viết delay(ms)",
+  "summary": "Viết delay(ms) trả về một Promise chỉ hoàn thành sau đúng ms mili-giây.",
+  "commands": [
+    { "name": "new Promise((resolve) => ...)", "cat": "A" },
+    { "name": "setTimeout(fn, ms)", "cat": "A" },
+    { "name": "Promise<void>", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "new\\s+Promise\\b", "vi": "Phải tạo Promise bằng `new Promise(...)`." },
+      { "pattern": "setTimeout\\(", "vi": "Phải dùng `setTimeout` để hẹn giờ gọi `resolve`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`delay(500)` vừa được gọi (chưa `await`). Ngay lúc đó nó trả về gì?",
+      "options": ["`undefined`", "Một Promise đang chờ (pending)", "Số 500", "Nó dừng chương trình 500 ms rồi mới trả về"],
+      "answer": 1,
+      "why": "Hàm trả về Promise ngay lập tức; Promise chỉ hoàn thành (resolve) khi setTimeout gọi resolve sau 500 ms. JavaScript không bao giờ \"dừng\" cả chương trình."
+    }
+  ]
+}

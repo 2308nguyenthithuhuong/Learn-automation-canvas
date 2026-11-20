@@ -1,0 +1,37 @@
+{
+  "id": "C6-07",
+  "module": "C6",
+  "kind": "I",
+  "title": "stateWhen / openOrderWhen: đọc Details + Alerts trong cùng một vòng",
+  "summary": "Đơn bán và đơn mua cùng material + số lượng sẽ tự liên kết sau vài giây. Thay một lần đọc panel bằng openOrderWhen chờ tới khi Linked Purchase Order đúng VÀ cảnh báo NO-SUPPLY đã biến mất.",
+  "commands": [
+    { "name": "openOrderWhen(page, target, ready, what)", "cat": "C" },
+    { "name": "stateWhen(page, grid, ready, what)", "cat": "C" },
+    { "name": "has(...codes) / expectNoAlert", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 2500, "passMs": 1000, "linkDelayMs": 12000 },
+  "timeoutMs": 120000,
+  "rules": {
+    "require": [
+      { "pattern": "openOrderWhen\\(|stateWhen\\(", "vi": "Chờ trạng thái bằng openOrderWhen(...) (hoặc findSeededOrder + stateWhen)." },
+      { "pattern": "finally", "vi": "Trả bộ lọc dùng chung trong finally." },
+      { "pattern": "expectNoAlert\\(", "vi": "Khẳng định NO-SUPPLY đã biến mất bằng expectNoAlert(...)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "min": 2, "vi": "Hàng được mở lại nhiều lần (panel không tự làm mới)." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc dùng chung đã được trả lại như lúc đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao stateWhen đọc tab Details và tab Alerts trong CÙNG một lần mở hàng, rồi mới đánh giá ready?",
+      "options": ["Cho nhanh hơn", "Để hai giá trị thuộc cùng một thời điểm: đọc Details ở vòng này và Alerts ở vòng sau có thể ghép một liên kết mới với danh sách cảnh báo cũ", "Vì tab Alerts chỉ mở được sau tab Details", "Vì readRowAlerts cần rowDetailValues"],
+      "answer": 1,
+      "why": "Một trạng thái gồm nhiều mảnh phải được chụp cùng lúc; nếu không, điều kiện có thể đúng với một trạng thái không bao giờ tồn tại."
+    }
+  ]
+}

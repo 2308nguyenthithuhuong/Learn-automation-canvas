@@ -1,0 +1,37 @@
+{
+  "id": "C3-04",
+  "module": "C3",
+  "kind": "I",
+  "title": "Tab Alerts: openDetailsTab và readRowAlerts",
+  "summary": "Mở tab Alerts, đọc các alert card thành { code, description, severity }. Đơn không có alert phải trả về []. Panel nhớ tab đang mở, nên phải mở lại tab Details trước khi đọc trường.",
+  "commands": [
+    { "name": "openDetailsTab(page, name)", "cat": "C" },
+    { "name": "readRowAlerts(page)", "cat": "C" },
+    { "name": "toEqual([...])", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [
+      { "pattern": "openDetailsTab\\(\\s*page\\s*,\\s*['\"]Alerts['\"]", "vi": "Mở tab Alerts bằng openDetailsTab(page, 'Alerts')." },
+      { "pattern": "readRowAlerts\\(", "vi": "Đọc alert bằng readRowAlerts(page)." },
+      { "pattern": "openDetailsTab\\(\\s*page\\s*,\\s*['\"]Details['\"]", "vi": "Mở lại tab Details bằng openDetailsTab(page, 'Details') trước khi đọc trường." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10004" }, "vi": "SO-10004 đã được mở." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10005" }, "vi": "SO-10005 đã được mở." }
+  ],
+  "quiz": [
+    {
+      "q": "Sau readRowAlerts, bạn mở hàng khác rồi gọi rowDetailValue ngay. Chuyện gì xảy ra?",
+      "options": [
+        "Đọc đúng, vì panel luôn mở lại tab Details",
+        "Fail: panel giữ nguyên tab Alerts, ở đó không có dòng trường nào",
+        "Đọc ra giá trị của hàng cũ"
+      ],
+      "answer": 1,
+      "why": "Tab đang mở là trạng thái của panel, không phải của hàng. rowDetailValues đọc tab nào đang mở, nên phải openDetailsTab(page, 'Details') trước."
+    }
+  ]
+}

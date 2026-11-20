@@ -1,4 +1,5 @@
 import { BASE, emit, h, navigate, scenario } from '../app.js';
+import { api, session } from '../client.js';
 
 /** Accounts the mock identity provider knows. */
 const ACCOUNTS = { learner: 'practice@123', planner: 'practice@123' };
@@ -84,9 +85,11 @@ function ssoStep(user) {
   card(form);
 }
 
-function signedIn(user, via) {
-  sessionStorage.setItem('mini-ops.user', user);
-  sessionStorage.setItem('mini-ops.token', Math.random().toString(36).slice(2));
+async function signedIn(user, via) {
+  // A real bearer token from the backend, so screens that call the API accept this session.
+  const { status, body } = await api('/api/auth/token', { method: 'POST', body: { username: user, password: ACCOUNTS[user] }, auth: false });
+  if (status === 200) session.save(body);
+  else { sessionStorage.setItem('mini-ops.user', user); sessionStorage.setItem('mini-ops.token', Math.random().toString(36).slice(2)); }
   emit('login', { user, via });
   navigate(scenario.afterLogin ?? '/home');
 }

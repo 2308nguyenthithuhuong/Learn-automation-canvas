@@ -1,0 +1,23 @@
+{
+  "id": "A5-01",
+  "module": "A5",
+  "kind": "I",
+  "title": "Type annotation: thay mọi any bằng kiểu thật",
+  "summary": "Năm hàm quen thuộc từ A1–A3 đang dùng `any`. Ghi kiểu thật cho từng tham số và kết quả trả về.",
+  "commands": [
+    { "name": "param: string / number / boolean", "cat": "A" },
+    { "name": "function f(...): ReturnType", "cat": "A" },
+    { "name": "Type[] và { a: T }", "cat": "A" },
+    { "name": "any (và vì sao tránh nó)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "(?:[\\s\\S]*?function\\s+\\w+\\s*\\([^)]*\\)\\s*:\\s*[^{;]+\\{){5}", "vi": "Cả 5 hàm đều phải ghi kiểu trả về: `function f(...): Kiểu {`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không được còn `any`: hãy ghi kiểu thật." },
+      { "pattern": "\\bunknown\\b", "vi": "Không dùng `unknown` ở bài này: hãy ghi kiểu thật." }
+    ]
+  }
+}

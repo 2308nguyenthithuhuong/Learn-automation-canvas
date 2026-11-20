@@ -1,0 +1,33 @@
+{
+  "id": "B4-11",
+  "module": "B4",
+  "kind": "T",
+  "title": "Tổng hợp: expectAlert và kiểm tra details panel",
+  "summary": "Viết helper expectAlert(alerts, code, severity), dùng nó cho 2 alert của đơn, kiểm tra tab Details bằng các assertion có thông điệp và một expect.soft. Pass 2 lần liên tiếp.",
+  "commands": [
+    { "name": "web-first assertion có message", "cat": "B" },
+    { "name": "expect.soft", "cat": "B" },
+    { "name": ".not / toHaveCount(0)", "cat": "B" },
+    { "name": "async function helper(locator, …)", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details", "alerts": "LATE01,BLK07", "panelLoadMs": 600, "alertsLoadMs": 1200 },
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "async\\s+function\\s+expectAlert\\s*\\(|expectAlert\\s*=\\s*async", "vi": "Phải viết helper async expectAlert(alerts, code, severity)." },
+      { "pattern": "expectAlert\\([^)]*['\"`]LATE01['\"`]", "vi": "Phải gọi expectAlert cho LATE01." },
+      { "pattern": "expectAlert\\([^)]*['\"`]BLK07['\"`]", "vi": "Phải gọi expectAlert cho BLK07." },
+      { "pattern": "expect\\.soft\\(", "vi": "Phải có ít nhất một expect.soft cho một trường độc lập." },
+      { "pattern": "(expect(?:\\.soft)?\\([^;]*,\\s*['\"`][^;]*;[\\s\\S]*){5}", "vi": "Phải có ít nhất 5 assertion mang thông điệp." }
+    ],
+    "forbid": [
+      { "pattern": "\\bexpect(?:\\.soft)?\\((?:[^(),]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)\\s*\\.", "vi": "Mọi expect phải có thông điệp ở tham số thứ hai." },
+      { "pattern": "isVisible\\(", "vi": "Không đọc isVisible() rồi so sánh: dùng web-first assertion." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "tabOpened", "match": { "tab": "Alerts" }, "min": 1, "vi": "Tab Alerts được mở." }
+  ]
+}

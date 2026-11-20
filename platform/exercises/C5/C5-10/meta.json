@@ -1,0 +1,35 @@
+{
+  "id": "C5-10",
+  "module": "C5",
+  "kind": "I",
+  "title": "Action theo role: rowActionIds, blockedRowActionLabels và switchRole",
+  "summary": "Đổi lần lượt sang Super, Planner, Read Only; với mỗi role đọc các action được phép (id) và bị khoá (nhãn có ổ khoá) của SO-10001, so với ma trận quyền; cuối cùng trả về Super Role.",
+  "commands": [
+    { "name": "rowActionIds(page, grid)", "cat": "C" },
+    { "name": "blockedRowActionLabels(page, grid)", "cat": "C" },
+    { "name": "switchRole(page, role)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 120000,
+  "rules": {
+    "require": [
+      { "pattern": "switchRole\\(page,\\s*role\\)", "vi": "Đổi sang từng role bằng switchRole(page, role)." },
+      { "pattern": "finally[\\s\\S]*switchRole\\(page,\\s*Role\\.Super\\)", "vi": "Trả về Super Role trong khối finally." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "Super Role: Action_mark_prioritized,Action_add_comment,Action_change_delivery_date \\| locked: (\\r?\\n|$)", "vi": "Super Role: ba action được phép, không có action bị khoá." },
+    { "type": "stdout", "pattern": "Planner Role: Action_mark_prioritized,Action_add_comment \\| locked: Change requested date", "vi": "Planner Role: hai action được phép, Change requested date bị khoá." },
+    { "type": "stdout", "pattern": "Read Only Role:  \\| locked: Mark as prioritized,Add comment,Change requested date", "vi": "Read Only Role: không có action nào được phép, ba action bị khoá." },
+    { "type": "event", "name": "actionMenuOpened", "match": { "key": "SO-10001" }, "min": 6, "vi": "Action menu của SO-10001 được mở cho mỗi role (2 lần mỗi role)." }
+  ],
+  "quiz": [
+    {
+      "q": "Sau switchRole, vì sao phải mở lại grid chứ không dùng tiếp locator cũ?",
+      "options": ["Không cần", "Vì đổi role làm app lấy token mới và tải lại: trang được vẽ lại, dashboard của role mới có thể khác", "Vì locator hết hạn sau 5 giây"],
+      "answer": 1,
+      "why": "Role nằm trong token. Token mới thì app khởi động lại, và quyền lẫn dashboard được tính lại theo role mới."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "C7-02",
+  "module": "C7",
+  "kind": "I",
+  "title": "Gom kết quả theo test case: kết quả tệ nhất thắng",
+  "summary": "Đọc tag @case:<id> của từng test, gom các test cùng case, lấy kết quả tệ nhất (failed > skipped > passed) và ghi results.json.",
+  "commands": [
+    { "name": "test.tags", "cat": "B" },
+    { "name": "Map<string, ...>", "cat": "A" },
+    { "name": "worst-outcome-wins", "cat": "C" }
+  ],
+  "file": "reporter.ts",
+  "ignoreTestOutcome": true,
+  "rules": {
+    "require": [
+      { "pattern": "\\.tags", "vi": "Đọc case id từ test.tags." },
+      { "pattern": "RUN_OUTPUT", "vi": "Ghi results.json vào process.env.RUN_OUTPUT." }
+    ],
+    "forbid": [
+      { "pattern": "'9001'|\"9001\"|'9004'|\"9004\"", "vi": "Không viết cứng id của case: đọc chúng từ tag." }
+    ]
+  },
+  "checks": [
+    {
+      "type": "outputFile",
+      "file": "results.json",
+      "json": {
+        "cases": [
+          { "id": "9001", "outcome": "failed", "tests": 3 },
+          { "id": "9002", "outcome": "passed", "tests": 2 },
+          { "id": "9003", "outcome": "skipped", "tests": 2 },
+          { "id": "9004", "outcome": "failed", "tests": 1 }
+        ]
+      },
+      "vi": "results.json có đúng 4 case với kết quả tệ nhất của từng case (test không có tag @case bị bỏ qua)."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Case 9001 có 3 test: passed, failed, passed. Báo cáo lên công cụ quản lý test case nên ghi gì?",
+      "options": ["passed — 2 trên 3 test pass", "passed — test cuối cùng pass", "failed — một phần của case đã fail thì cả case fail", "Ghi 3 kết quả riêng"],
+      "answer": 2,
+      "why": "Một test case là một đơn vị nghiệp vụ: chỉ cần một phần fail, case đó chưa đạt. Lấy kết quả \"cuối cùng\" sẽ giấu lỗi tuỳ theo thứ tự chạy."
+    }
+  ]
+}

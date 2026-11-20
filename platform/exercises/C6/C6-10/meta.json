@@ -1,0 +1,44 @@
+{
+  "id": "C6-10",
+  "module": "C6",
+  "kind": "T",
+  "title": "Tổng hợp: đơn chưa xác nhận 20 ngày có đủ hai cảnh báo",
+  "summary": "Seed trong beforeAll (bỏ qua khi đã seed) một đơn chưa xác nhận tạo 20 ngày trước; chờ tới khi đơn ở Pending Confirmation với PEND-CONF và PEND-OVERDUE; kiểm tra cả hai cảnh báo, chụp bằng chứng từng step, trả bộ lọc trong finally.",
+  "commands": [
+    { "name": "seededAlready / markSeeded trong beforeAll", "cat": "C" },
+    { "name": "openOrderWhen + has(...)", "cat": "C" },
+    { "name": "expectAlert(alerts, code, order)", "cat": "C" },
+    { "name": "attachStepShot / restoreQuietly / significant", "cat": "C" },
+    { "name": "test.step / test.setTimeout", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 3000, "passMs": 1000 },
+  "timeoutMs": 120000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "automatedOn\\(\\s*'practice-test'\\s*\\)", "vi": "Khai báo môi trường: automatedOn('practice-test')." },
+      { "pattern": "beforeAll\\(", "vi": "Seed trong test.beforeAll." },
+      { "pattern": "seededAlready\\(", "vi": "Bỏ qua bước seed khi seededAlready(RUN)." },
+      { "pattern": "markSeeded\\(", "vi": "Đánh dấu markSeeded(RUN) sau khi publish." },
+      { "pattern": "openOrderWhen\\(", "vi": "Chờ trạng thái của đơn bằng openOrderWhen(...)." },
+      { "pattern": "expectAlert\\([\\s\\S]*expectAlert\\(", "vi": "Kiểm tra cả hai cảnh báo bằng expectAlert(...) (hai lần)." },
+      { "pattern": "test\\.step\\(", "vi": "Chia test thành các test.step." },
+      { "pattern": "attachStepShot\\(", "vi": "Đính bằng chứng cho từng step bằng attachStepShot." },
+      { "pattern": "finally[\\s\\S]*restoreQuietly\\(", "vi": "Trả bộ lọc dùng chung trong finally bằng restoreQuietly." },
+      { "pattern": "significant\\(", "vi": "Kết thúc bằng kiểm tra significant(problems.*)." },
+      { "pattern": "test\\.setTimeout\\(", "vi": "Đặt test.setTimeout lớn hơn tổng các lần chờ bên trong." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "sales-orders", "count": 1, "produced": true }], "vi": "Đúng một lần publish, một message." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "vi": "Đơn đã được mở trên grid Sales Order Items." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc dùng chung đã được trả lại như lúc đầu." },
+    { "type": "attachment", "pattern": "^step-1 — ", "vi": "Có bằng chứng cho step 1." },
+    { "type": "attachment", "pattern": "^step-2 — ", "vi": "Có bằng chứng cho step 2." },
+    { "type": "attachment", "pattern": "^step-3 — ", "vi": "Có bằng chứng cho step 3." }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "C1-05",
+  "module": "C1",
+  "kind": "I",
+  "title": "enum Role và patience(ms)",
+  "summary": "Một chuỗi role gõ sai làm switchRole fail. Dùng enum Role thay cho chuỗi, và patience(ms) cho mọi lần chờ dài.",
+  "commands": [
+    { "name": "enum Role (Role.Planner …)", "cat": "C" },
+    { "name": "switchRole(page, role)", "cat": "C" },
+    { "name": "currentRole(page)", "cat": "C" },
+    { "name": "patience(ms) (@env)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "switchRole\\(\\s*page\\s*,\\s*Role\\.Planner\\s*\\)", "vi": "Đổi role bằng switchRole(page, Role.Planner)." },
+      { "pattern": "patience\\(", "vi": "Thời gian chờ dài phải đi qua patience(ms)." }
+    ],
+    "forbid": [
+      { "pattern": "['\"`](Super|Planner|Read Only)( Role)?['\"`]", "vi": "Không gõ tên role bằng chuỗi: dùng enum Role." },
+      { "pattern": "timeout\\s*:\\s*\\d[\\d_]{4,}", "vi": "Không viết cứng timeout dài (≥ 10 giây): bọc nó trong patience(ms)." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "acting as Planner Role", "vi": "Log in ra role đọc được sau khi đổi: \"acting as Planner Role\"." },
+    { "type": "event", "name": "dashboardShown", "match": { "name": "My Overview", "byUser": false }, "min": 2, "vi": "App đã boot lại sau khi đổi role." }
+  ],
+  "quiz": [
+    {
+      "q": "Chạy với E2E_FAST=1, patience(90_000) trả về bao nhiêu?",
+      "options": ["90000", "20000", "0"],
+      "answer": 1,
+      "why": "Ở chế độ fast, patience giới hạn mọi lần chờ dài ở 20 giây, để lúc đang viết spec bạn không phải đợi đủ 90 giây mới thấy lỗi. Bình thường nó trả về đúng số bạn đưa."
+    },
+    {
+      "q": "Ưu điểm chính của Role.Planner so với chuỗi 'Planner Role' là gì?",
+      "options": [
+        "Chạy nhanh hơn",
+        "Gõ sai tên là TypeScript báo lỗi ngay lúc biên dịch, và editor gợi ý được các role hợp lệ",
+        "Role.Planner tự đổi role giúp bạn"
+      ],
+      "answer": 1,
+      "why": "Chuỗi sai chỉ lộ ra lúc chạy, sau khi app đã mở và settings đã bật. Enum sai thì lỗi ngay ở bước compile."
+    }
+  ]
+}

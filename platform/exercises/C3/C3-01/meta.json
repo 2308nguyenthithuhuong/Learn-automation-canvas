@@ -1,0 +1,34 @@
+{
+  "id": "C3-01",
+  "module": "C3",
+  "kind": "I",
+  "title": "rowDetailValue: canvas không có chữ, panel thì có",
+  "summary": "Canvas chỉ là pixel nên không đọc được chữ. Mở hàng 3 rồi đọc Customer và Active Stage của đơn từ details panel bằng rowDetailValue(page, label).",
+  "commands": [
+    { "name": "rowDetailValue(page, label)", "cat": "C" },
+    { "name": "openGridRow(page, scope, row)", "cat": "C" },
+    { "name": "detailsPanel(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "panelDelayMs": 1500 },
+  "rules": {
+    "require": [{ "pattern": "rowDetailValue\\(", "vi": "Đọc giá trị từ details panel bằng rowDetailValue(page, label)." }],
+    "forbid": [{ "pattern": "canvas['\"]?\\)?[^;]*\\.(textContent|innerText|allInnerTexts)\\(", "vi": "Canvas không chứa chữ: đừng đọc textContent/innerText của canvas." }]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10004" }, "vi": "Hàng 3 (SO-10004) của grid SO đã được mở." },
+    { "type": "stdout", "pattern": "SO-10004 customer: Tailspin", "vi": "Log in ra đúng khách hàng đọc từ panel: \"SO-10004 customer: Tailspin\"." }
+  ],
+  "quiz": [
+    {
+      "q": "rowDetailValue(page, 'Customer Name') throw với thông điệp liệt kê các nhãn panel đang có. Vì sao như vậy lại tốt?",
+      "options": [
+        "Vì nó làm test chạy nhanh hơn",
+        "Vì log chỉ ngay ra nhãn đúng (ví dụ 'Customer'), không bắt bạn đoán vì sao giá trị rỗng",
+        "Vì Playwright yêu cầu"
+      ],
+      "answer": 1,
+      "why": "Thông điệp lỗi tốt phải nói được NGUYÊN NHÂN. Trả về chuỗi rỗng thì sai nhãn và giá trị rỗng thật trông giống hệt nhau."
+    }
+  ]
+}

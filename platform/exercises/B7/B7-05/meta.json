@@ -1,0 +1,48 @@
+{
+  "id": "B7-05",
+  "module": "B7",
+  "kind": "I",
+  "title": "page.waitForFunction: chờ app khởi động xong",
+  "summary": "Workspace hiện ra trước khi app đặt window.APP_CONFIG. Chờ bằng page.waitForFunction cho tới khi APP_CONFIG có mặt và app-root đã có nội dung, rồi mới đọc cấu hình.",
+  "commands": [
+    { "name": "page.waitForFunction(fn, arg, { timeout })", "cat": "B" },
+    { "name": "page.evaluate(() => window.APP_CONFIG)", "cat": "B" },
+    { "name": "declare global { interface Window { ... } }", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session", "configDelayMs": 1500 },
+  "rules": {
+    "require": [
+      { "pattern": "page\\.waitForFunction\\(", "vi": "Phải chờ bằng page.waitForFunction(...)." },
+      { "pattern": "APP_CONFIG[\\s\\S]*app-root|app-root[\\s\\S]*APP_CONFIG", "vi": "Điều kiện chờ phải xét cả window.APP_CONFIG lẫn app-root." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ đúng điều kiện." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "sessionBoot", "min": 1, "vi": "App đã qua bước auth-callback." }
+  ],
+  "quiz": [
+    {
+      "q": "page.waitForFunction(fn) làm gì?",
+      "options": [
+        "Chạy fn một lần trong Node",
+        "Chạy fn lặp đi lặp lại TRONG TRANG cho tới khi nó trả về giá trị truthy (hoặc hết timeout)",
+        "Chờ một hàm của app được gọi"
+      ],
+      "answer": 1,
+      "why": "Đó là cách chờ một điều kiện chỉ trang mới biết (biến toàn cục, trạng thái của framework), khi không có phần tử DOM nào để expect."
+    },
+    {
+      "q": "Vì sao chỉ chờ heading 'Workspace' là chưa đủ trước khi đọc APP_CONFIG?",
+      "options": [
+        "Vì heading có thể bị ẩn",
+        "Vì app gắn giao diện trước rồi mới đặt cấu hình; 'đã hiện' không có nghĩa là 'đã khởi động xong'",
+        "Vì APP_CONFIG chỉ có sau khi reload"
+      ],
+      "answer": 1,
+      "why": "Nhiều SPA khởi động theo nhiều pha. Hãy chờ đúng tín hiệu mà bước sau của bạn cần."
+    }
+  ]
+}

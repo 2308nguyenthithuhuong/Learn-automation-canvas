@@ -1,0 +1,31 @@
+{
+  "id": "A3-02",
+  "module": "A3",
+  "kind": "I",
+  "title": "filter, find và includes",
+  "summary": "Lọc danh sách alert theo severity, tìm một alert theo code, và giữ lại các alert có code nằm trong một danh sách.",
+  "commands": [
+    { "name": "list.filter(x => ...)", "cat": "A" },
+    { "name": "list.find(x => ...)", "cat": "A" },
+    { "name": "list.includes(x)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\.filter\\(", "vi": "Phải lọc bằng `.filter(...)`." },
+      { "pattern": "\\.find\\(", "vi": "findAlert phải dùng `.find(...)`." },
+      { "pattern": "\\.includes\\(", "vi": "onlyCodes phải hỏi `codes.includes(alert.code)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bfor\\s*\\(|\\.forEach\\(|\\.push\\(", "vi": "Không dùng vòng lặp hay `.push` — dùng `filter` / `find`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`alerts.find((a) => a.code === 'LATE')` trả về gì khi không có alert nào mang code LATE?",
+      "options": ["Một mảng rỗng []", "undefined", "Ném lỗi"],
+      "answer": 1,
+      "why": "`find` trả về **phần tử đầu tiên** khớp, hoặc `undefined` khi không có. Chỉ `filter` mới trả về mảng (có thể rỗng)."
+    }
+  ]
+}

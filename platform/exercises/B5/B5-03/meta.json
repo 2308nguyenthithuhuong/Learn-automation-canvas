@@ -1,0 +1,38 @@
+{
+  "id": "B5-03",
+  "module": "B5",
+  "kind": "D",
+  "title": "Debug: link nuốt cú click đầu tiên",
+  "summary": "Spec bấm link 'Open order SO-10042' một lần rồi chờ URL đổi, nhưng URL không bao giờ đổi. Đọc log để thấy click đã chạy mà không có tác dụng, rồi bấm lại khi URL chưa đổi.",
+  "commands": [
+    { "name": "đọc log toHaveURL", "cat": "B" },
+    { "name": "expect(page).toHaveURL(regex, { timeout })", "cat": "B" },
+    { "name": "try / catch", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "swallowClicks": 1, "skeletonMs": 600 },
+  "rules": {
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ thêm không làm cú click đầu có tác dụng." },
+      { "pattern": "dblclick\\(", "vi": "Không double-click: đó là một thao tác khác, và không nói lên vì sao cần bấm lại." },
+      { "pattern": "page\\.goto\\(\\s*['\"`][^'\"`]*view=order", "vi": "Đi tới đơn hàng bằng link, không nhảy thẳng bằng page.goto." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "navClick", "match": { "swallowed": true }, "min": 1, "vi": "Cú click đầu tiên đã bị nuốt (đúng như bẫy)." },
+    { "type": "event", "name": "navigated", "match": { "view": "order" }, "min": 1, "max": 1, "vi": "Trang đơn hàng được mở đúng một lần." }
+  ],
+  "quiz": [
+    {
+      "q": "Log báo `toHaveURL` timeout. Trước đó `link.click()` đã chạy xong, không lỗi. Kết luận nào đúng?",
+      "options": [
+        "Playwright không tìm thấy link",
+        "Click đã được gửi tới link, nhưng app không phản ứng với cú click đó",
+        "Link bị disabled",
+        "URL đổi quá nhanh nên toHaveURL bỏ lỡ"
+      ],
+      "answer": 1,
+      "why": "click() chỉ fail khi không thể bấm (không tìm thấy, không enabled…). Nó xong mà URL không đổi nghĩa là sự kiện đã tới app, nhưng app bỏ qua nó. Đây là kiểu lỗi 'click bị nuốt' rất hay gặp khi app chưa gắn xong router."
+    }
+  ]
+}

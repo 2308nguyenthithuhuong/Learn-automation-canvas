@@ -1,0 +1,68 @@
+{
+  "id": "B7-07",
+  "module": "B7",
+  "kind": "T",
+  "title": "Tổng hợp: một login setup mini tự làm mới session",
+  "summary": "Viết ensureSession: dùng lại session đã lưu nếu còn hạn (kiểm tra bằng API), nếu không thì đăng nhập và lưu cả storageState lẫn sessionStorage. Session sống 10 giây: test cuối chờ nó hết hạn, thấy app từ chối, và setup phải tự đăng nhập lại.",
+  "commands": [
+    { "name": "context.storageState() + sessionStorage", "cat": "B" },
+    { "name": "browser.newContext({ storageState })", "cat": "B" },
+    { "name": "context.addInitScript(fn, arg)", "cat": "B" },
+    { "name": "request.get(url, { headers })", "cat": "B" },
+    { "name": "test.describe.serial (thay cho project setup)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session", "rememberLogin": false, "sessionTtlMs": 10000 },
+  "timeoutMs": 45000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "test\\.describe\\.serial\\(", "vi": "Setup và các test dùng session phải nằm trong test.describe.serial (thay cho project setup)." },
+      { "pattern": "storageState", "vi": "Phải lưu và dùng lại storageState." },
+      { "pattern": "context\\.addInitScript\\(", "vi": "Phải khôi phục sessionStorage bằng context.addInitScript." },
+      { "pattern": "Authorization", "flags": "i", "vi": "Phải kiểm tra session đã lưu còn dùng được bằng một request API có header Authorization." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ điều kiện (expect.poll)." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 3, "vi": "Đã chạy đủ 3 test." },
+    { "type": "event", "name": "login", "min": 2, "max": 2, "vi": "Đúng 2 lần đăng nhập: một lần đầu, một lần sau khi session hết hạn." },
+    { "type": "event", "name": "sessionRedirect", "match": { "reason": "expired" }, "min": 1, "vi": "App đã từ chối session hết hạn (đưa về trang đăng nhập)." },
+    { "type": "event", "name": "profileLoaded", "min": 3, "vi": "App vào được Workspace ở mọi lần dùng session còn hạn." },
+    { "type": "stdout", "pattern": "setup: reusing the saved session", "vi": "Ít nhất một lần setup dùng lại session đã lưu thay vì đăng nhập." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong bộ test thật, file login.setup.ts nằm ở project 'setup', project chạy test có dependencies: ['setup'] và use: { storageState: '.auth/practice.json' }. Thứ tự khi chạy là gì?",
+      "options": [
+        "Test chạy trước, setup chạy sau để dọn dẹp",
+        "Project setup chạy (đăng nhập hoặc dùng lại session, ghi file), rồi mỗi test được tạo context từ file đó",
+        "Mỗi test tự chạy login.setup.ts"
+      ],
+      "answer": 1,
+      "why": "dependencies bảo đảm setup xong trước; storageState trong use cho mọi test bắt đầu từ file setup đã ghi."
+    },
+    {
+      "q": "Vì sao chỉ nhìn expiresAt trong file là chưa đủ để quyết định dùng lại session?",
+      "options": [
+        "Vì expiresAt luôn sai",
+        "Vì server có thể đã quên token dù đồng hồ nói còn hạn (khởi động lại, đăng xuất, đổi role…); một request thử kèm Authorization mới là câu trả lời thật",
+        "Vì đọc file chậm"
+      ],
+      "answer": 1,
+      "why": "Trên nền tảng này, mỗi lần chạy server tạo lại backend: file của lần chạy trước còn 'hạn' theo đồng hồ nhưng token đã vô hiệu."
+    },
+    {
+      "q": "Vì sao bài này dùng test.describe.serial thay vì project setup?",
+      "options": [
+        "Vì project setup không làm được việc dùng lại session",
+        "Vì playwright.config.ts không sửa được trên nền tảng; serial cho cùng thứ tự chạy và cùng hành vi 'setup hỏng thì dừng' trong một file",
+        "Vì serial chạy song song"
+      ],
+      "answer": 1,
+      "why": "Hàm ensureSession viết ở đây chính là phần thân của một login.setup.ts thật."
+    }
+  ]
+}

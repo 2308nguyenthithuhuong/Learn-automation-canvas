@@ -1,0 +1,33 @@
+{
+  "id": "A2-01",
+  "module": "A2",
+  "kind": "I",
+  "title": "Hàm, return và tham số mặc định",
+  "summary": "Viết pad2(n) và formatDate(d, sep = '-') trả về ngày dạng YYYY-MM-DD, đổi được dấu phân cách.",
+  "commands": [
+    { "name": "function", "cat": "A" },
+    { "name": "return", "cat": "A" },
+    { "name": "tham số mặc định (sep = '-')", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\bfunction\\s+pad2\\s*\\(", "vi": "Phải khai báo hàm `pad2` bằng từ khoá `function`." },
+      { "pattern": "\\bfunction\\s+formatDate\\s*\\(", "vi": "Phải khai báo hàm `formatDate` bằng từ khoá `function`." },
+      { "pattern": "\\bsep\\s*(:\\s*string\\s*)?=\\s*['\"`]-['\"`]", "vi": "Tham số `sep` phải có giá trị mặc định `'-'` (viết `sep = '-'` trong danh sách tham số)." },
+      { "pattern": "pad2\\s*\\(\\s*d\\.getUTC", "vi": "formatDate nên gọi lại hàm `pad2(...)` cho tháng và ngày, đừng lặp lại code." }
+    ],
+    "forbid": [
+      { "pattern": "\\bvar\\s", "vi": "Không dùng `var`." },
+      { "pattern": "toISOString|toLocaleDateString", "vi": "Tự ghép ngày từ getUTCFullYear/getUTCMonth/getUTCDate — không dùng toISOString hay toLocaleDateString." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Với `function formatDate(d: Date, sep = '-')`, lời gọi `formatDate(d, '/')` dùng dấu phân cách nào?",
+      "options": ["'-' vì đó là mặc định", "'/' vì giá trị truyền vào thắng giá trị mặc định", "Báo lỗi vì sep đã có mặc định"],
+      "answer": 1,
+      "why": "Giá trị mặc định chỉ được dùng khi người gọi bỏ trống tham số đó (hoặc truyền `undefined`)."
+    }
+  ]
+}

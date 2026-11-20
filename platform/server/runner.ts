@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setScenario, takeEvents, type AppEvent } from './app-server.ts';
+import { backendState, setScenario, takeEvents, type AppEvent } from './app-server.ts';
 import type { Check, Exercise, Rule } from './catalog.ts';
 import { explainRuntime, explainTypeScript, missingAwaitWarnings, stripAnsi, type Explanation } from './explain.ts';
 import { APP_URL, KIT, ROOT, RUN_DIR, RUN_SLOT } from './paths.ts';
@@ -191,7 +191,7 @@ function matches(data: unknown, match: unknown): boolean {
   return data === match;
 }
 
-function runChecks(checks: Check[], events: AppEvent[], tests: TestResult[]): CheckResult[] {
+function runChecks(checks: Check[], events: AppEvent[], tests: TestResult[], state: Record<string, unknown>, outputDir: string): CheckResult[] {
   const visible = tests.filter((t) => !t.hidden);
   return checks.map((check): CheckResult => {
     switch (check.type) {
@@ -213,6 +213,23 @@ function runChecks(checks: Check[], events: AppEvent[], tests: TestResult[]): Ch
         const re = new RegExp(check.pattern);
         const found = visible.some((t) => t.attachments.some((a) => re.test(a.name) || re.test(a.file)));
         return { ok: found, vi: check.vi };
+      }
+      case 'state': {
+        // Server-side backend state after the run, addressed by a dotted path, e.g. `widgets.sales-order-items.filter`.
+        const value = check.path.split('.').reduce<unknown>((v, k) => (v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined), state);
+        return { ok: matches(value, check.match), vi: check.vi, detail: JSON.stringify(value)?.slice(0, 300) ?? 'không có' };
+      }
+      case 'outputFile': {
+        const file = path.join(outputDir, check.file);
+        if (!fs.existsSync(file)) return { ok: false, vi: check.vi, detail: `không có file ${check.file}` };
+        const text = fs.readFileSync(file, 'utf-8');
+        if (check.pattern && !new RegExp(check.pattern).test(text)) return { ok: false, vi: check.vi, detail: text.slice(0, 300) };
+        if (check.json !== undefined) {
+          let parsed: unknown;
+          try { parsed = JSON.parse(text); } catch { return { ok: false, vi: check.vi, detail: 'file không phải JSON hợp lệ' }; }
+          return { ok: matches(parsed, check.json), vi: check.vi, detail: text.slice(0, 300) };
+        }
+        return { ok: true, vi: check.vi };
       }
       case 'stdout': {
         const re = new RegExp(check.pattern);
@@ -246,9 +263,11 @@ async function execute(exercise: Exercise, code: string, options: { outputDir: s
 
   fs.rmSync(options.outputDir, { recursive: true, force: true });
   fs.mkdirSync(options.outputDir, { recursive: true });
-  setScenario(exercise.scenario ?? {}, true);
+  await setScenario(exercise.scenario ?? {}, true);
   const args = [PLAYWRIGHT, 'test', '--config', 'playwright.config.ts'];
   if (exercise.grep) args.push('--grep', exercise.grep);
+  // A reporter exercise plugs the learner's reporter in beside the platform's own list + json ones.
+  if (exercise.file === 'reporter.ts') args.push('--reporter', `list,json,${path.join(RUN_DIR, 'reporter.ts')}`);
   const run = await exec(args, {
     RUN_DIR,
     RUN_OUTPUT: options.outputDir,
@@ -257,6 +276,7 @@ async function execute(exercise: Exercise, code: string, options: { outputDir: s
     RUN_TIMEOUT: String(exercise.timeoutMs ?? 30_000),
     RUN_HEADED: options.headed ? '1' : '0',
     RUN_SLOWMO: options.headed ? '250' : '',
+    PLAYWRIGHT_JSON_OUTPUT_NAME: path.join(options.outputDir, 'report.json'),
   }, Math.max(90_000, (exercise.timeoutMs ?? 30_000) * 4));
   // Give the app's last `keepalive` events a moment to land before reading them.
   await new Promise((r) => setTimeout(r, 300));
@@ -275,10 +295,10 @@ async function execute(exercise: Exercise, code: string, options: { outputDir: s
     result.loadErrors.push({ message, line: error.location?.line, explanation: explainRuntime(message) });
   }
   for (const suite of report.suites ?? []) collect(suite, [], result.tests, options.outputDir);
-  result.checks = runChecks(exercise.checks ?? [], events, result.tests);
+  result.checks = runChecks(exercise.checks ?? [], events, result.tests, backendState(), options.outputDir);
 
   const visible = result.tests.filter((t) => !t.hidden);
-  const testsOk = visible.length > 0 && result.tests.every((t) => t.status === 'passed' || (t.status === 'skipped' && !t.hidden && !!exercise.grep));
+  const testsOk = visible.length > 0 && (!!exercise.ignoreTestOutcome || result.tests.every((t) => t.status === 'passed' || (t.status === 'skipped' && !t.hidden && !!exercise.grep)));
   result.passed = !result.loadErrors.length && testsOk && result.rules.every((r) => r.ok) && result.checks.every((c) => c.ok);
   if (!visible.length && !result.loadErrors.length) {
     result.loadErrors.push({ message: 'No tests found', explanation: { category: 'no-tests', label: 'Không có test nào chạy', vi: 'File không có test nào (hoặc bộ lọc tag đã loại hết).', hint: 'Mỗi bài cần ít nhất một `test(...)`.' } });

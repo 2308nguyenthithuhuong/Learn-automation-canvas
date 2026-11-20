@@ -1,0 +1,30 @@
+{
+  "id": "C1-03",
+  "module": "C1",
+  "kind": "I",
+  "title": "Tự viết openAuthenticatedApp: hiện ra chưa chắc đã đăng nhập",
+  "summary": "Viết hàm mở app đã đăng nhập: goto → đăng nhập nếu gặp form → chờ shell → chờ một API có bearer token trả lời OK → rời bước auth-callback. App boot chậm, nên chỉ goto là chưa đủ.",
+  "commands": [
+    { "name": "openAuthenticatedApp (tự viết)", "cat": "C" },
+    { "name": "page.waitForResponse(predicate)", "cat": "B" },
+    { "name": "request.headerValue('authorization')", "cat": "B" },
+    { "name": "locator.or(other)", "cat": "B" },
+    { "name": "apiGet(page, path)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "bootMs": 1500 },
+  "rules": {
+    "require": [
+      { "pattern": "async function openAuthenticatedApp", "vi": "Phải tự viết hàm async function openAuthenticatedApp(page, path)." },
+      { "pattern": "authorization", "flags": "i", "vi": "Phải kiểm tra response của một API có mang header Authorization (bằng chứng đã đăng nhập thật)." }
+    ],
+    "forbid": [
+      { "pattern": "import[^;]*\\bopenAuthenticatedApp\\b[^;]*from", "vi": "Bài này tự viết: không import openAuthenticatedApp có sẵn." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: chờ theo điều kiện." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "min": 2, "vi": "Cả hai test đều tự đăng nhập (mỗi test là một browser context mới)." },
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." }
+  ]
+}

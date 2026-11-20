@@ -1,0 +1,30 @@
+{
+  "id": "A3-01",
+  "module": "A3",
+  "kind": "I",
+  "title": "Biến đổi từng phần tử với map",
+  "summary": "Chuẩn hoá nhãn đọc từ màn hình (trim + gộp khoảng trắng) bằng map, và lấy cột mã đơn từ các dòng bảng.",
+  "commands": [
+    { "name": "list.map(x => ...)", "cat": "A" },
+    { "name": ".trim()", "cat": "A" },
+    { "name": ".replace(/\\s+/g, ' ')", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\.map\\(", "vi": "Phải biến đổi mảng bằng `.map(...)`." },
+      { "pattern": "\\.trim\\(\\)", "vi": "normalizeLabel phải bỏ khoảng trắng đầu/cuối bằng `.trim()`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bfor\\s*\\(|\\.push\\(|\\.forEach\\(", "vi": "Không dùng vòng lặp `for`, `.forEach` hay `.push` — `map` tạo mảng mới cho bạn." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`['a', 'b'].map((x) => x.toUpperCase())` trả về gì, và mảng ban đầu ra sao?",
+      "options": ["['A', 'B'], mảng ban đầu không đổi", "['A', 'B'], mảng ban đầu cũng thành ['A', 'B']", "undefined"],
+      "answer": 0,
+      "why": "`map` luôn tạo một mảng **mới** cùng độ dài, mỗi phần tử là kết quả của hàm bạn đưa vào. Mảng gốc giữ nguyên."
+    }
+  ]
+}

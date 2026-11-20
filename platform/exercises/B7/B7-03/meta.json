@@ -1,0 +1,52 @@
+{
+  "id": "B7-03",
+  "module": "B7",
+  "kind": "D",
+  "title": "Debug: storageState không giữ được sessionStorage",
+  "summary": "Cùng spec như B7-02, nhưng bản app này chỉ giữ token trong sessionStorage. Test dùng storageState bị đẩy về trang đăng nhập. Đọc log, chứng minh nguyên nhân bằng assertion, rồi cho test tự đăng nhập lại khi session không được khôi phục.",
+  "commands": [
+    { "name": "page.evaluate(() => sessionStorage.getItem(key))", "cat": "B" },
+    { "name": "context.storageState()", "cat": "B" },
+    { "name": "đọc log: bị đẩy về /login", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session", "rememberLogin": false },
+  "rules": {
+    "require": [
+      { "pattern": "sessionStorage", "vi": "Phải đọc token trong sessionStorage (page.evaluate) để chứng minh nó ở đâu." },
+      { "pattern": "not\\.toContain\\(", "vi": "Phải chứng minh bằng assertion: nội dung storageState not.toContain(token)." }
+    ],
+    "forbid": [
+      { "pattern": "addInitScript\\(", "vi": "Cách sửa bằng addInitScript là bài sau (B7-04). Ở đây chỉ chẩn đoán và đăng nhập lại." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "session not restored", "vi": "Test thứ hai in ra lý do: `session not restored ...`." },
+    { "type": "event", "name": "login", "min": 2, "max": 2, "vi": "Test thứ hai phải tự đăng nhập lại (tổng cộng 2 lần đăng nhập)." },
+    { "type": "event", "name": "profileLoaded", "min": 2, "vi": "Cả hai test đều vào được Workspace." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao test dùng storageState vẫn bị đưa về trang đăng nhập?",
+      "options": [
+        "Vì file storageState bị hỏng",
+        "Vì token nằm trong sessionStorage, mà storageState chỉ lưu cookie và localStorage; context mới không có token",
+        "Vì token đã hết hạn",
+        "Vì test.use không có tác dụng trong describe.serial"
+      ],
+      "answer": 1,
+      "why": "sessionStorage sống theo từng tab và mất khi tab đóng; Playwright không lưu nó vào storageState. App này lại không nhớ gì trong localStorage."
+    },
+    {
+      "q": "Cách sửa ở bài này (đăng nhập lại khi bị đẩy về login) có nhược điểm gì?",
+      "options": [
+        "Không có nhược điểm",
+        "Mỗi test vẫn đăng nhập lại, nên mất lợi ích của việc lưu session; bài sau khôi phục sessionStorage để tránh điều đó",
+        "Nó làm test fail"
+      ],
+      "answer": 1,
+      "why": "Đây là 'đường lùi an toàn'. Sửa tận gốc là lưu cả sessionStorage và ghi lại trước khi app chạy (B7-04)."
+    }
+  ]
+}

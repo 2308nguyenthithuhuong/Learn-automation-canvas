@@ -1,0 +1,27 @@
+{
+  "id": "C3-06",
+  "module": "C3",
+  "kind": "I",
+  "title": "panelWhen: mở lại hàng cho tới khi panel sẵn sàng",
+  "summary": "Ngày giao của SO-10001 được đổi qua API. Dùng panelWhen(page, grid, ready, what) để mở lại hàng đầu mỗi vòng cho tới khi Requested Date là ngày mới, rồi đọc tiếp từ chính lần đọc đó.",
+  "commands": [
+    { "name": "panelWhen(page, grid, ready, what, timeout)", "cat": "C" },
+    { "name": "predicate (values) => boolean", "cat": "A" },
+    { "name": "apiSend", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 3000, "passMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [{ "pattern": "panelWhen\\(", "vi": "Chờ panel bằng panelWhen(page, grid, ready, what)." }],
+    "forbid": [
+      { "pattern": "expect\\s*\\.\\s*poll\\(", "vi": "expect.poll chỉ đọc lại cùng một panel cũ: dùng panelWhen." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "change_delivery_date", "order": "SO-10001" }], "vi": "Backend đã đổi ngày giao của SO-10001 đúng một lần." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10001" }, "min": 2, "vi": "SO-10001 được mở lại để panel tải giá trị mới." },
+    { "type": "stdout", "pattern": "SO-10001 is now due \\d{4}-\\d{2}-\\d{2}", "vi": "Log in ra ngày giao mới đọc từ panel: \"SO-10001 is now due YYYY-MM-DD\"." }
+  ]
+}

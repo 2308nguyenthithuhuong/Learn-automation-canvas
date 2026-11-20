@@ -1,0 +1,49 @@
+{
+  "id": "C1-01",
+  "module": "C1",
+  "kind": "I",
+  "title": "test và expect lấy từ @fixtures",
+  "summary": "Đổi import từ @playwright/test sang @fixtures để có fixture problems, rồi lọc nhiễu đã biết bằng significant().",
+  "commands": [
+    { "name": "import { test, expect } from '@fixtures'", "cat": "C" },
+    { "name": "fixture problems", "cat": "C" },
+    { "name": "significant(entries)", "cat": "C" },
+    { "name": "openAuthenticatedApp(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [
+      { "pattern": "from\\s+['\"]@fixtures['\"]", "vi": "Phải import test / expect từ '@fixtures'." },
+      { "pattern": "significant\\(\\s*problems\\.consoleErrors", "vi": "Phải lọc console error bằng significant(problems.consoleErrors) trước khi so sánh." }
+    ],
+    "forbid": [
+      { "pattern": "from\\s+['\"]@playwright/test['\"]", "vi": "Spec không import từ '@playwright/test': mọi spec dùng test/expect của '@fixtures'." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "vi": "Test đã thật sự đăng nhập vào app." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao một bộ test doanh nghiệp bắt mọi spec import test từ một file fixtures chung thay vì từ '@playwright/test'?",
+      "options": [
+        "Vì '@playwright/test' chạy chậm hơn",
+        "Để mọi test tự động có cùng các fixture dùng chung (ví dụ problems), sửa một chỗ là mọi spec cùng được",
+        "Vì Playwright cấm import trực tiếp '@playwright/test' trong file spec"
+      ],
+      "answer": 1,
+      "why": "File fixtures mở rộng test gốc bằng base.extend(...). Spec nào import từ đó cũng nhận đủ fixture chung mà không phải tự viết lại."
+    },
+    {
+      "q": "App luôn in 'analytics beacon unavailable' ra console. Cách xử lý đúng là gì?",
+      "options": [
+        "Bỏ hẳn kiểm tra console error",
+        "Thêm nhiễu này vào danh sách IGNORED_PROBLEMS kèm comment giải thích, rồi so sánh significant(...) với []",
+        "Dùng expect.soft để lỗi không làm test fail"
+      ],
+      "answer": 1,
+      "why": "Nhiễu đã biết được ghi tên và lý do một lần ở fixtures. Mọi lỗi khác vẫn làm test fail."
+    }
+  ]
+}

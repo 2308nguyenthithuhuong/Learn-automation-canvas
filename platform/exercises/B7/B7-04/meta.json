@@ -1,0 +1,51 @@
+{
+  "id": "B7-04",
+  "module": "B7",
+  "kind": "I",
+  "title": "Lưu sessionStorage và ghi lại bằng context.addInitScript",
+  "summary": "Sửa tận gốc B7-03: đọc toàn bộ sessionStorage bằng page.evaluate sau khi đăng nhập, lưu ra file, và trong test sau ghi lại nó bằng context.addInitScript trước khi app chạy. Chỉ đăng nhập một lần.",
+  "commands": [
+    { "name": "page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage)))", "cat": "B" },
+    { "name": "context.addInitScript(fn, arg)", "cat": "B" },
+    { "name": "fs.writeFileSync / readFileSync + JSON", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session", "rememberLogin": false },
+  "rules": {
+    "require": [
+      { "pattern": "page\\.evaluate\\(", "vi": "Phải đọc sessionStorage trong trang bằng page.evaluate(...)." },
+      { "pattern": "context\\.addInitScript\\(", "vi": "Phải ghi lại sessionStorage bằng context.addInitScript(...) trước khi app chạy." },
+      { "pattern": "sessionStorage\\.setItem\\(", "vi": "Init script phải ghi lại từng mục bằng sessionStorage.setItem(...)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "min": 1, "max": 1, "vi": "Chỉ đăng nhập đúng một lần cho cả file." },
+    { "type": "event", "name": "sessionRedirect", "max": 1, "vi": "Chỉ lần đầu tiên bị đưa về trang đăng nhập; test sau không bị." },
+    { "type": "event", "name": "profileLoaded", "min": 3, "vi": "Cả 3 lần mở app đều vào được Workspace." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao init script chỉ ghi một mục khi sessionStorage.getItem(key) === null?",
+      "options": [
+        "Để chạy nhanh hơn",
+        "Vì init script chạy lại ở MỖI lần trang tải; nếu ghi đè vô điều kiện, nó sẽ đè lên token mới mà app vừa nhận (ví dụ sau khi đăng nhập lại hay đổi role)",
+        "Vì setItem lỗi khi khoá đã tồn tại"
+      ],
+      "answer": 1,
+      "why": "Khôi phục một lần lúc đầu là đủ: sessionStorage tồn tại suốt các lần reload trong cùng tab."
+    },
+    {
+      "q": "Vì sao phải truyền dữ liệu vào addInitScript qua tham số thứ hai, không dùng thẳng biến `saved` của test?",
+      "options": [
+        "Vì hàm init script chạy trong trình duyệt, không thấy biến của Node; Playwright chỉ chuyển sang được dữ liệu JSON qua tham số",
+        "Vì TypeScript cấm",
+        "Không cần, dùng thẳng biến cũng được"
+      ],
+      "answer": 0,
+      "why": "Hai runtime khác nhau: code test chạy trong Node, hàm trong addInitScript/evaluate chạy trong trang (B8-01)."
+    }
+  ]
+}

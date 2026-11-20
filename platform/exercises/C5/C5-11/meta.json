@@ -1,0 +1,47 @@
+{
+  "id": "C5-11",
+  "module": "C5",
+  "kind": "T",
+  "title": "Tổng hợp: đánh dấu ưu tiên, xác minh, rồi gỡ ưu tiên",
+  "summary": "Lọc tới đơn đủ điều kiện, thêm cột Is Prioritized, đánh dấu ưu tiên bằng row action, xác minh Is Prioritized = Yes trên panel (mở lại hàng) và trong feed, rồi khôi phục: Remove prioritization, gỡ cột, trả bộ lọc.",
+  "commands": [
+    { "name": "narrowToRow", "cat": "C" },
+    { "name": "addGridColumn / removeGridColumn", "cat": "C" },
+    { "name": "openRowActionViaContextMenu", "cat": "C" },
+    { "name": "submitActionTryingEachReason", "cat": "C" },
+    { "name": "submitRowAction", "cat": "C" },
+    { "name": "panelWhen(page, grid, ready, what, timeout)", "cat": "C" },
+    { "name": "restoreQuietly / attachStepShot", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 1000, "toastMs": 3000, "passMs": 1000 },
+  "timeoutMs": 120000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "test\\.step\\(", "vi": "Chia test thành các bước bằng test.step(...)." },
+      { "pattern": "narrowToRow\\(", "vi": "Tìm đơn đủ điều kiện bằng narrowToRow." },
+      { "pattern": "addGridColumn\\(", "vi": "Thêm cột Is Prioritized bằng addGridColumn." },
+      { "pattern": "#Action_mark_prioritized", "vi": "Đánh dấu ưu tiên bằng action id #Action_mark_prioritized." },
+      { "pattern": "#Action_unmark_prioritized", "vi": "Gỡ ưu tiên bằng action id #Action_unmark_prioritized." },
+      { "pattern": "panelWhen\\(", "vi": "Panel không tự làm mới: dùng panelWhen để mở lại hàng tới khi giá trị đổi." },
+      { "pattern": "finally[\\s\\S]*removeGridColumn\\(", "vi": "Gỡ cột trong finally." },
+      { "pattern": "finally[\\s\\S]*restoreQuietly\\(restore", "vi": "Trả bộ lọc bằng restoreQuietly(restore, ...) trong finally." },
+      { "pattern": "attachStepShot\\(page,\\s*4", "vi": "Có screenshot bằng chứng cho step 4 (Is Prioritized = Yes)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." },
+      { "pattern": "setGridFilter\\(|clearFilterRules\\(", "vi": "Không thay hay xoá bộ lọc chung." },
+      { "pattern": "['\"]Sales Order Number['\"],\\s*value", "vi": "Không lọc theo mã đơn: lọc theo điều kiện đủ để đánh dấu ưu tiên, rồi đọc mã đơn từ panel." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "mark_prioritized", "order": "SO-10003", "fields": { "Reason": "Tender" } }, { "action": "unmark_prioritized", "order": "SO-10003" }], "vi": "Server chạy đúng hai action trên đúng đơn SO-10003: đánh dấu ưu tiên (Tender), rồi gỡ ưu tiên." },
+    { "type": "lastEvent", "name": "actionDone", "match": { "action": "unmark_prioritized", "key": "SO-10003" }, "vi": "Action cuối cùng chạy xong là Remove prioritization: đơn được trả về trạng thái không ưu tiên." },
+    { "type": "event", "name": "panelOpened", "match": { "key": "SO-10003" }, "min": 3, "vi": "Panel được mở lại để đọc giá trị mới (panel không tự làm mới)." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Cuối test, bộ lọc chung như ban đầu." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Cuối test, layout cột chung như ban đầu." },
+    { "type": "attachment", "pattern": "^step-3", "vi": "Có screenshot cho step 3." },
+    { "type": "attachment", "pattern": "^step-5", "vi": "Có screenshot cho step 5." }
+  ]
+}

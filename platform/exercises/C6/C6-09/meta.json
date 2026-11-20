@@ -1,0 +1,47 @@
+{
+  "id": "C6-09",
+  "module": "C6",
+  "kind": "I",
+  "title": "Ngân sách thời gian: test.setTimeout phải lớn hơn tổng các lần chờ bên trong",
+  "summary": "Đơn ở bài này mất ~25 giây mới hiện. Spec đặt test.setTimeout(20_000) trong khi tự cho phép chờ tới 95 giây. Tính lại ngân sách từ các lần chờ bên trong.",
+  "commands": [
+    { "name": "test.setTimeout(ms)", "cat": "B" },
+    { "name": "patience(ms)", "cat": "C" },
+    { "name": "findSeededOrder / stateWhen / holdsFor (timeout)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 25000, "passMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "test\\.setTimeout\\([^)]*BUDGET\\.[^)]*\\+[^)]*\\)", "vi": "Tính test.setTimeout từ tổng các ngân sách trong BUDGET (cộng thêm phần dư cho đăng nhập và dọn dẹp)." },
+      { "pattern": "timeout:\\s*BUDGET\\.find", "vi": "findSeededOrder dùng BUDGET.find làm timeout." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc dùng chung đã được trả lại (test không bị cắt ngang trước finally)." }
+  ],
+  "quiz": [
+    {
+      "q": "Một test có: findSeededOrder (timeout 90 s), stateWhen (60 s), holdsFor (20 s), và đăng nhập + dọn dẹp khoảng 30 s. test.setTimeout tối thiểu nên là bao nhiêu?",
+      "options": ["90 s — lần chờ dài nhất", "120 s", "200 s — tổng các ngân sách cộng phần dư", "Không cần đặt, mặc định là đủ"],
+      "answer": 2,
+      "why": "Các lần chờ chạy NỐI TIẾP, nên ngân sách của test là TỔNG của chúng (90 + 60 + 20 + 30 = 200 s)."
+    },
+    {
+      "q": "Điều gì xảy ra khi test.setTimeout nhỏ hơn tổng các lần chờ bên trong và một lần chờ kéo dài?",
+      "options": ["Lần chờ bên trong báo lỗi rõ ràng nêu điều nó đang chờ", "Playwright cắt ngang cả test với \"Test timeout of …ms exceeded\": thông điệp không nói đang chờ gì, và khối finally có thể không kịp dọn dẹp", "Playwright tự tăng thời gian", "Test bị đánh dấu skipped"],
+      "answer": 1,
+      "why": "Ngân sách của test phải lớn hơn ngân sách bên trong để lỗi (nếu có) là lỗi CÓ NGHĨA của lần chờ bên trong, và cleanup vẫn chạy."
+    },
+    {
+      "q": "Vì sao bọc các ngân sách dài bằng patience(ms)?",
+      "options": ["Để chờ lâu hơn", "Để ở chế độ phát triển (E2E_FAST=1) các lần chờ dài bị giới hạn, lỗi hiện ra sớm khi đang viết spec", "Vì Playwright yêu cầu", "Để bỏ qua bước seed"],
+      "answer": 1,
+      "why": "patience giữ nguyên ngân sách khi chạy thật và rút ngắn khi đang phát triển."
+    }
+  ]
+}

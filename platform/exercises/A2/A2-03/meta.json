@@ -1,0 +1,23 @@
+{
+  "id": "A2-03",
+  "module": "A2",
+  "kind": "I",
+  "title": "Object literal, truy cập bằng . và []",
+  "summary": "Tạo một rule bộ lọc dạng object, đọc một trường theo tên bằng rule[key], đổi giá trị bằng rule.value.",
+  "commands": [
+    { "name": "{ key: value } (object literal)", "cat": "A" },
+    { "name": "obj.key", "cat": "A" },
+    { "name": "obj[key]", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "const\\s+rule\\s*:\\s*FilterRule\\s*=\\s*\\{", "vi": "`rule` phải được tạo bằng object literal: `const rule: FilterRule = { ... }`." },
+      { "pattern": "\\w+\\s*\\[\\s*key\\s*\\]", "vi": "fieldOf phải đọc trường bằng ngoặc vuông: `rule[key]`." },
+      { "pattern": "\\.value\\s*=(?!=)", "vi": "setValue phải gán giá trị mới bằng dấu chấm: `rule.value = ...`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bif\\s*\\(\\s*key\\s*===", "vi": "Không cần so sánh `key` từng trường hợp — `rule[key]` đọc đúng trường theo tên." }
+    ]
+  }
+}

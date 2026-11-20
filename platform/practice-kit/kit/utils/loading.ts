@@ -37,3 +37,41 @@ export async function waitForGridBody(scope: Locator | Page, timeout = 30_000): 
     .toMatch(/^(painted|empty)$/);
   return (await canvas.count()) > 0;
 }
+
+/** The spinner an action dialog paints over its body until the real form arrives. */
+const DIALOG_SPINNER = '.action-layout__loading';
+
+/** Wait for an action dialog to swap its spinner for the form: Submit is clickable before that, and does nothing. */
+export async function waitForDialogForm(dialog: Locator, action: string, timeout = 15_000): Promise<void> {
+  await expect(dialog.locator(DIALOG_SPINNER), `the ${action} dialog never finished loading its form`).toHaveCount(0, { timeout });
+}
+
+/**
+ * Keep `check` passing for the whole of `ms` — the shape a NEGATIVE assertion needs. A poll or
+ * `not.toBeVisible()` passes on its first read, which only proves the change had not arrived yet.
+ * `check` throws (failure propagates) or returns false (reported as `false`).
+ */
+export async function holdsFor(page: Page, ms: number, check: () => Promise<unknown>, every = 500): Promise<boolean> {
+  const deadline = Date.now() + ms;
+  if ((await check()) === false) return false;
+  while (Date.now() < deadline) {
+    await page.waitForTimeout(Math.min(every, Math.max(0, deadline - Date.now())));
+    if ((await check()) === false) return false;
+  }
+  return true;
+}
+
+/** The texts of a menu's items once some exist and two reads `quietMs` apart agree. */
+export async function settledItems(items: Locator, { timeout = 10_000, quietMs = 500 }: { timeout?: number; quietMs?: number } = {}): Promise<string[]> {
+  await expect(items.first(), 'the menu never mounted any item').toBeAttached({ timeout });
+  const read = async () => (await items.allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+  let previous = await read();
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    await items.page().waitForTimeout(quietMs);
+    const current = await read();
+    if (current.join('\n') === previous.join('\n')) return current;
+    previous = current;
+  }
+  return previous;
+}

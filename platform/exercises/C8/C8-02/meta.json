@@ -1,0 +1,31 @@
+{
+  "id": "C8-02",
+  "module": "C8",
+  "kind": "D",
+  "title": "Capstone debug: một spec dài với 4 lỗi trộn lẫn",
+  "summary": "Spec ưu tiên hoá một đơn rồi để lại comment. Nó có 4 lỗi: một locator sai, một chỗ thiếu await, một lần đọc nhầm toast cũ, và phần dọn dẹp thiếu. Sửa chỉ dựa vào log, screenshot và trace.",
+  "commands": [
+    { "name": "đọc log / screenshot / trace", "cat": "B" },
+    { "name": "detailsPanelSubject(page)", "cat": "C" },
+    { "name": "submitRowAction(page, /toast/)", "cat": "C" },
+    { "name": "try / finally + restoreQuietly", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 3000, "toastMs": 10000 },
+  "timeoutMs": 150000,
+  "rules": {
+    "require": [
+      { "pattern": "applied\\(\\s*'Add comment'\\s*\\)|Add comment has been applied", "vi": "Chờ đúng toast HOÀN TẤT của Add comment (toast cũ của action trước cũng nhắc tới đơn này)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không sửa bằng cách chờ cứng (waitForTimeout)." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "mark_prioritized", "order": "SO-10002", "fields": { "Reason": "Customer Escalation" } }, { "action": "add_comment", "order": "SO-10002" }, { "action": "unmark_prioritized", "order": "SO-10002" }], "vi": "Đơn được ưu tiên hoá, được comment, rồi được BỎ ưu tiên hoá khi dọn dẹp (đúng ba action)." },
+    { "type": "state", "path": "ops.comments", "match": [{ "order": "so-10002", "text": "Escalated by the planner after the customer called" }], "vi": "Comment đã được lưu trên đơn." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Cột đã thêm được gỡ: bố cục cột dùng chung như lúc đầu." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc dùng chung như lúc đầu." },
+    { "type": "attachment", "pattern": "^step-5 — ", "vi": "Test chạy tới step 5." }
+  ]
+}

@@ -26,7 +26,7 @@ Build thử: `node platform/scripts/build-static.mjs`, kết quả nằm ở `pl
 | 1 | Phân tích framework tham chiếu: [`01-Reference-framework-analysis.md`](learning-docs/01-Reference-framework-analysis.md) | ✅ Đã duyệt |
 | 2 | Lộ trình 21 module: [`02-Automation-learning-roadmap.md`](learning-docs/02-Automation-learning-roadmap.md) | ✅ Đã duyệt |
 | 3 | Danh mục bài tập: [`03-Exercise-catalog.md`](learning-docs/03-Exercise-catalog.md) | ✅ Đã duyệt |
-| 4 | Website luyện tập, **bản thử**: 45 bài (A1, B1, B2, B3, C2): [`04-Setup-and-usage.md`](learning-docs/04-Setup-and-usage.md) | 🧪 Chờ duyệt |
+| 4 | Website luyện tập, **bản đầy đủ**: 21 module, 194 bài: [`04-Setup-and-usage.md`](learning-docs/04-Setup-and-usage.md) | ✅ Xong, chờ duyệt |
 | 5 | Học có hướng dẫn | Chưa bắt đầu |
 
 ## Ba nhóm kiến thức

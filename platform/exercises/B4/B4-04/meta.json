@@ -1,0 +1,40 @@
+{
+  "id": "B4-04",
+  "module": "B4",
+  "kind": "I",
+  "title": ".not: alert CNF05 không còn nữa",
+  "summary": "Chứng minh alert CNF05 có mặt, Submit đơn hàng, rồi khẳng định CNF05 đã biến mất bằng một assertion phủ định .not.",
+  "commands": [
+    { "name": "expect(locator).not.toBeVisible()", "cat": "B" },
+    { "name": "expect(locator).toHaveCount(0)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details", "alerts": "CNF05", "resolveMs": 2000 },
+  "rules": {
+    "require": [
+      { "pattern": "\\.not\\.to[A-Z]", "vi": "Phải dùng một assertion phủ định: expect(...).not.toXxx()." }
+    ],
+    "forbid": [
+      { "pattern": "isVisible\\(", "vi": "Không đọc isVisible() rồi so sánh: giá trị đọc một lần không chờ alert biến mất." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: .not cũng tự thử lại." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "tabOpened", "match": { "tab": "Alerts" }, "min": 2, "vi": "Tab Alerts được mở trước và sau khi Submit (để thấy CNF05 có mặt rồi biến mất)." },
+    { "type": "event", "name": "detailsSubmitted", "min": 1, "max": 1, "vi": "Đơn được Submit đúng một lần." },
+    { "type": "event", "name": "alertResolved", "match": { "code": "CNF05" }, "min": 1, "vi": "App đã gỡ alert CNF05 khi test còn đang chạy (test đã chờ đủ lâu)." }
+  ],
+  "quiz": [
+    {
+      "q": "Bạn gõ nhầm `expect(alerts.filter({ hasText: 'CNF5' })).not.toBeVisible()` (thiếu số 0). Điều gì xảy ra?",
+      "options": [
+        "Test fail vì không tìm thấy phần tử",
+        "Test pass ngay lập tức, dù CNF05 vẫn đang hiển thị",
+        "Playwright báo lỗi strict mode",
+        "Test chờ hết 5 giây rồi pass"
+      ],
+      "answer": 1,
+      "why": "Locator không khớp gì thì 'không hiển thị' luôn đúng. Vì vậy trước một kiểm tra phủ định, hãy chứng minh điều ngược lại đã từng đúng (CNF05 có mặt) bằng chính locator đó."
+    }
+  ]
+}

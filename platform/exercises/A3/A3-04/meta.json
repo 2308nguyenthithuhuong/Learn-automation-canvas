@@ -1,0 +1,25 @@
+{
+  "id": "A3-04",
+  "module": "A3",
+  "kind": "I",
+  "title": "Destructuring, cả trong tham số",
+  "summary": "Viết describeTarget({ dashboard, keyField = 'Order Number', order }) và pairToField([label, value]) bằng destructuring ngay trong danh sách tham số.",
+  "commands": [
+    { "name": "const { a, b } = obj", "cat": "A" },
+    { "name": "const [x, y] = list", "cat": "A" },
+    { "name": "({ a, b = mặc_định }) => ...", "cat": "A" },
+    { "name": "{ label, value } (shorthand)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "describeTarget\\s*(=\\s*)?\\(\\s*\\{[^}]*\\}\\s*:", "vi": "describeTarget phải tách object ngay trong tham số: `describeTarget({ dashboard, keyField, order }: Target)`." },
+      { "pattern": "keyField\\s*=\\s*['\"`]Order Number['\"`]", "vi": "`keyField` phải có giá trị mặc định `'Order Number'` ngay trong phần destructuring." },
+      { "pattern": "pairToField\\s*(=\\s*)?\\(\\s*\\[[^\\]]*\\]\\s*:", "vi": "pairToField phải tách mảng ngay trong tham số: `pairToField([label, value]: Pair)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(dashboard|keyField|order)\\b", "vi": "Không đọc `target.dashboard`… — các giá trị đã được tách ra thành biến riêng." },
+      { "pattern": "\\w\\s*\\[\\s*[01]\\s*\\]", "vi": "Không đọc `pair[0]` / `pair[1]` — dùng array destructuring." }
+    ]
+  }
+}

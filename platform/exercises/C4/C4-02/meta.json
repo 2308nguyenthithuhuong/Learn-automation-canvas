@@ -1,0 +1,37 @@
+{
+  "id": "C4-02",
+  "module": "C4",
+  "kind": "D",
+  "title": "Debug: dashboard \"đổi rồi bị đổi ngược\"",
+  "summary": "Picker và URL đã đổi sang Sales Orders nhưng widget lại là của dashboard mặc định. Chứng minh dashboard đã thật sự hiện và đứng yên; nếu không thì mở lại theo dashboardId.",
+  "commands": [
+    { "name": "findDashboard(page, name)", "cat": "C" },
+    { "name": "holdsFor(page, ms, check)", "cat": "C" },
+    { "name": "page.goto('/ops/dashboard?dashboardId=…')", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "dashboardRace": true, "panelDelayMs": 2500 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "findDashboard\\(", "vi": "Lấy định nghĩa dashboard (id) bằng findDashboard(page, 'Sales Orders')." },
+      { "pattern": "dashboardId=", "vi": "Khi dashboard bị đổi ngược, mở lại nó bằng URL có dashboardId." }
+    ],
+    "forbid": [
+      { "pattern": "selectDashboard\\(|openDashboardGrid\\(", "vi": "Bài này luyện cơ chế thô: chưa dùng selectDashboard/openDashboardGrid (bài sau mới học)." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: chờ theo điều kiện (holdsFor)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "vi": "Đã mở một hàng của grid Sales Order Items (không phải grid của dashboard mặc định)." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders" }, "max": 0, "min": 0, "vi": "Không mở nhầm hàng của grid \"SO\" thuộc dashboard My Overview." }
+  ],
+  "quiz": [
+    {
+      "q": "Picker ghi \"Sales Orders\" và URL có dashboardId=dash-so. Điều đó chứng minh gì?",
+      "options": ["Dashboard Sales Orders đang hiện", "Chỉ chứng minh app đã nhận cú click; widget có thể vẫn là của dashboard khác", "Grid đã có dữ liệu"],
+      "answer": 1,
+      "why": "Nhãn và URL đổi ngay khi click. Widget mới là sự thật, và một lần tải muộn có thể vẽ đè lên."
+    }
+  ]
+}

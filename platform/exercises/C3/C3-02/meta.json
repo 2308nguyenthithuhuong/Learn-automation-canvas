@@ -1,0 +1,26 @@
+{
+  "id": "C3-02",
+  "module": "C3",
+  "kind": "I",
+  "title": "rowDetailValues: đọc cả panel trong một lượt",
+  "summary": "Tự viết readPanelFields(page): chờ panel tải xong, rồi đọc mọi cặp nhãn → giá trị trong MỘT lượt evaluateAll, và so kết quả với rowDetailValues có sẵn.",
+  "commands": [
+    { "name": "locator.evaluateAll(fn)", "cat": "B" },
+    { "name": "Object.fromEntries", "cat": "A" },
+    { "name": "rowDetailValues(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "panelDelayMs": 1200 },
+  "rules": {
+    "require": [
+      { "pattern": "async function readPanelFields", "vi": "Phải tự viết hàm async function readPanelFields(page)." },
+      { "pattern": "\\.evaluateAll\\(", "vi": "Đọc mọi dòng của panel trong một lượt bằng locator.evaluateAll(...)." }
+    ],
+    "forbid": [
+      { "pattern": "\\.nth\\(", "vi": "Không đọc từng dòng bằng nth(i): mỗi lần là một vòng gọi riêng, và panel có thể đổi giữa hai lần đọc." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "SO-10004 has 11 fields", "vi": "Log in ra đúng số trường của panel: \"SO-10004 has 11 fields\"." }
+  ]
+}

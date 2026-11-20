@@ -1,0 +1,17 @@
+{
+  "id": "A4-06",
+  "module": "A4",
+  "kind": "I",
+  "title": "Promise.all: lấy nhiều đơn song song",
+  "summary": "Viết fetchOrders(api, ids) và totalQuantity(api, ids) gọi API cho mọi đơn cùng lúc bằng Promise.all, giữ đúng thứ tự.",
+  "commands": [
+    { "name": "Promise.all([...])", "cat": "A" },
+    { "name": "ids.map((id) => api.fetchOrder(id))", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "Promise\\.all\\(", "vi": "Phải chờ các lời gọi song song bằng `Promise.all(...)`." }
+    ]
+  }
+}

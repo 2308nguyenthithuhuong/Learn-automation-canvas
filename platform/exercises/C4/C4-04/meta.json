@@ -1,0 +1,36 @@
+{
+  "id": "C4-04",
+  "module": "C4",
+  "kind": "I",
+  "title": "Thêm một rule có operator và nhiều giá trị",
+  "summary": "Mở Advanced Filter của grid, thêm rule Plant Is not A301, B200 bên cạnh rule chung, lưu và kiểm tra số hàng.",
+  "commands": [
+    { "name": "openAdvancedFilter(page, scope)", "cat": "C" },
+    { "name": "addFilterRule(page, property, { operator, value })", "cat": "C" },
+    { "name": "saveAdvancedFilter(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "addFilterRule\\(", "vi": "Thêm rule bằng addFilterRule(page, 'Plant', { ... })." },
+      { "pattern": "operator:\\s*['\"]Is not['\"]", "vi": "Rule phải dùng operator 'Is not'." }
+    ],
+    "forbid": [
+      { "pattern": "clearFilterRules\\(|setGridFilter\\(", "vi": "Không xoá hay thay bộ lọc chung: chỉ thêm một rule." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetFilterSaved", "match": { "widget": "sales-order-items", "rules": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }, { "property": "Plant", "operator": "Is not", "value": ["A301", "B200"] }] }, "vi": "Bộ lọc đã lưu gồm rule chung VÀ rule Plant Is not A301, B200." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Cuối test, bộ lọc chung trở lại như ban đầu (chỉ còn Material Number Contains 1020)." }
+  ],
+  "quiz": [
+    {
+      "q": "Bạn chọn property Plant nhưng chưa tick giá trị nào. Nút Save thế nào?",
+      "options": ["Bấm được, lưu rule rỗng", "Bị disabled: rule chưa đủ thì không lưu được, và saveAdvancedFilter báo lỗi 'Save is disabled'", "Tự đóng dialog"],
+      "answer": 1,
+      "why": "saveAdvancedFilter kiểm tra toBeEnabled() trước khi bấm, nên lỗi nói rõ là rule chưa đủ, thay vì một cú click vô tác dụng."
+    }
+  ]
+}

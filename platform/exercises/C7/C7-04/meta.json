@@ -1,0 +1,35 @@
+{
+  "id": "C7-04",
+  "module": "C7",
+  "kind": "I",
+  "title": "Gom bằng chứng theo step",
+  "summary": "Đọc result.attachments, nhận ra tên `step-<id> — …`, gom theo case và step (mọi step trong @steps đều có mặt, kể cả step không có bằng chứng), ghi evidence.json.",
+  "commands": [
+    { "name": "result.attachments", "cat": "B" },
+    { "name": "/^step-(\\d+) — /", "cat": "A" },
+    { "name": "@steps:<ids>", "cat": "C" }
+  ],
+  "file": "reporter.ts",
+  "ignoreTestOutcome": true,
+  "rules": {
+    "require": [
+      { "pattern": "\\.attachments", "vi": "Đọc bằng chứng từ result.attachments." },
+      { "pattern": "@steps:", "vi": "Đọc danh sách step từ tag @steps:." },
+      { "pattern": "RUN_OUTPUT", "vi": "Ghi evidence.json vào process.env.RUN_OUTPUT." }
+    ],
+    "forbid": [
+      { "pattern": "'9400'|\"9400\"|'12'|\"12\"", "vi": "Không viết cứng id của case/step: đọc từ tag và tên bằng chứng." }
+    ]
+  },
+  "checks": [
+    {
+      "type": "outputFile",
+      "file": "evidence.json",
+      "json": {
+        "9400": { "3": ["step-3 — grid opened"], "5": ["step-5 — panel opened", "step-5 — alerts tab"], "12": ["step-12 — toast shown"] },
+        "9401": { "1": ["step-1 — signed in"], "2": [] }
+      },
+      "vi": "evidence.json gom đúng bằng chứng theo case → step; step 2 của 9401 có mặt với danh sách rỗng; attachment không phải bằng chứng bị bỏ qua."
+    }
+  ]
+}

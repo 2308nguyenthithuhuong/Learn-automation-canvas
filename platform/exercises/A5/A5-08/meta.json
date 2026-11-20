@@ -1,0 +1,27 @@
+{
+  "id": "A5-08",
+  "module": "A5",
+  "kind": "D",
+  "title": "Debug: đọc và sửa 6 lỗi tsc",
+  "summary": "File cho sẵn có 6 lỗi biên dịch khác loại. Đọc từng thông điệp (mã TSxxxx, dòng, cột) và sửa đúng nguyên nhân, không tắt kiểm tra.",
+  "commands": [
+    { "name": "đọc lỗi tsc: file(dòng,cột): error TSxxxx", "cat": "A" },
+    { "name": "?? (giá trị mặc định cho optional)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không \"sửa\" bằng `any`: nó chỉ tắt kiểm tra, lỗi vẫn còn đó." },
+      { "pattern": "\\bas\\s+(?!const\\b)", "vi": "Không \"sửa\" bằng ép kiểu `as`: hãy sửa đúng nguyên nhân." },
+      { "pattern": "![.;,)\\]]", "vi": "Không dùng non-null assertion `!` để bịt lỗi `possibly undefined`: hãy cho một giá trị mặc định." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Lỗi `TS2551: Property 'materail' does not exist on type 'OrderLine'. Did you mean 'material'?` nghĩa là gì?",
+      "options": ["Object thiếu dữ liệu lúc chạy", "Gõ sai tên thuộc tính; TypeScript gợi ý tên đúng", "Phải thêm `materail` vào interface", "Phải ép kiểu sang `any`"],
+      "answer": 1,
+      "why": "Interface không có thuộc tính đó. Sửa chỗ gõ sai — đừng thêm thuộc tính sai vào interface cho \"hết lỗi\"."
+    }
+  ]
+}

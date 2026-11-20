@@ -1,0 +1,37 @@
+{
+  "id": "C4-10",
+  "module": "C4",
+  "kind": "I",
+  "title": "addGridColumn / removeGridColumn: thêm hai lần không được nhân đôi",
+  "summary": "Column options cho thêm trùng cột mà không báo lỗi. Dùng addGridColumn (không làm gì nếu cột đã có) và gỡ cột trong finally.",
+  "commands": [
+    { "name": "addGridColumn(page, scope, property)", "cat": "C" },
+    { "name": "removeGridColumn(page, scope, property)", "cat": "C" },
+    { "name": "gridColumnNames(scope)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "addGridColumn\\(", "vi": "Thêm cột bằng addGridColumn." },
+      { "pattern": "finally\\s*\\{[^}]*removeGridColumn\\(", "vi": "Gỡ cột bằng removeGridColumn trong khối finally." }
+    ],
+    "forbid": [
+      { "pattern": "await addColumnEveryTime\\(", "vi": "Đừng gọi addColumnEveryTime nữa: nó thêm cột mỗi lần được gọi." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "sales-order-items", "columns": ["Is Prioritized", "Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"] }, "min": 1, "max": 1, "vi": "Cột Is Prioritized được thêm đúng một lần." },
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "sales-order-items", "columns": ["Is Prioritized", "Is Prioritized", "Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"] }, "min": 0, "max": 0, "vi": "Không có lúc nào layout chứa hai cột Is Prioritized." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Cuối test, layout cột chung trở lại như ban đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao một helper 'thêm X' nên idempotent (gọi hai lần cũng như gọi một lần)?",
+      "options": ["Để chạy nhanh hơn", "Vì setup, retry và các bước khác nhau có thể cùng đòi X; nếu mỗi lần lại thêm thì trạng thái dùng chung bị nhân đôi", "Vì Playwright bắt buộc"],
+      "answer": 1,
+      "why": "App cho thêm cột trùng mà không báo lỗi, nên chống trùng là việc của người gọi."
+    }
+  ]
+}

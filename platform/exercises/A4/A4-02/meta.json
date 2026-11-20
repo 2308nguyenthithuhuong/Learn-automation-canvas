@@ -1,0 +1,27 @@
+{
+  "id": "A4-02",
+  "module": "A4",
+  "kind": "I",
+  "title": "async / await: đọc một đơn hàng từ API giả",
+  "summary": "Viết orderSummary(api, id): await api.fetchOrder(id), in và trả về dòng tóm tắt của đơn.",
+  "commands": [
+    { "name": "async function", "cat": "A" },
+    { "name": "await", "cat": "A" },
+    { "name": "console.log", "cat": "A" },
+    { "name": "createSandbox / fetchOrder (@utils/sandbox)", "cat": "C" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "async\\s+function\\s+orderSummary", "vi": "`orderSummary` phải là `async function`." },
+      { "pattern": "await\\s+\\w+\\.fetchOrder\\(", "vi": "Phải `await` kết quả của `api.fetchOrder(...)`." },
+      { "pattern": "console\\.log\\(", "vi": "Phải in dòng tóm tắt ra bằng `console.log`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.then\\(", "vi": "Bài này luyện `await`: không dùng `.then(...)`." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "SO-1001: 5 x MAT-100 \\(Open\\)", "vi": "Dòng tóm tắt của SO-1001 đã được in ra (console.log)." }
+  ]
+}

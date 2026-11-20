@@ -12,7 +12,10 @@ export type Check =
   | { type: 'lastEvent'; name: string; match: Record<string, unknown>; vi: string }
   | { type: 'testsRan'; count: number; titles?: string[]; vi: string }
   | { type: 'attachment'; pattern: string; vi: string }
-  | { type: 'stdout'; pattern: string; vi: string };
+  | { type: 'stdout'; pattern: string; vi: string }
+  | { type: 'state'; path: string; match: unknown; vi: string }
+  /** A file the learner's code wrote into the run's output folder (e.g. a reporter's results.json). */
+  | { type: 'outputFile'; file: string; pattern?: string; json?: unknown; vi: string };
 
 export type QuizQuestion = { q: string; options: string[]; answer: number; why: string };
 
@@ -24,7 +27,7 @@ export type ExerciseMeta = {
   summary: string;
   commands: { name: string; cat: Category }[];
   /** The one file the learner edits: `work.ts` (category A) or `exercise.spec.ts`. */
-  file: 'work.ts' | 'exercise.spec.ts';
+  file: 'work.ts' | 'exercise.spec.ts' | 'reporter.ts';
   scenario?: Record<string, unknown>;
   use?: Record<string, unknown>;
   timeoutMs?: number;
@@ -34,6 +37,8 @@ export type ExerciseMeta = {
   quiz?: QuizQuestion[];
   /** Consecutive passes needed to count as done (2 for a module's final exercise). */
   consecutive?: number;
+  /** Reporter exercises: the platform's visible spec may fail on purpose; grade on checks only. */
+  ignoreTestOutcome?: boolean;
 };
 
 export type Exercise = ExerciseMeta & {

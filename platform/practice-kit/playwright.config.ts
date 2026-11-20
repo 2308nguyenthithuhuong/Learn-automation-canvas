@@ -11,6 +11,8 @@ import { defineConfig } from '@playwright/test';
 const RUN_DIR = process.env.RUN_DIR ?? path.join(__dirname, 'runs', 'current');
 const OUTPUT = process.env.RUN_OUTPUT ?? path.join(__dirname, 'test-results');
 const overrides = JSON.parse(process.env.RUN_USE ?? '{}') as Record<string, unknown>;
+// One stamp per `playwright test`, inherited by every worker: seeded order numbers stay stable across worker restarts.
+process.env.E2E_RUN_STAMP ??= Date.now().toString(36).toUpperCase();
 
 export default defineConfig({
   testDir: RUN_DIR,

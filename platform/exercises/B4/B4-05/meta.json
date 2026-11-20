@@ -1,0 +1,51 @@
+{
+  "id": "B4-05",
+  "module": "B4",
+  "kind": "I",
+  "title": "Đọc giá trị: innerText, textContent, allInnerTexts",
+  "summary": "Đọc danh sách tên tab bằng allInnerTexts, mã đơn bằng innerText, và so sánh innerText với textContent của thanh tab (có nhãn rút gọn bị ẩn).",
+  "commands": [
+    { "name": "locator.allInnerTexts()", "cat": "B" },
+    { "name": "locator.innerText()", "cat": "B" },
+    { "name": "locator.textContent()", "cat": "B" },
+    { "name": "console.log", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details", "panelLoadMs": 800 },
+  "rules": {
+    "require": [
+      { "pattern": "\\.allInnerTexts\\(", "vi": "Phải đọc tên các tab bằng allInnerTexts()." },
+      { "pattern": "\\.innerText\\(", "vi": "Phải đọc chữ bằng innerText()." },
+      { "pattern": "\\.textContent\\(", "vi": "Phải đọc thanh tab bằng textContent() để so sánh với innerText()." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "tabs: \\[\"Details\",\"Alerts\",\"Comments\",\"Changelog\",\"Timeline\",\"Linked Orders\",\"Attachments\"\\]", "vi": "Log in ra đủ 7 tên tab, đúng thứ tự: tabs: [\"Details\",…,\"Attachments\"]." },
+    { "type": "stdout", "pattern": "order: SO-10042", "vi": "Log in ra mã đơn: order: SO-10042." },
+    { "type": "stdout", "pattern": "textContent: DetailsDetailsAlertsAlerts", "vi": "Log in ra textContent của thanh tab, trong đó có cả nhãn rút gọn bị ẩn." }
+  ],
+  "quiz": [
+    {
+      "q": "Thanh tab chứa cả nhãn rút gọn bị ẩn (display:none). Cái nào trả về cả chữ bị ẩn?",
+      "options": [
+        "innerText()",
+        "textContent()",
+        "allInnerTexts()",
+        "Không cái nào, Playwright bỏ qua chữ bị ẩn"
+      ],
+      "answer": 1,
+      "why": "textContent là toàn bộ chữ trong DOM, kể cả phần bị ẩn, và không chèn xuống dòng. innerText là chữ mà người dùng nhìn thấy, theo đúng bố cục."
+    },
+    {
+      "q": "Vì sao cần `await expect(tabs).toHaveCount(7)` TRƯỚC `await tabs.allInnerTexts()`?",
+      "options": [
+        "Không cần, allInnerTexts tự chờ đủ 7 tab",
+        "Vì allInnerTexts không chờ: nó đọc ngay những gì đang có, panel chưa vẽ xong thì trả về mảng rỗng",
+        "Vì allInnerTexts chỉ chạy được sau một assertion",
+        "Để tăng tốc test"
+      ],
+      "answer": 1,
+      "why": "Các lệnh đọc nhiều phần tử (allInnerTexts, allTextContents, count) trả về ngay. Phải chờ điều kiện bằng một web-first assertion trước, rồi mới đọc."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "A2-04",
+  "module": "A2",
+  "kind": "I",
+  "title": "Mảng, .length và push",
+  "summary": "Tạo danh sách 3 rule bộ lọc, viết addRule (push rồi trả về số rule) và firstAndLast (đọc theo chỉ số).",
+  "commands": [
+    { "name": "[a, b, c] (mảng)", "cat": "A" },
+    { "name": "list[i]", "cat": "A" },
+    { "name": ".length", "cat": "A" },
+    { "name": ".push(...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "const\\s+rules\\s*:\\s*FilterRule\\[\\]\\s*=\\s*\\[", "vi": "`rules` phải là một mảng viết trực tiếp: `const rules: FilterRule[] = [ ... ]`." },
+      { "pattern": "\\.push\\(", "vi": "addRule phải thêm rule bằng `.push(...)`." },
+      { "pattern": "\\.length\\b", "vi": "Phải dùng `.length` để biết mảng có bao nhiêu phần tử." }
+    ],
+    "forbid": [
+      { "pattern": "\\.at\\(|\\.slice\\(|\\.pop\\(", "vi": "firstAndLast phải đọc phần tử bằng chỉ số `list[0]` và `list[list.length - 1]`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Mảng `list` có 4 phần tử. Phần tử cuối cùng là gì?",
+      "options": ["list[4]", "list[list.length - 1]", "list[-1]"],
+      "answer": 1,
+      "why": "Chỉ số bắt đầu từ 0 nên phần tử cuối có chỉ số length - 1 = 3. `list[4]` và `list[-1]` đều là `undefined`."
+    }
+  ]
+}

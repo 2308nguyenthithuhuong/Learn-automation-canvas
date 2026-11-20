@@ -1,0 +1,30 @@
+{
+  "id": "A2-06",
+  "module": "A2",
+  "kind": "I",
+  "title": "Vòng lặp for có chỉ số, chạy ngược",
+  "summary": "Xoá tại chỗ mọi rule có property nằm trong danh sách cho trước, lặp ngược từ cuối mảng để không bỏ sót phần tử.",
+  "commands": [
+    { "name": "for (let i = ...; ...; i--)", "cat": "A" },
+    { "name": ".splice(i, 1)", "cat": "A" },
+    { "name": ".includes(x)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "for\\s*\\(\\s*let\\s+(\\w+)\\s*=\\s*\\w+\\.length\\s*-\\s*1\\s*;\\s*\\1\\s*>=\\s*0\\s*;\\s*(\\1\\s*--|--\\s*\\1|\\1\\s*-=\\s*1)\\s*\\)", "vi": "Phải lặp ngược: `for (let i = rules.length - 1; i >= 0; i--)`." },
+      { "pattern": "\\.splice\\(", "vi": "Phải xoá phần tử khỏi chính mảng đó bằng `.splice(i, 1)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(filter|forEach|reduce|findIndex)\\(", "vi": "Không dùng `.filter` hay tạo mảng mới — phải sửa chính mảng `rules` (người gọi đang giữ mảng đó)." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Lặp xuôi `for (let i = 0; i < list.length; i++)` và `splice(i, 1)` khi gặp phần tử cần xoá. Nếu hai phần tử cần xoá đứng liền nhau thì sao?",
+      "options": ["Cả hai đều bị xoá", "Phần tử thứ hai bị bỏ sót, vì sau khi xoá nó dồn lên chỗ i mà vòng lặp đã đi qua", "Vòng lặp chạy mãi không dừng"],
+      "answer": 1,
+      "why": "`splice` dồn các phần tử phía sau lên một ô. Phần tử kế tiếp nhảy vào chỉ số i, nhưng i++ đã đưa vòng lặp sang i + 1. Lặp ngược thì các phần tử bị dồn là những cái đã xét rồi."
+    }
+  ]
+}

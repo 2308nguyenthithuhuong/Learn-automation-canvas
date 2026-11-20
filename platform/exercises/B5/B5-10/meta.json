@@ -1,0 +1,36 @@
+{
+  "id": "B5-10",
+  "module": "B5",
+  "kind": "T",
+  "title": "Tổng hợp: điều hướng khó, dữ liệu chậm, kiểm tra phủ định",
+  "summary": "Một test chạy qua 3 kịch bản độ trễ (3, 6, 9 giây): mở đơn qua link nuốt click (toPass), chờ skeleton, chờ Active Stage thành Order Confirmed, kiểm tra ETA đang nhấp nháy, và giữ Order Status = Open trong 3 giây. Không sleep cố định. Pass 2 lần liên tiếp.",
+  "commands": [
+    { "name": "toPass({ timeout })", "cat": "B" },
+    { "name": "locator.waitFor({ state: 'detached' })", "cat": "B" },
+    { "name": "toHaveText(text, { timeout })", "cat": "B" },
+    { "name": "holdsFor(check, ms)", "cat": "C" },
+    { "name": "for … of tạo nhiều test", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "swallowClicks": 1, "skeletonMs": 1500, "flickerMs": 900 },
+  "timeoutMs": 40000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "\\.toPass\\(", "vi": "Phải mở đơn qua link bằng toPass (link nuốt cú click đầu)." },
+      { "pattern": "waitFor\\(\\s*\\{[^}]*state:\\s*['\"`]detached['\"`]", "vi": "Phải chờ skeleton biến mất bằng waitFor({ state: 'detached' })." },
+      { "pattern": "(async\\s+function\\s+holdsFor\\s*\\(|holdsFor\\s*=\\s*async)", "vi": "Phải có helper holdsFor để giữ Order Status = Open trong 3 giây." },
+      { "pattern": "stageDelayMs=\\$\\{", "vi": "Mỗi test phải mở trang với ?stageDelayMs=${...} của kịch bản đó." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không có sleep cố định nào: chờ điều kiện." },
+      { "pattern": "page\\.goto\\(\\s*['\"`][^'\"`]*view=order", "vi": "Đi tới đơn hàng bằng link, không nhảy thẳng bằng page.goto." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 3, "vi": "Đã chạy đúng 3 test, một test cho mỗi kịch bản độ trễ." },
+    { "type": "event", "name": "navClick", "match": { "swallowed": true }, "min": 3, "vi": "Ở cả 3 kịch bản, cú click đầu đều bị nuốt và test đã bấm lại." },
+    { "type": "event", "name": "navigated", "match": { "view": "order" }, "min": 3, "max": 3, "vi": "Trang đơn hàng được mở đúng 3 lần (mỗi kịch bản một lần)." },
+    { "type": "event", "name": "stageChanged", "match": { "stage": "Order Confirmed" }, "min": 3, "vi": "Ở cả 3 kịch bản, Active Stage đã đổi thành Order Confirmed trong lúc test chạy." }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "A3-05",
+  "module": "A3",
+  "kind": "I",
+  "title": "Spread ... và rest parameter",
+  "summary": "Gộp giá trị mặc định với spec bằng { ...DEFAULTS, ...spec }, thêm rule mà không sửa mảng cũ, và viết hasCodes(alerts, ...codes).",
+  "commands": [
+    { "name": "{ ...a, ...b } (object spread)", "cat": "A" },
+    { "name": "[...list, x] (array spread)", "cat": "A" },
+    { "name": "(...codes: string[]) (rest parameter)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\{\\s*\\.\\.\\.\\s*DEFAULTS\\s*,\\s*\\.\\.\\.", "vi": "withDefaults phải gộp bằng object spread: `{ ...DEFAULTS, ...spec }`." },
+      { "pattern": "\\[\\s*\\.\\.\\.\\s*\\w+\\s*,", "vi": "appendRule phải tạo mảng mới bằng array spread: `[...list, rule]`." },
+      { "pattern": "\\.\\.\\.\\s*codes\\s*:\\s*string\\[\\]", "vi": "hasCodes phải nhận các code bằng rest parameter: `...codes: string[]`." }
+    ],
+    "forbid": [
+      { "pattern": "Object\\.assign|\\.push\\(|\\.concat\\(", "vi": "Không dùng `Object.assign`, `.push` hay `.concat` — dùng spread `...`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`{ ...{ stage: 'Created', plant: 'P100' }, ...{ stage: 'On Stock' } }` cho ra gì?",
+      "options": ["{ stage: 'Created', plant: 'P100' }", "{ stage: 'On Stock', plant: 'P100' }", "{ stage: 'On Stock' }"],
+      "answer": 1,
+      "why": "Các property được chép lần lượt từ trái sang phải; cái viết sau ghi đè cái viết trước. `plant` chỉ có ở object đầu nên được giữ."
+    }
+  ]
+}

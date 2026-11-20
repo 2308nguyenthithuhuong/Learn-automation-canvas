@@ -1,0 +1,60 @@
+{
+  "id": "C4-12",
+  "module": "C4",
+  "kind": "I",
+  "title": "dismissOpenDialogs: modal còn mở chặn mọi click",
+  "summary": "Một bước trước để quên action menu đang mở; lớp nền của modal chặn mọi click điều hướng. Đóng hết dialog bằng dismissOpenDialogs rồi mới đi tiếp.",
+  "commands": [
+    {
+      "name": "dismissOpenDialogs(page)",
+      "cat": "C"
+    },
+    {
+      "name": "clickUntilNavigated(page, link, url)",
+      "cat": "C"
+    }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": {
+    "entry": "ops"
+  },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      {
+        "pattern": "dismissOpenDialogs\\(page\\)",
+        "vi": "Đóng dialog còn sót bằng dismissOpenDialogs(page)."
+      }
+    ],
+    "forbid": [
+      {
+        "pattern": "keyboard\\.press\\(|button\\.close|force:\\s*true",
+        "vi": "Không tự bấm Escape / nút đóng, không click force: dùng helper dismissOpenDialogs."
+      },
+      {
+        "pattern": "page\\.goto\\(",
+        "vi": "Không né bằng page.goto: điều hướng bằng link như người dùng."
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "event",
+      "name": "actionMenuOpened",
+      "min": 1,
+      "vi": "Bước để quên action menu vẫn còn (đừng xoá nó đi)."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Lỗi 'element intercepts pointer events' khi click một link thường có nghĩa gì?",
+      "options": [
+        "Link bị sai locator",
+        "Có phần tử khác (ví dụ lớp nền của một modal) đang nằm đè lên điểm click",
+        "Trang chưa tải xong JavaScript"
+      ],
+      "answer": 1,
+      "why": "Playwright thấy link nhưng điểm click bị che. Sửa bằng cách đóng thứ đang che, đừng dùng force: true."
+    }
+  ]
+}

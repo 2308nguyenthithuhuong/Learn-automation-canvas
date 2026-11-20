@@ -1,0 +1,44 @@
+{
+  "id": "C3-12",
+  "module": "C3",
+  "kind": "T",
+  "title": "Tổng hợp: một giá trị, ba cách đọc",
+  "summary": "Đếm số hàng của grid SO bằng ba cách (thanh phân trang, WebSocket feed, pixel của canvas) và đọc Quantity của SO-10003 bằng hai cách (details panel và feed). Mọi cách phải cho cùng một kết quả; comment giải thích nên chọn cách nào trước.",
+  "commands": [
+    { "name": "totalRowCount / thanh phân trang", "cat": "C" },
+    { "name": "captureFeedRows", "cat": "C" },
+    { "name": "canvasRowCount", "cat": "C" },
+    { "name": "openGridRow + rowDetailValue", "cat": "C" },
+    { "name": "test.step + attachStepShot", "cat": "C" },
+    { "name": "automatedOn + significant(problems.*)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "opsOrders": 6, "feedDelayMs": 800, "blankMs": 1200, "panelDelayMs": 900 },
+  "timeoutMs": 60000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "automatedOn\\(\\s*['\"]practice-test['\"]\\s*\\)", "vi": "Khai báo automatedOn('practice-test')." },
+      { "pattern": "captureFeedRows\\(", "vi": "Đọc feed bằng captureFeedRows." },
+      { "pattern": "canvasRowCount\\(", "vi": "Đếm pixel bằng canvasRowCount." },
+      { "pattern": "pagination__info|totalRowCount\\(", "vi": "Đọc tổng số hàng từ thanh phân trang." },
+      { "pattern": "rowDetailValue\\(", "vi": "Đọc Quantity từ details panel bằng rowDetailValue." },
+      { "pattern": "test\\.step\\([\\s\\S]*test\\.step\\(", "vi": "Chia test thành 2 test.step." },
+      { "pattern": "attachStepShot\\(\\s*page\\s*,\\s*1\\s*,[\\s\\S]*attachStepShot\\(\\s*page\\s*,\\s*2\\s*,", "vi": "Đính bằng chứng cho step 1 và step 2." },
+      { "pattern": "significant\\(\\s*problems\\.consoleErrors", "vi": "Kiểm tra significant(problems.consoleErrors)." },
+      { "pattern": "significant\\(\\s*problems\\.pageErrors", "vi": "Kiểm tra significant(problems.pageErrors)." },
+      { "pattern": "significant\\(\\s*problems\\.failedResponses", "vi": "Kiểm tra significant(problems.failedResponses)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(\\s*[1-9]\\d{3,}", "vi": "Không ngủ một lần ≥ 1 giây: chờ theo điều kiện." },
+      { "pattern": "import\\s*\\{[^}]*\\b(test|expect)\\b[^}]*\\}\\s*from\\s*['\"]@playwright/test['\"]","vi": "Không import test/expect từ '@playwright/test'." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "rows: pagination=6 feed=6 pixels=6", "vi": "Ba cách đếm hàng cho cùng kết quả: \"rows: pagination=6 feed=6 pixels=6\"." },
+    { "type": "stdout", "pattern": "SO-10003 quantity: panel=206 feed=206", "vi": "Hai cách đọc Quantity cho cùng kết quả: \"SO-10003 quantity: panel=206 feed=206\"." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10003" }, "vi": "SO-10003 đã được mở trên grid SO." },
+    { "type": "attachment", "pattern": "^step-1 — ", "vi": "Có bằng chứng cho step 1." },
+    { "type": "attachment", "pattern": "^step-2 — ", "vi": "Có bằng chứng cho step 2." }
+  ]
+}

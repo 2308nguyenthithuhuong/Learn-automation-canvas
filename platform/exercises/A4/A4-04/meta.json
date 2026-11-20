@@ -1,0 +1,23 @@
+{
+  "id": "A4-04",
+  "module": "A4",
+  "kind": "I",
+  "title": "try / catch: lỗi phải nói rõ nguyên nhân",
+  "summary": "Viết readOrder(api, id): bắt lỗi HTTP từ API và ném lại một Error nêu mã đơn và nguyên nhân, giữ lỗi gốc trong cause.",
+  "commands": [
+    { "name": "try / catch", "cat": "A" },
+    { "name": "throw new Error(message, { cause })", "cat": "A" },
+    { "name": "error instanceof Error", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\btry\\s*\\{", "vi": "Phải bọc lời gọi API trong `try { ... }`." },
+      { "pattern": "\\bcatch\\s*\\(", "vi": "Phải bắt lỗi bằng `catch (error) { ... }`." },
+      { "pattern": "throw\\s+new\\s+Error\\(", "vi": "Phải ném lại lỗi mới bằng `throw new Error(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.catch\\(", "vi": "Bài này luyện `try / catch` với `await`: không dùng `.catch(...)`." }
+    ]
+  }
+}

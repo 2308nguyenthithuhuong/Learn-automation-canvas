@@ -1,0 +1,39 @@
+{
+  "id": "B6-03",
+  "module": "B6",
+  "kind": "I",
+  "title": "beforeAll, beforeEach, afterEach",
+  "summary": "Tạo dữ liệu (một ghi chú) đúng MỘT lần cho cả file bằng beforeAll, mở trang trước mỗi test bằng beforeEach, và in kết quả mỗi test bằng afterEach.",
+  "commands": [
+    { "name": "test.beforeAll(async ({ browser }) => ...)", "cat": "B" },
+    { "name": "test.beforeEach(async ({ page }) => ...)", "cat": "B" },
+    { "name": "test.afterEach(async ({}, testInfo) => ...)", "cat": "B" },
+    { "name": "browser.newPage()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy" },
+  "rules": {
+    "require": [
+      { "pattern": "test\\.beforeAll\\(", "vi": "Dữ liệu dùng chung phải được tạo trong test.beforeAll." },
+      { "pattern": "test\\.beforeEach\\(", "vi": "Việc mở trang trước mỗi test phải nằm trong test.beforeEach." },
+      { "pattern": "test\\.afterEach\\(", "vi": "Phải có test.afterEach in kết quả mỗi test." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "noteAdded", "min": 1, "max": 1, "vi": "Ghi chú được tạo đúng một lần cho cả file (không phải một lần mỗi test)." },
+    { "type": "testsRan", "count": 2, "vi": "Đã chạy đúng 2 test." },
+    { "type": "stdout", "pattern": "finished: .+ → passed", "vi": "afterEach in ra dòng `finished: <tên test> → passed`." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao trong beforeAll không dùng được fixture `page`?",
+      "options": [
+        "Vì beforeAll chạy trước khi trình duyệt được mở",
+        "Vì `page` thuộc về từng test (mỗi test một page mới); beforeAll chạy một lần cho nhiều test nên chỉ có fixture dùng chung như `browser`",
+        "Vì beforeAll không được dùng await"
+      ],
+      "answer": 1,
+      "why": "Fixture `page`, `context` là test-scoped: tạo mới cho mỗi test và đóng khi test xong. beforeAll chạy một lần cho cả nhóm, nên tự mở page bằng `browser.newPage()` và tự đóng nó."
+    }
+  ]
+}

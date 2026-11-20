@@ -1,0 +1,53 @@
+{
+  "id": "B6-10",
+  "module": "B6",
+  "kind": "T",
+  "title": "Tổng hợp: fixture, step, tag, bằng chứng và significant()",
+  "summary": "Tự dựng phần đầu của một fixtures.ts (test có problems, significant, attachStepShot) ngay trong spec, rồi viết 2 test @smoke có step: lượt mở bình thường không có lỗi đáng kể, và lỗi thật không bị danh sách noise che mất.",
+  "commands": [
+    { "name": "base.extend (fixture problems)", "cat": "B" },
+    { "name": "test.describe(title, { tag }, fn)", "cat": "B" },
+    { "name": "const value = await test.step(...)", "cat": "B" },
+    { "name": "test.info().attach / outputPath", "cat": "B" },
+    { "name": "significant(problems.*)", "cat": "C" },
+    { "name": "attachStepShot(page, step, name)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy", "shuffle": true },
+  "grep": "@smoke",
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "\\.extend<", "vi": "Phải tự tạo test có fixture problems bằng base.extend<...>." },
+      { "pattern": "function\\s+significant\\s*\\(|const\\s+significant\\s*=", "vi": "Phải tự viết significant() trong file." },
+      { "pattern": "function\\s+attachStepShot\\s*\\(|const\\s+attachStepShot\\s*=", "vi": "Phải tự viết attachStepShot(page, step, name) trong file." },
+      { "pattern": "=\\s*await\\s+test\\.step\\(", "vi": "Ít nhất một bước phải trả về giá trị: const x = await test.step(...)." },
+      { "pattern": "tag\\s*:\\s*\\[?\\s*['\"]@smoke['\"]", "vi": "Các test phải mang tag @smoke." },
+      { "pattern": "significant\\(\\s*problems\\.consoleErrors\\s*\\)", "vi": "Cuối test phải kiểm tra significant(problems.consoleErrors)." }
+    ],
+    "forbid": [
+      { "pattern": "from\\s*['\"]@fixtures['\"]", "vi": "Bài tổng hợp tự dựng fixture: import từ '@playwright/test', không dùng '@fixtures'." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." },
+      { "pattern": "['\"`]SO-2000\\d['\"`]", "vi": "Không viết cứng mã đơn: thứ tự bảng đổi mỗi lần tải trang." },
+      { "pattern": "/\\.[*+]/|/\\^?\\.[*+]\\$?/", "vi": "Không dùng regex bắt-tất-cả như /.*/ trong danh sách noise." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "titles": ["a normal visit has no significant problems", "a real error is not hidden by the noise list"], "vi": "Bộ lọc @smoke chạy đúng 2 test với đúng tiêu đề." },
+    { "type": "attachment", "pattern": "^step-2 — order opened$", "vi": "Có ảnh bằng chứng tên 'step-2 — order opened'." },
+    { "type": "event", "name": "orderOpened", "match": { "first": true }, "min": 1, "vi": "Đơn ở hàng đầu của bảng đã được mở." },
+    { "type": "event", "name": "noisyLoaded", "match": { "consoleError": true, "pageError": true }, "min": 1, "vi": "Test thứ hai mở trang ở chế độ có lỗi thật (?consoleError=true&pageError=true)." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong bộ test thật, `test`, `expect`, `significant`, `attachStepShot` nằm trong một file fixtures.ts và mọi spec import từ đó. Lợi ích lớn nhất là gì?",
+      "options": [
+        "Spec ngắn hơn vài dòng",
+        "Một nơi duy nhất quyết định mọi test được chuẩn bị và kiểm tra thế nào: sửa danh sách noise hay cách chụp bằng chứng một lần là cả bộ test đổi theo",
+        "Playwright bắt buộc phải có file tên fixtures.ts"
+      ],
+      "answer": 1,
+      "why": "Đó chính là kit `@fixtures` của nền tảng. Bài này dựng lại phần cốt lõi của nó để bạn hiểu từng mảnh."
+    }
+  ]
+}

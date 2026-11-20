@@ -1,0 +1,47 @@
+{
+  "id": "B6-06",
+  "module": "B6",
+  "kind": "I",
+  "title": "base.extend: tự viết fixture problems",
+  "summary": "Viết fixture problems bằng base.extend: nghe console error, page error (lỗi không ai bắt) và response HTTP >= 400 từ lúc trang vừa mở, rồi kiểm tra nó bắt đủ ba loại lỗi trên Noisy page.",
+  "commands": [
+    { "name": "base.extend<{ name: Type }>({ name: async ({ page }, use) => ... })", "cat": "B" },
+    { "name": "await use(value)", "cat": "B" },
+    { "name": "page.on('console' | 'pageerror' | 'response', handler)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy", "consoleError": true },
+  "rules": {
+    "require": [
+      { "pattern": "\\.extend<", "vi": "Phải tạo fixture mới bằng base.extend<{ problems: Problems }>({ ... })." },
+      { "pattern": "page\\.on\\(\\s*['\"]console['\"]", "vi": "Fixture phải nghe page.on('console', ...)." },
+      { "pattern": "page\\.on\\(\\s*['\"]pageerror['\"]", "vi": "Fixture phải nghe page.on('pageerror', ...)." },
+      { "pattern": "page\\.on\\(\\s*['\"]response['\"]", "vi": "Fixture phải nghe page.on('response', ...)." },
+      { "pattern": "await\\s+use\\(", "vi": "Fixture phải giao giá trị cho test bằng await use(...)." }
+    ],
+    "forbid": [
+      { "pattern": "from\\s*['\"]@fixtures['\"]", "vi": "Bài này tự xây fixture: import test từ '@playwright/test', không dùng '@fixtures' (nó đã có sẵn problems)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "crashTriggered", "min": 1, "vi": "Nút Trigger crash đã được bấm." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong fixture, các page.on(...) phải được đăng ký trước hay sau `await use(problems)`?",
+      "options": [
+        "Sau, để không làm chậm test",
+        "Trước: mọi thứ trước use() chạy TRƯỚC thân test, nên lỗi lúc trang vừa tải cũng được nghe thấy; phần sau use() là phần dọn dẹp, chạy khi test đã xong",
+        "Không quan trọng"
+      ],
+      "answer": 1,
+      "why": "use(value) là lúc thân test chạy. Listener đăng ký sau use() chỉ bắt đầu nghe khi test đã kết thúc — quá muộn."
+    },
+    {
+      "q": "Lỗi do một hàm xử lý click ném ra mà không ai bắt sẽ đi vào đâu?",
+      "options": ["page.on('console')", "page.on('pageerror')", "page.on('response')"],
+      "answer": 1,
+      "why": "'pageerror' là lỗi JavaScript không được bắt trong trang. console.error là một việc khác: app chủ động ghi log."
+    }
+  ]
+}

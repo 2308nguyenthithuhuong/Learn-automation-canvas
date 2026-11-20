@@ -1,0 +1,29 @@
+{
+  "id": "B5-02",
+  "module": "B5",
+  "kind": "I",
+  "title": "locator.waitFor: chờ skeleton biến mất",
+  "summary": "Trang đơn hàng hiện skeleton khoảng 2,5 giây, các ô giá trị còn trống. Chờ skeleton bị gỡ khỏi DOM bằng waitFor({ state: 'detached' }) rồi mới đọc giá trị.",
+  "commands": [
+    { "name": "locator.waitFor({ state })", "cat": "B" },
+    { "name": "state: 'attached' | 'detached' | 'visible' | 'hidden'", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "view": "order", "skeletonMs": 2500, "stageDelayMs": 60000 },
+  "rules": {
+    "require": [
+      { "pattern": "\\.waitFor\\(\\s*\\{[^}]*state:\\s*['\"`]detached['\"`]", "vi": "Phải chờ skeleton biến mất bằng waitFor({ state: 'detached' })." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: hãy chờ đúng điều kiện." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Skeleton là phần tử bị GỠ khỏi DOM khi dữ liệu về. `state` nào nói đúng điều bạn chờ?",
+      "options": ["'visible'", "'attached'", "'detached'", "'enabled'"],
+      "answer": 2,
+      "why": "'detached' = không còn trong DOM. 'hidden' cũng đúng với phần tử bị gỡ (hoặc bị ẩn), còn 'detached' nói chính xác hơn. 'enabled' không phải một state của waitFor."
+    }
+  ]
+}

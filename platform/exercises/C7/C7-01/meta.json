@@ -1,0 +1,36 @@
+{
+  "id": "C7-01",
+  "module": "C7",
+  "kind": "I",
+  "title": "Reporter đầu tiên: đếm pass / fail / skip",
+  "summary": "Viết một Playwright Reporter: đếm kết quả trong onTestEnd, in và ghi summary.txt trong onEnd.",
+  "commands": [
+    { "name": "class implements Reporter", "cat": "B" },
+    { "name": "onTestEnd(test, result) / onEnd(result)", "cat": "B" },
+    { "name": "result.status", "cat": "B" },
+    { "name": "fs.writeFileSync(path.join(process.env.RUN_OUTPUT, ...))", "cat": "A" }
+  ],
+  "file": "reporter.ts",
+  "ignoreTestOutcome": true,
+  "rules": {
+    "require": [
+      { "pattern": "onTestEnd\\s*\\(", "vi": "Đếm kết quả trong onTestEnd(test, result)." },
+      { "pattern": "onEnd\\s*\\(", "vi": "Ghi tổng kết trong onEnd(...)." },
+      { "pattern": "RUN_OUTPUT", "vi": "Ghi file vào thư mục process.env.RUN_OUTPUT." }
+    ],
+    "forbid": [
+      { "pattern": "passed 3, failed 2", "vi": "Không viết cứng kết quả: hãy đếm từ result.status." }
+    ]
+  },
+  "checks": [
+    { "type": "outputFile", "file": "summary.txt", "pattern": "^passed 3, failed 2, skipped 1\\s*$", "vi": "summary.txt ghi đúng: passed 3, failed 2, skipped 1." }
+  ],
+  "quiz": [
+    {
+      "q": "Một test hết thời gian (Test timeout exceeded). result.status của nó là gì, và bạn đếm nó vào đâu?",
+      "options": ["'failed' — đếm là failed", "'timedOut' — cũng phải đếm là failed", "'skipped'", "'interrupted' — bỏ qua"],
+      "answer": 1,
+      "why": "Playwright có các trạng thái passed, failed, timedOut, skipped, interrupted. Một reporter chỉ đếm 'failed' sẽ bỏ sót các test hết giờ."
+    }
+  ]
+}

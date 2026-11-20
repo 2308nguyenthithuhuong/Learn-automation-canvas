@@ -1,0 +1,34 @@
+{
+  "id": "C5-04",
+  "module": "C5",
+  "kind": "I",
+  "title": "waitForDialogForm: chờ form thay cho spinner",
+  "summary": "Dùng helper waitForDialogForm trước khi đọc hay điền form. Đọc nhãn trường quá sớm cho ra danh sách rỗng.",
+  "commands": [
+    { "name": "waitForDialogForm(dialog, action)", "cat": "C" },
+    { "name": "actionFormLabels(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "formDelayMs": 2000, "actionDelayMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "waitForDialogForm\\(", "vi": "Chờ form bằng waitForDialogForm(dialog, 'Add comment')." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." },
+      { "pattern": "openRowActionViaContextMenu\\(|openRowAction\\(", "vi": "Bài này tự mở action để thấy chỗ cần chờ: không dùng helper mở action (nó đã chờ sẵn)." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.comments", "match": [{ "order": "so-10001", "text": "Checked by automation", "visible": false }], "vi": "Server lưu đúng một comment \"Checked by automation\" trên SO-10001." }
+  ],
+  "quiz": [
+    {
+      "q": "actionFormLabels(page) chạy khi spinner còn quay trả về gì?",
+      "options": ["Lỗi timeout", "Một mảng rỗng []: chưa có trường nào, và allInnerTexts không chờ", "Nhãn của form trước"],
+      "answer": 1,
+      "why": "allInnerTexts() đọc những gì đang có ngay lúc đó, không auto-wait. Phải chờ điều kiện 'form đã tải' trước."
+    }
+  ]
+}

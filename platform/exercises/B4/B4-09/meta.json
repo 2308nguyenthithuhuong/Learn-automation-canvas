@@ -1,0 +1,47 @@
+{
+  "id": "B4-09",
+  "module": "B4",
+  "kind": "I",
+  "title": "expect.soft: báo tất cả chỗ sai trong một lần chạy",
+  "summary": "So sánh 6 trường của panel với phiếu đơn hàng. Dùng expect.soft để một lần chạy liệt kê cả 2 chỗ sai trong dữ liệu mong đợi, rồi sửa cả hai.",
+  "commands": [
+    { "name": "expect.soft(locator).toHaveText(text)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details" },
+  "rules": {
+    "require": [
+      { "pattern": "(expect\\.soft\\([\\s\\S]*){6}", "vi": "Phải so sánh cả 6 trường bằng expect.soft(...), để một lần chạy báo hết mọi chỗ sai." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "tabOpened", "match": { "tab": "Details" }, "min": 1, "vi": "Panel đã mở tab Details." }
+  ],
+  "quiz": [
+    {
+      "q": "Một test có 6 expect.soft, trong đó 2 cái fail. Kết quả là gì?",
+      "options": [
+        "Test dừng ở cái fail đầu tiên, giống expect thường",
+        "Test chạy hết, báo cả 2 lỗi, và test được tính là FAIL",
+        "Test chạy hết và được tính là PASS vì soft chỉ là cảnh báo",
+        "Chỉ cái fail cuối cùng được báo"
+      ],
+      "answer": 1,
+      "why": "expect.soft ghi lỗi lại rồi cho test chạy tiếp. Cuối test, mọi lỗi đã ghi được báo cùng lúc và test fail. 'Soft' không có nghĩa là 'bỏ qua'."
+    },
+    {
+      "q": "Khi nào KHÔNG nên dùng expect.soft?",
+      "options": [
+        "Khi so sánh nhiều trường độc lập của cùng một màn hình",
+        "Khi bước sau phụ thuộc vào điều vừa kiểm tra (ví dụ: panel phải mở đúng đơn trước khi đọc các trường)",
+        "Khi so sánh chuỗi",
+        "Khi test có nhiều hơn 3 assertion"
+      ],
+      "answer": 1,
+      "why": "Nếu điều kiện tiên quyết sai (panel mở nhầm đơn), chạy tiếp chỉ đẻ ra một loạt lỗi vô nghĩa. Điều kiện tiên quyết dùng expect thường; các trường độc lập mới dùng expect.soft."
+    }
+  ]
+}

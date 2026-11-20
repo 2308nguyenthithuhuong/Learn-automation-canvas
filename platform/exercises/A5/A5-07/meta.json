@@ -1,0 +1,23 @@
+{
+  "id": "A5-07",
+  "module": "A5",
+  "kind": "I",
+  "title": "Type guard `x is T`: lọc mà TypeScript vẫn hiểu",
+  "summary": "Thay các phép ép kiểu `as` (đang che lỗi) bằng type guard: `.filter((id): id is string => ...)` và isOrderRow(value): value is OrderRow.",
+  "commands": [
+    { "name": "type guard `(x): x is T => ...`", "cat": "A" },
+    { "name": "typeof / 'key' in value (narrowing)", "cat": "A" },
+    { "name": "T | null | undefined", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\)\\s*:\\s*\\w+\\s+is\\s+string\\b", "vi": "`documentIds` phải lọc bằng một type guard `(id): id is string => ...`." },
+      { "pattern": "\\)\\s*:\\s*value\\s+is\\s+OrderRow\\b", "vi": "`isOrderRow` phải có kiểu trả về `value is OrderRow`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bas\\s+(?!const\\b)", "vi": "Không ép kiểu bằng `as`: chính `as` đang che lỗi trong file này." },
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." }
+    ]
+  }
+}

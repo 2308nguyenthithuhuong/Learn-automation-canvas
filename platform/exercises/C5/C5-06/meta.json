@@ -1,0 +1,32 @@
+{
+  "id": "C5-06",
+  "module": "C5",
+  "kind": "I",
+  "title": "confirmActionSubmit: trả lời \"Are you sure?\"",
+  "summary": "Sau Submit, app hỏi xác nhận trong một modal riêng. Trả lời No một lần (không có gì chạy), rồi Submit lại và xác nhận bằng confirmActionSubmit.",
+  "commands": [
+    { "name": "confirmActionSubmit(page)", "cat": "C" },
+    { "name": "chooseActionFormValue(page, label, value)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "confirmActionSubmit\\(page\\)", "vi": "Xác nhận bằng confirmActionSubmit(page)." },
+      { "pattern": "name:\\s*['\"]No['\"]", "vi": "Bước đầu trả lời No trong hộp xác nhận." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "actionSubmitted", "match": { "action": "mark_prioritized", "key": "SO-10002" }, "min": 1, "max": 1, "vi": "Action được gửi đúng một lần (lần trả lời No không gửi gì)." },
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "mark_prioritized", "order": "SO-10002", "fields": { "Reason": "Customer Escalation" } }], "vi": "Server chạy đúng một action Mark as prioritized trên SO-10002 với Reason Customer Escalation." }
+  ],
+  "quiz": [
+    {
+      "q": "Hộp \"Are you sure?\" là một modal-container khác với action dialog. Điều đó ảnh hưởng gì tới locator?",
+      "options": ["Không ảnh hưởng", "Nút Yes/No không nằm TRONG action dialog: phải tìm trong modal-container.confirm-dialog", "Phải chuyển frame"],
+      "answer": 1,
+      "why": "actionDialog(page).getByRole('button', { name: 'Yes' }) không tìm thấy gì. Hộp xác nhận là một modal riêng nằm chồng lên trên."
+    }
+  ]
+}

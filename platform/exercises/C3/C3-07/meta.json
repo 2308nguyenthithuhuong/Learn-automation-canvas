@@ -1,0 +1,27 @@
+{
+  "id": "C3-07",
+  "module": "C3",
+  "kind": "I",
+  "title": "captureFeedRows: đọc giá trị từ WebSocket feed",
+  "summary": "Grid nhận hàng qua WebSocket. Gắn captureFeedRows TRƯỚC khi mở app, rồi đọc Active Stage và Quantity của SO-10003 từ feed mà không cần mở hàng nào.",
+  "commands": [
+    { "name": "captureFeedRows(page)", "cat": "C" },
+    { "name": "feed.rows()", "cat": "C" },
+    { "name": "expect.poll(fn)", "cat": "B" },
+    { "name": "Array.find / Object.keys", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [{ "pattern": "captureFeedRows\\(", "vi": "Đọc feed bằng captureFeedRows(page)." }],
+    "forbid": [
+      { "pattern": "rowDetailValue|openGridRow|openFirstRow|panelWhen", "vi": "Bài này đọc từ feed: không mở hàng, không đọc details panel." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "SO-10003 active_stage: In Production, quantity: 206", "vi": "Log in ra giá trị đọc từ feed: \"SO-10003 active_stage: In Production, quantity: 206\"." },
+    { "type": "stdout", "pattern": "attributes: active_stage, quantity, sales_order_number", "vi": "Log in ra các thuộc tính feed gửi cho một hàng (đã sắp xếp): \"attributes: active_stage, quantity, sales_order_number\"." },
+    { "type": "event", "name": "rowOpened", "max": 0, "min": 0, "vi": "Không mở hàng nào: giá trị được đọc từ feed." }
+  ]
+}

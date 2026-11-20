@@ -1,0 +1,51 @@
+{
+  "id": "B6-08",
+  "module": "B6",
+  "kind": "I",
+  "title": "Danh sách noise: tự viết significant()",
+  "summary": "Trang ghi nhiều lỗi vô hại và một lỗi thật. Viết danh sách regex 'noise đã biết' (mỗi regex một comment lý do) và hàm significant() lọc chúng, sao cho chỉ còn lại đúng lỗi thật.",
+  "commands": [
+    { "name": "const IGNORED: RegExp[] = [ /.../ ]", "cat": "A" },
+    { "name": "entries.filter(e => !IGNORED.some(p => p.test(e)))", "cat": "A" },
+    { "name": "significant(problems.*)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy", "consoleError": true },
+  "rules": {
+    "require": [
+      { "pattern": "function\\s+significant\\s*\\(|const\\s+significant\\s*=", "vi": "Phải tự viết hàm significant() trong file." },
+      { "pattern": "toEqual\\(\\s*\\[\\s*REAL_ERROR\\s*\\]\\s*\\)", "vi": "Giữ assertion: significant(problems.consoleErrors) phải bằng đúng [REAL_ERROR]." },
+      { "pattern": "toEqual\\(\\s*\\[\\s*CRASH\\s*\\]\\s*\\)", "vi": "Giữ assertion: significant(problems.pageErrors) phải bằng đúng [CRASH]." }
+    ],
+    "forbid": [
+      { "pattern": "import\\s*\\{[^}]*\\bsignificant\\b[^}]*\\}\\s*from", "vi": "Không import significant của kit: bài này tự viết nó." },
+      { "pattern": "/\\.[*+]/|/\\^?\\.[*+]\\$?/", "vi": "Không dùng regex bắt-tất-cả như /.*/: nó giấu luôn lỗi thật." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "noisyLoaded", "match": { "consoleError": true }, "min": 1, "vi": "Trang được mở ở chế độ có lỗi thật." },
+    { "type": "event", "name": "crashTriggered", "min": 1, "vi": "Nút Trigger crash đã được bấm." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao mỗi regex trong danh sách noise cần một comment giải thích?",
+      "options": [
+        "Vì TypeScript bắt buộc",
+        "Vì một mục không ai hiểu sẽ không ai dám xoá, và mỗi mục có thể đang giấu một lỗi thật; comment cho biết noise đó là gì và khi nào được bỏ",
+        "Để file dài hơn"
+      ],
+      "answer": 1,
+      "why": "Danh sách bỏ qua là nơi bug trốn. Mỗi mục phải nói rõ vì sao vô hại."
+    },
+    {
+      "q": "Console có dòng 'Failed to load resource: the server responded with a status of 500'. Vì sao bỏ qua nó ở console lại tạm chấp nhận được, còn bỏ qua mọi '500 ...' trong failedResponses thì không?",
+      "options": [
+        "Vì dòng console không chứa URL; failedResponses có URL nên lọc đúng endpoint đã biết (/api/broken) và vẫn bắt được 500 ở chỗ khác",
+        "Vì lỗi 500 không bao giờ quan trọng",
+        "Vì console không tin được"
+      ],
+      "answer": 0,
+      "why": "Lọc ở nơi có đủ thông tin để hẹp nhất có thể: request hỏng được kiểm tra trong failedResponses theo URL."
+    }
+  ]
+}

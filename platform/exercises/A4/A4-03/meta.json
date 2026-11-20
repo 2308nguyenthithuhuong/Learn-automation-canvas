@@ -1,0 +1,32 @@
+{
+  "id": "A4-03",
+  "module": "A4",
+  "kind": "D",
+  "title": "Debug: quên await",
+  "summary": "Code cho sẵn in ra `Promise { <pending> }` và trả về trạng thái cũ. Đọc log, tìm các lời gọi API thiếu await và sửa.",
+  "commands": [
+    { "name": "await (lỗi quên await)", "cat": "A" },
+    { "name": "for...of + await", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "forbid": [
+      { "pattern": "(?<!\\b(?:await|return)\\s+)\\b\\w+\\.(?:fetchOrder|updateStatus)\\(", "vi": "Mọi lời gọi tới API (`fetchOrder`, `updateStatus`) đều phải có `await` ngay phía trước." },
+      { "pattern": "\\.then\\(", "vi": "Sửa bằng `await`, không dùng `.then(...)`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`console.log(api.fetchOrder('SO-1001'))` (không có await) in ra gì?",
+      "options": ["Đơn hàng SO-1001", "`undefined`", "`Promise { <pending> }`", "Một lỗi TypeScript"],
+      "answer": 2,
+      "why": "Không await thì bạn nhận được chính Promise, lúc đó vẫn đang chờ (pending) — chưa phải đơn hàng."
+    },
+    {
+      "q": "Trong test Playwright, quên `await` trước `page.click(...)` thường gây ra điều gì?",
+      "options": ["TypeScript báo lỗi biên dịch", "Bước sau chạy trước khi click xong, test hỏng chỗ khác hoặc lúc được lúc không", "Click bị bỏ qua hoàn toàn và test luôn pass", "Playwright tự thêm await"],
+      "answer": 1,
+      "why": "Code không chờ, nên bước sau chạy khi click còn dở. Lỗi hiện ra ở bước sau (hoặc chỉ thỉnh thoảng), rất khó đoán nguyên nhân — vì vậy luôn await."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "A5-04",
+  "module": "A5",
+  "kind": "I",
+  "title": "Record, Partial và Promise<T>",
+  "summary": "Viết salesOrderSpec(spec: Partial<SalesOrderSpec>) điền giá trị mặc định, rowDetailValues(): Promise<Record<string, string>> và countByStatus(): Record<string, number>.",
+  "commands": [
+    { "name": "Record<K, V>", "cat": "A" },
+    { "name": "Partial<T>", "cat": "A" },
+    { "name": "Promise<T>", "cat": "A" },
+    { "name": "Object.fromEntries", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "Partial<\\s*SalesOrderSpec\\s*>", "vi": "Tham số của `salesOrderSpec` phải có kiểu `Partial<SalesOrderSpec>`." },
+      { "pattern": "Promise<\\s*Record<\\s*string\\s*,\\s*string\\s*>\\s*>", "vi": "`rowDetailValues` phải trả về `Promise<Record<string, string>>`." },
+      { "pattern": "\\)\\s*:\\s*Record<\\s*string\\s*,\\s*number\\s*>", "vi": "`countByStatus` phải trả về `Record<string, number>`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." },
+      { "pattern": "\\bunknown\\b", "vi": "Không dùng `unknown`: ghi kiểu thật." }
+    ]
+  }
+}

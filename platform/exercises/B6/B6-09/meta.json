@@ -1,0 +1,53 @@
+{
+  "id": "B6-09",
+  "module": "B6",
+  "kind": "I",
+  "title": "Setup chạy trước: describe.serial (và project dependencies)",
+  "summary": "Một bước setup tạo ghi chú, các test sau dùng nó. Đặt setup lên đầu trong test.describe.serial để nó luôn chạy trước và nếu nó fail thì các test sau không chạy, giống project setup + dependencies.",
+  "commands": [
+    { "name": "test.describe.serial(title, fn)", "cat": "B" },
+    { "name": "projects / dependencies (config)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy" },
+  "rules": {
+    "require": [
+      { "pattern": "test\\.describe\\.serial\\(", "vi": "Phải gom setup và các test phụ thuộc vào test.describe.serial(...)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 3, "titles": ["setup: add the shared note", "the shared note is listed", "the shared note is listed once"], "vi": "Cả 3 test (setup + 2 test phụ thuộc) đã chạy." },
+    { "type": "event", "name": "noteAdded", "min": 1, "max": 1, "vi": "Setup tạo ghi chú đúng một lần." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong một bộ test thật, config có project 'setup' (testMatch: /.*\\.setup\\.ts/) và project 'chromium' với dependencies: ['setup']. Chạy `npx playwright test --project=chromium` thì sao?",
+      "options": [
+        "Chỉ chạy chromium, bỏ qua setup",
+        "Playwright chạy project setup trước; chỉ khi setup pass mới chạy chromium",
+        "Chạy cả hai cùng lúc"
+      ],
+      "answer": 1,
+      "why": "dependencies nghĩa là 'cần project kia chạy xong và pass trước'. Đó là cách đăng nhập một lần cho cả bộ test (B7)."
+    },
+    {
+      "q": "Project setup fail. Các test trong project chromium (có dependencies: ['setup']) sẽ…",
+      "options": ["vẫn chạy bình thường", "không chạy (bị bỏ qua)", "chạy lại setup cho đến khi pass"],
+      "answer": 1,
+      "why": "Giống test.describe.serial: bước trước hỏng thì các bước sau không chạy, thay vì fail hàng loạt với lỗi khó hiểu."
+    },
+    {
+      "q": "Vì sao bài này dùng test.describe.serial thay vì project dependencies?",
+      "options": [
+        "Vì describe.serial nhanh hơn",
+        "Vì projects và dependencies nằm trong playwright.config.ts, mà trên nền tảng này người học chỉ sửa được file spec",
+        "Vì dependencies đã bị bỏ khỏi Playwright"
+      ],
+      "answer": 1,
+      "why": "describe.serial cho cùng hai tính chất trong phạm vi một file: chạy theo thứ tự, và dừng khi một bước fail."
+    }
+  ]
+}

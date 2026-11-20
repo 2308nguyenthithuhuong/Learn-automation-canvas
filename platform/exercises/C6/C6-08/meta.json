@@ -1,0 +1,44 @@
+{
+  "id": "C6-08",
+  "module": "C6",
+  "kind": "I",
+  "title": "holdsFor: kiểm tra \"KHÔNG xảy ra\" cho đúng",
+  "summary": "Chứng minh PEND-OVERDUE không xuất hiện cho đơn tạo 1 ngày trước, bằng holdsFor có neo dương và cửa sổ đủ dài; rồi chứng minh cửa sổ đó bắt được một thay đổi tới muộn.",
+  "commands": [
+    { "name": "holdsFor(page, ms, check)", "cat": "C" },
+    { "name": "openFirstRow + openDetailsTab + readRowAlerts", "cat": "C" },
+    { "name": "openOrderWhen (neo dương)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 2500, "passMs": 1000, "linkDelayMs": 15000 },
+  "timeoutMs": 120000,
+  "rules": {
+    "require": [
+      { "pattern": "holdsFor\\([\\s\\S]*holdsFor\\(", "vi": "Dùng holdsFor(...) ở cả hai test." },
+      { "pattern": "openFirstRow\\(", "vi": "Hàm check của holdsFor phải MỞ LẠI hàng (openFirstRow): panel không tự làm mới." },
+      { "pattern": "finally", "vi": "Trả bộ lọc dùng chung trong finally." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không tự chờ bằng waitForTimeout: holdsFor đã lo nhịp đọc." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "min": 8, "vi": "Hàng được mở lại nhiều lần trong các cửa sổ holdsFor." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc dùng chung đã được trả lại như lúc đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "Một spec kiểm tra \"cảnh báo X không xuất hiện\" bằng `await expect(alertX).not.toBeVisible()` ngay sau khi đơn hiện lên. Vấn đề là gì?",
+      "options": ["Không có vấn đề", "Assertion phủ định pass ngay ở lần đọc đầu: nó chỉ chứng minh thay đổi CHƯA tới, không chứng minh nó sẽ không tới", "not.toBeVisible chậm hơn holdsFor", "Phải dùng toBeHidden"],
+      "answer": 1,
+      "why": "Kiểm tra phủ định cần một cửa sổ thời gian dài hơn thời điểm thay đổi có thể xảy ra, đọc lại nhiều lần, và một neo dương chứng minh ta đang nhìn đúng chỗ."
+    },
+    {
+      "q": "Trong hệ thống, liên kết có thể hình thành tới 15 giây sau khi đơn hiện lên. Cửa sổ holdsFor nên dài bao nhiêu để kết luận \"không liên kết\"?",
+      "options": ["2 giây", "5 giây", "Dài hơn 15 giây cộng một khoảng an toàn (ví dụ 30 giây)", "Không cần cửa sổ, đọc một lần là đủ"],
+      "answer": 2,
+      "why": "Cửa sổ ngắn hơn thời điểm thay đổi sẽ luôn báo \"held\" — một kết quả xanh vô nghĩa."
+    }
+  ]
+}

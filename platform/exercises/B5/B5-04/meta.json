@@ -1,0 +1,42 @@
+{
+  "id": "B5-04",
+  "module": "B5",
+  "kind": "I",
+  "title": "toPass: thử lại cả một khối cho tới khi đúng",
+  "summary": "Lần này link nuốt HAI cú click đầu. Gói 'bấm rồi chờ URL 3 giây' vào expect(async () => { … }).toPass({ timeout: 20_000 }) để bấm lại bao nhiêu lần cũng được.",
+  "commands": [
+    { "name": "expect(async () => { … }).toPass({ timeout })", "cat": "B" },
+    { "name": "toHaveURL(regex, { timeout })", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "swallowClicks": 2, "skeletonMs": 600 },
+  "timeoutMs": 40000,
+  "rules": {
+    "require": [
+      { "pattern": "\\.toPass\\(", "vi": "Phải thử lại khối 'bấm + chờ URL' bằng expect(async () => { … }).toPass(...)." },
+      { "pattern": "toHaveURL\\([^)]*timeout", "vi": "toHaveURL bên trong toPass phải có timeout ngắn riêng (ví dụ 3_000), nếu không mỗi lần thử chờ đủ 5 giây." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." },
+      { "pattern": "dblclick\\(", "vi": "Không double-click." },
+      { "pattern": "page\\.goto\\(\\s*['\"`][^'\"`]*view=order", "vi": "Đi tới đơn hàng bằng link, không nhảy thẳng bằng page.goto." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "navClick", "match": { "swallowed": true }, "min": 2, "vi": "Cả hai cú click đầu đều bị nuốt, và test đã bấm lại." },
+    { "type": "event", "name": "navigated", "match": { "view": "order" }, "min": 1, "max": 1, "vi": "Trang đơn hàng được mở đúng một lần." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao `toHaveURL` BÊN TRONG `toPass` nên có timeout ngắn (3 s) chứ không để mặc định?",
+      "options": [
+        "Để test nhanh hơn khi pass ngay lần đầu",
+        "Để mỗi lần thử bỏ cuộc sớm khi click đã bị nuốt, còn đủ thời gian cho các lần thử sau trong khung 20 s",
+        "Vì toPass không cho phép timeout dài",
+        "Không có lý do, chỉ là thói quen"
+      ],
+      "answer": 1,
+      "why": "toPass chỉ thử lại khi khối bên trong ném lỗi. Bên trong chờ 5 s thì mỗi lần thử mất 5 s. Chờ 3 s thì nhận ra click bị nuốt sớm hơn, và bấm lại sớm hơn. Timeout ngoài (20 s) là giới hạn của toàn bộ việc thử lại."
+    }
+  ]
+}

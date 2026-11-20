@@ -1,0 +1,36 @@
+{
+  "id": "C4-07",
+  "module": "C4",
+  "kind": "I",
+  "title": "addGridFilterRules / removeGridFilterRules",
+  "summary": "Thêm rule vào bộ lọc chung mà không đụng rule cũ, nhận lại danh sách rule thật sự được thêm, rồi gỡ đúng những rule đó trong finally.",
+  "commands": [
+    { "name": "addGridFilterRules(page, scope, rules)", "cat": "C" },
+    { "name": "removeGridFilterRules(page, scope, properties)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "addGridFilterRules\\(", "vi": "Thêm rule bằng addGridFilterRules." },
+      { "pattern": "removeGridFilterRules\\(page,\\s*grid,\\s*added\\)", "vi": "Gỡ đúng danh sách `added` mà addGridFilterRules trả về: removeGridFilterRules(page, grid, added)." },
+      { "pattern": "finally", "vi": "Gỡ rule trong khối finally." }
+    ],
+    "forbid": [
+      { "pattern": "setGridFilter\\(|clearFilterRules\\(", "vi": "Không thay hay xoá bộ lọc chung." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetFilterSaved", "match": { "widget": "sales-order-items", "rules": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }, { "property": "Plant", "operator": "Is", "value": ["A310"] }, { "property": "Active Stage", "operator": "Is", "value": ["Order Confirmed"] }] }, "vi": "Bộ lọc đã lưu có rule chung và hai rule mới, không có rule trùng." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Cuối test, bộ lọc chung trở lại như ban đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao removeGridFilterRules nhận danh sách `added` chứ không nhận mọi property bạn đã đưa vào?",
+      "options": ["Cho code ngắn hơn", "Vì rule Material Number đã có từ trước, không phải của test. Gỡ nó là xoá rule của đội khác", "Vì helper chỉ gỡ được tối đa hai rule"],
+      "answer": 1,
+      "why": "Mỗi spec chỉ gỡ cái mình đã thêm. addGridFilterRules trả về đúng danh sách đó."
+    }
+  ]
+}

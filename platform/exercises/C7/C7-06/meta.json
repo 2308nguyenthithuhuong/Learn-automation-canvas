@@ -1,0 +1,29 @@
+{
+  "id": "C7-06",
+  "module": "C7",
+  "kind": "D",
+  "title": "Sửa một spec vi phạm convention",
+  "summary": "Spec chạy xanh nhưng sẽ không được merge: thiếu header, thiếu automatedOn, assertion không có message, dọn dẹp không nằm trong finally, chờ cứng, ngân sách thời gian quá nhỏ. Sửa tới khi bộ kiểm tra convention pass.",
+  "commands": [
+    { "name": "header /** TC-… Rule: … Out of scope: … */", "cat": "C" },
+    { "name": "automatedOn / restoreQuietly / finally", "cat": "C" },
+    { "name": "expect(value, message)", "cat": "B" },
+    { "name": "test.setTimeout ≥ tổng ngân sách", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "automatedOn\\(\\s*'practice-test'\\s*\\)", "vi": "Khai báo môi trường bằng automatedOn('practice-test')." },
+      { "pattern": "finally\\s*\\{[\\s\\S]*restoreQuietly\\([\\s\\S]*removeGridColumn", "vi": "Gỡ cột đã thêm trong khối finally, bọc bằng restoreQuietly." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng (waitForTimeout): chờ một điều kiện." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Bố cục cột dùng chung của grid đã được trả lại như lúc đầu." },
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "sales-order-items" }, "min": 2, "vi": "Cột đã được thêm rồi gỡ (hai lần lưu bố cục cột)." }
+  ]
+}

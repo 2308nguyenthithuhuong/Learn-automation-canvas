@@ -1,0 +1,38 @@
+{
+  "id": "C6-06",
+  "module": "C6",
+  "kind": "I",
+  "title": "findSeededOrder: chờ đơn xuất hiện, rồi chắc chắn là ĐÚNG đơn",
+  "summary": "Đơn vừa seed chỉ hiện trên grid sau vài giây. Thay một lần narrowToRow \"may rủi\" bằng findSeededOrder, kiểm tra hàng mở ra đúng là đơn của mình và trả bộ lọc dùng chung trong finally.",
+  "commands": [
+    { "name": "findSeededOrder(page, { dashboard, keyField, value })", "cat": "C" },
+    { "name": "rowDetailValue(page, label)", "cat": "C" },
+    { "name": "try / finally + restore()", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 45000, "passMs": 1000 },
+  "timeoutMs": 150000,
+  "rules": {
+    "require": [
+      { "pattern": "findSeededOrder\\(", "vi": "Tìm đơn bằng findSeededOrder(...)." },
+      { "pattern": "finally", "vi": "Trả bộ lọc dùng chung trong khối finally." },
+      { "pattern": "rowDetailValue\\(", "vi": "Đọc lại giá trị trên details panel để chắc chắn đúng đơn." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: thời gian enrichment thay đổi mỗi lần." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "vi": "Đã mở một hàng của grid Sales Order Items." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc dùng chung của grid đã được trả về như lúc đầu." },
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "sales-orders", "count": 1, "produced": true }], "vi": "Đúng một lần publish." }
+  ],
+  "quiz": [
+    {
+      "q": "Sau khi toPass trong findSeededOrder thành công, vì sao hàm còn đọc lại Sales Order Number trên details panel?",
+      "options": ["Để chụp ảnh màn hình", "Vì toPass chỉ chứng minh grid đã mở MỘT hàng nào đó; nếu rule thu hẹp bị bỏ qua (ví dụ bộ lọc dùng chung đã có sẵn rule cùng thuộc tính), hàng mở ra có thể là đơn khác", "Vì details panel tự làm mới", "Không cần thiết, chỉ là thói quen"],
+      "answer": 1,
+      "why": "\"Đã mở được một hàng\" khác \"đã mở đúng hàng\". Luôn xác minh khoá của hàng sau một lần tìm kiếm có retry."
+    }
+  ]
+}

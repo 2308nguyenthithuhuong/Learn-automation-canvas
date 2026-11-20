@@ -1,0 +1,26 @@
+{
+  "id": "A4-05",
+  "module": "A4",
+  "kind": "I",
+  "title": "finally: dọn dẹp luôn chạy, kể cả khi lỗi",
+  "summary": "Viết inspectWhileBlocked(api, id, inspect): tạm chặn đơn, chạy kiểm tra, và trong finally luôn trả lại trạng thái cũ một cách \"êm\" (lỗi cleanup không che lỗi thật).",
+  "commands": [
+    { "name": "try / finally", "cat": "A" },
+    { "name": "return await", "cat": "A" },
+    { "name": "cleanup kiểu restoreQuietly", "cat": "C" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\bfinally\\s*\\{", "vi": "Việc trả lại trạng thái cũ phải nằm trong khối `finally { ... }`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Khối `finally` chạy khi nào?",
+      "options": ["Chỉ khi `try` thành công", "Chỉ khi có lỗi", "Luôn luôn: sau khi `try` xong, dù thành công, lỗi hay `return`", "Chỉ khi có `catch` đi kèm"],
+      "answer": 2,
+      "why": "`finally` luôn chạy — đó là chỗ đặt cleanup. Nó không cần `catch` đi kèm."
+    }
+  ]
+}

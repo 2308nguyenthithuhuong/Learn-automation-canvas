@@ -1,0 +1,51 @@
+{
+  "id": "B7-06",
+  "module": "B7",
+  "kind": "I",
+  "title": "Đã render ≠ đã đăng nhập: chờ response có Authorization",
+  "summary": "Nút Load orders hiện ngay, nhưng app chỉ xử lý nó khi đã đăng nhập xong (profile đã tải). Chờ response API đầu tiên mang header Authorization trước khi bấm.",
+  "commands": [
+    { "name": "page.waitForResponse(predicate, { timeout })", "cat": "B" },
+    { "name": "response.request().headers()['authorization']", "cat": "B" },
+    { "name": "page.on('response', handler)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session", "configDelayMs": 2000 },
+  "rules": {
+    "require": [
+      { "pattern": "waitForResponse\\(|\\.on\\(\\s*['\"]response['\"]", "vi": "Phải chờ response bằng page.waitForResponse(...) (hoặc page.on('response'))." },
+      { "pattern": "authorization", "flags": "i", "vi": "Điều kiện chờ phải xét header Authorization của request." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." },
+      { "pattern": "profile-status", "vi": "Bài này luyện chờ theo mạng: đừng chờ dòng chữ #profile-status." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "ordersClickedTooEarly", "max": 0, "min": 0, "vi": "Không có cú bấm Load orders nào rơi vào lúc app chưa đăng nhập xong." },
+    { "type": "event", "name": "ordersLoaded", "min": 1, "vi": "Danh sách đơn đã được tải." },
+    { "type": "stdout", "pattern": "first authenticated call: /api/profile", "vi": "Test in ra `first authenticated call: /api/profile`." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao phải gọi page.waitForResponse(...) TRƯỚC khi làm thao tác gây ra request, rồi mới await nó sau?",
+      "options": [
+        "Vì waitForResponse chỉ thấy response đến SAU khi nó bắt đầu lắng nghe; gọi muộn có thể bỏ lỡ response đã đến rồi",
+        "Vì await trước sẽ nhanh hơn",
+        "Không quan trọng thứ tự"
+      ],
+      "answer": 0,
+      "why": "Mẫu chuẩn: const p = page.waitForResponse(...); <thao tác>; const res = await p;"
+    },
+    {
+      "q": "Nút đã hiện và đã enabled. Vì sao bấm nó vẫn có thể 'không có tác dụng'?",
+      "options": [
+        "Vì Playwright click sai chỗ",
+        "Vì app có thể đã vẽ giao diện nhưng chưa xong đăng nhập/khởi tạo, và bỏ qua sự kiện trong lúc đó",
+        "Vì nút cần double-click"
+      ],
+      "answer": 1,
+      "why": "Auto-wait của Playwright chỉ kiểm tra phần tử (hiện, enabled, ổn định), không biết app đã sẵn sàng về logic chưa. Đó là việc của test."
+    }
+  ]
+}

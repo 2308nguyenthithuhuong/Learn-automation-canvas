@@ -1,0 +1,35 @@
+{
+  "id": "C5-08",
+  "module": "C5",
+  "kind": "I",
+  "title": "submitRowAction: gửi, xác nhận, chờ đúng toast của mình",
+  "summary": "Dùng submitRowAction(page, /toast/) cho hai action liên tiếp. Helper tự chờ toast cũ biến mất, bấm Submit, Yes, rồi chờ toast hoàn tất khớp với regex của bạn.",
+  "commands": [
+    { "name": "submitRowAction(page, toastRegex)", "cat": "C" },
+    { "name": "fillActionFormField(page, label, value)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "toastMs": 4000, "actionDelayMs": 1000 },
+  "timeoutMs": 90000,
+  "rules": {
+    "require": [
+      { "pattern": "submitRowAction\\(page,\\s*/[^/]*SO-10001", "vi": "Bước 1: submitRowAction với regex nêu tên SO-10001." },
+      { "pattern": "submitRowAction\\(page,\\s*/[^/]*SO-10003", "vi": "Bước 2: submitRowAction với regex nêu tên SO-10003." }
+    ],
+    "forbid": [
+      { "pattern": "submitRowAction\\(page,\\s*/has been applied/\\)", "vi": "Regex /has been applied/ quá chung: toast nào cũng khớp. Nêu tên action và đơn." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.comments", "match": [{ "order": "so-10001", "text": "Delivery confirmed with the warehouse" }, { "order": "so-10003", "text": "Delivery confirmed with the warehouse" }], "vi": "Server lưu đúng hai comment: trên SO-10001 và trên SO-10003." },
+    { "type": "event", "name": "actionDone", "match": { "action": "add_comment" }, "min": 2, "max": 2, "vi": "Hai action Add comment đều chạy xong." }
+  ],
+  "quiz": [
+    {
+      "q": "submitRowAction chờ những toast cũ biến mất trước khi Submit. Nếu có một toast cũ không bao giờ biến mất thì sao?",
+      "options": ["Helper bỏ qua và Submit luôn", "Helper fail với thông điệp 'old toasts are still on screen': đó là một vấn đề thật cần biết, không phải để lờ đi", "Test treo mãi"],
+      "answer": 1,
+      "why": "Thà fail rõ ràng còn hơn pass nhờ bằng chứng cũ. Thông điệp nói đúng nguyên nhân."
+    }
+  ]
+}

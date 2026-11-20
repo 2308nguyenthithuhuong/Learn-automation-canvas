@@ -1,0 +1,36 @@
+{
+  "id": "C1-07",
+  "module": "C1",
+  "kind": "I",
+  "title": "restoreQuietly: dọn dẹp lỗi không được che lỗi chính",
+  "summary": "Một bước dọn dẹp trong finally bị lỗi và thay thế lỗi thật của test. Bọc cleanup trong restoreQuietly(fn, what) để lỗi chính vẫn là lỗi được báo, còn cleanup chỉ để lại cảnh báo.",
+  "commands": [
+    { "name": "restoreQuietly(fn, what)", "cat": "C" },
+    { "name": "try / finally", "cat": "A" },
+    { "name": "console.warn", "cat": "A" },
+    { "name": "openSettingsPanel / closeSettingsPanel", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 45000,
+  "rules": {
+    "require": [
+      { "pattern": "restoreQuietly\\(", "vi": "Bọc bước dọn dẹp bằng restoreQuietly(fn, what)." },
+      { "pattern": "finally", "vi": "Cleanup vẫn phải nằm trong finally." }
+    ],
+    "forbid": [
+      { "pattern": "catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}", "vi": "Không nuốt lỗi bằng catch rỗng: lỗi cleanup phải để lại cảnh báo." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." }
+  ],
+  "quiz": [
+    {
+      "q": "Trong try { A } finally { B }, cả A và B đều throw. Lỗi nào được báo ra ngoài?",
+      "options": ["Lỗi của A", "Lỗi của B; lỗi của A mất hẳn", "Cả hai, gộp làm một"],
+      "answer": 1,
+      "why": "Một lỗi ném ra trong finally thay thế lỗi đang bay ra từ try. Vì vậy cleanup phải được bọc lại, nếu không người đọc báo cáo chỉ thấy lỗi cleanup và không biết test thật sự hỏng ở đâu."
+    }
+  ]
+}

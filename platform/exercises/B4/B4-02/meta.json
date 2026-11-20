@@ -1,0 +1,47 @@
+{
+  "id": "B4-02",
+  "module": "B4",
+  "kind": "I",
+  "title": "toHaveText hay toContainText",
+  "summary": "So sánh toHaveText (khớp cả chuỗi) với toContainText (chỉ cần chứa) trên tiêu đề panel, rồi viết đúng cả hai.",
+  "commands": [
+    { "name": "expect(locator).toHaveText(text)", "cat": "B" },
+    { "name": "expect(locator).toContainText(text)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details" },
+  "rules": {
+    "require": [
+      { "pattern": "title\\)\\.toContainText\\(\\s*['\"`]SO-10042['\"`]", "vi": "Phải khẳng định tiêu đề CHỨA mã đơn: expect(title).toContainText('SO-10042')." },
+      { "pattern": "title\\)\\.toHaveText\\(\\s*['\"`]Sales Order SO-10042 · Item 10['\"`]", "vi": "Phải khẳng định toàn bộ tiêu đề bằng toHaveText('Sales Order SO-10042 · Item 10')." },
+      { "pattern": "key\\)\\.toHaveText\\(\\s*['\"`]SO-10042['\"`]", "vi": "Phải khẳng định ô mã đơn ở header bằng expect(key).toHaveText('SO-10042')." }
+    ],
+    "forbid": [
+      { "pattern": "title\\)\\.toHaveText\\(\\s*['\"`]SO-10042['\"`]", "vi": "toHaveText('SO-10042') trên tiêu đề luôn fail: tiêu đề dài hơn mã đơn." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Tiêu đề là `Sales Order SO-10042 · Item 10`. Assertion nào PASS?",
+      "options": [
+        "expect(title).toHaveText('SO-10042')",
+        "expect(title).toHaveText(/SO-10042/)",
+        "expect(title).toHaveText('sales order SO-10042 · Item 10')",
+        "expect(title).toContainText('SO-10043')"
+      ],
+      "answer": 1,
+      "why": "Khi đối số là regex, toHaveText chỉ cần regex khớp ở đâu đó trong chữ, giống 'chứa'. Muốn khớp cả chuỗi bằng regex thì phải neo: /^Sales Order SO-10042/ … /$/. Chuỗi thường thì so khớp nguyên văn (có phân biệt hoa thường)."
+    },
+    {
+      "q": "Khi nào nên dùng toContainText thay vì toHaveText?",
+      "options": [
+        "Luôn luôn, vì nó ít fail hơn",
+        "Khi phần còn lại của chữ không thuộc điều bạn muốn kiểm tra (ví dụ chỉ quan tâm mã đơn trong một tiêu đề dài)",
+        "Khi phần tử bị ẩn",
+        "Khi muốn kiểm tra nhiều phần tử cùng lúc"
+      ],
+      "answer": 1,
+      "why": "toContainText lỏng hơn: nó bỏ qua phần chữ xung quanh. Dùng nó khi phần xung quanh không quan trọng; nếu cả chuỗi đều có nghĩa, toHaveText bắt được nhiều lỗi hơn."
+    }
+  ]
+}

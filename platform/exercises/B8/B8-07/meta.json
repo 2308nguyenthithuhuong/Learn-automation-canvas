@@ -1,0 +1,27 @@
+{
+  "id": "B8-07",
+  "module": "B8",
+  "kind": "I",
+  "title": "page.on('websocket') + framereceived: đọc dữ liệu từ feed",
+  "summary": "Bắt WebSocket của trang, tách từng frame nhận được theo ký tự 0x1e, parse JSON, bỏ qua handshake và keepalive, gom số đơn hàng của các message Rows.",
+  "commands": [
+    { "name": "page.on('websocket')", "cat": "B" },
+    { "name": "socket.on('framereceived')", "cat": "B" },
+    { "name": "frame.payload", "cat": "B" },
+    { "name": "split / JSON.parse", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed", "orders": 20, "keepaliveMs": 250 },
+  "timeoutMs": 40000,
+  "rules": {
+    "require": [
+      { "pattern": "page\\.on\\(\\s*['\"]websocket['\"]", "vi": "Phải bắt socket bằng page.on('websocket', ...)." },
+      { "pattern": "['\"]framereceived['\"]", "vi": "Phải nghe frame nhận được bằng socket.on('framereceived', ...)." },
+      { "pattern": "\\.split\\(", "vi": "Một frame có thể chứa nhiều message: phải tách theo ký tự 0x1e (split)." },
+      { "pattern": "JSON\\.parse\\(", "vi": "Mỗi message là JSON: phải JSON.parse." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ điều kiện bằng expect.poll." }
+    ]
+  }
+}

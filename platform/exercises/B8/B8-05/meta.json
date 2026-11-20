@@ -1,0 +1,28 @@
+{
+  "id": "B8-05",
+  "module": "B8",
+  "kind": "I",
+  "title": "page.on: nghe console, pageerror và response",
+  "summary": "Gắn listener trước khi mở trang để ghi lại lỗi console, lỗi JavaScript không bắt được và mọi response có status ≥ 400.",
+  "commands": [
+    { "name": "page.on('console')", "cat": "B" },
+    { "name": "page.on('pageerror')", "cat": "B" },
+    { "name": "page.on('response')", "cat": "B" },
+    { "name": "response.status() / response.url()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed", "brokenCalls": 2, "widgetCrash": true },
+  "rules": {
+    "require": [
+      { "pattern": "page\\.on\\(\\s*['\"]response['\"]", "vi": "Phải nghe response bằng page.on('response', ...)." },
+      { "pattern": "page\\.on\\(\\s*['\"]pageerror['\"]", "vi": "Phải nghe lỗi JavaScript của trang bằng page.on('pageerror', ...)." },
+      { "pattern": "status\\(\\)\\s*>=\\s*400", "vi": "Một response bị coi là lỗi khi status() >= 400." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ điều kiện bằng expect.poll." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "\\[http 500\\] \\S+/api/broken", "vi": "Mỗi response lỗi được in ra dạng [http <status>] <url>." }
+  ]
+}

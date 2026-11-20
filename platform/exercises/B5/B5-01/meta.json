@@ -1,0 +1,47 @@
+{
+  "id": "B5-01",
+  "module": "B5",
+  "kind": "I",
+  "title": "Auto-waiting và actionTimeout",
+  "summary": "Nút Load details bị disable khoảng 4 giây. Quan sát click tự chờ nút enabled; thấy nó fail khi chỉ cho 1 giây; biến thí nghiệm đó thành một assertion rejects.",
+  "commands": [
+    { "name": "auto-waiting của click()", "cat": "B" },
+    { "name": "click({ timeout })", "cat": "B" },
+    { "name": "actionTimeout", "cat": "B" },
+    { "name": "await expect(promise).rejects.toThrow()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "enableMs": 4000 },
+  "rules": {
+    "require": [
+      { "pattern": "click\\(\\s*\\{\\s*timeout:\\s*1_?000\\s*\\}\\s*\\)", "vi": "Phải thử click với timeout 1 giây: click({ timeout: 1_000 })." },
+      { "pattern": "\\.rejects\\.toThrow\\(", "vi": "Phải khẳng định lần click 1 giây thất bại bằng await expect(...).rejects.toThrow(...)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: click tự chờ nút enabled." },
+      { "pattern": "force:\\s*true", "vi": "Không dùng force: true. Nó bỏ qua kiểm tra, bấm cả nút đang disabled." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "detailsLoaded", "min": 1, "max": 1, "vi": "Nút Load details được bấm thành công đúng một lần (sau khi nó enabled)." }
+  ],
+  "quiz": [
+    {
+      "q": "`await button.click()` trên một nút đang disabled thì Playwright làm gì?",
+      "options": [
+        "Bấm luôn, nút disabled không phản ứng",
+        "Báo lỗi ngay lập tức",
+        "Chờ nút trở nên visible, stable, enabled… rồi mới bấm; quá actionTimeout thì báo Timeout",
+        "Reload trang"
+      ],
+      "answer": 2,
+      "why": "Đó là auto-waiting: trước mỗi action, Playwright kiểm tra actionability (attached, visible, stable, nhận được sự kiện, enabled). Log lỗi có dòng 'element is not enabled' khi hết thời gian."
+    },
+    {
+      "q": "Project này có `actionTimeout: 5_000`, `expect.timeout: 5_000`, `navigationTimeout: 15_000`, `timeout: 30_000`. Cái nào giới hạn `await page.getByRole('button').click()`?",
+      "options": ["timeout (30 s)", "actionTimeout (5 s)", "expect.timeout (5 s)", "navigationTimeout (15 s)"],
+      "answer": 1,
+      "why": "actionTimeout giới hạn từng action (click, fill…); expect.timeout giới hạn từng web-first assertion; navigationTimeout giới hạn goto/waitForURL; timeout là của cả test. Muốn đổi cho một lệnh thì truyền { timeout } vào chính lệnh đó."
+    }
+  ]
+}

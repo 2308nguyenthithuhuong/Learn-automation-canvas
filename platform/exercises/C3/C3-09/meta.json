@@ -1,0 +1,40 @@
+{
+  "id": "C3-09",
+  "module": "C3",
+  "kind": "I",
+  "title": "totalRowCount: số 0 đáng ngờ",
+  "summary": "totalRowCount đọc 'Row a - b out of N', nhưng trả 0 cả khi grid còn đang tải lẫn khi bảng không có thanh phân trang. Viết paginationTotal chờ thanh phân trang có số và throw rõ ràng khi bảng không có thanh này.",
+  "commands": [
+    { "name": "totalRowCount(page, scope)", "cat": "C" },
+    { "name": "paginationTotal (tự viết)", "cat": "C" },
+    { "name": "toContainText(regex)", "cat": "B" },
+    { "name": "RegExp exec", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "feedDelayMs": 1500 },
+  "rules": {
+    "require": [
+      { "pattern": "async function paginationTotal", "vi": "Phải tự viết hàm async function paginationTotal(scope)." },
+      { "pattern": "out of", "vi": "Đọc tổng số hàng từ chữ 'out of N' của thanh phân trang." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: chờ tới khi thanh phân trang có số." },
+      { "pattern": "import[^;]*\\btotalRowCount\\b[^;]*from", "vi": "Bài này tự viết bản chặt hơn: không import totalRowCount." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 2, "vi": "Cả 2 test đều chạy." }
+  ],
+  "quiz": [
+    {
+      "q": "Một helper đếm hàng trả về 0. Trường hợp nào KHÔNG thể phân biệt được nếu helper chỉ trả 0?",
+      "options": [
+        "Grid thật sự rỗng, grid còn đang tải, và bảng không có thanh phân trang",
+        "Grid có 8 hàng và grid có 24 hàng",
+        "Không có trường hợp nào: 0 luôn nghĩa là rỗng"
+      ],
+      "answer": 0,
+      "why": "Cả ba trường hợp đều ra 0. Một assertion 'không có đơn nào' sẽ pass sai. Hàm tốt phải chờ trạng thái ổn định và throw khi không đo được."
+    }
+  ]
+}

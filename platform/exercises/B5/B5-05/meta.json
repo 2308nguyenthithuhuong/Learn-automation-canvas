@@ -1,0 +1,32 @@
+{
+  "id": "B5-05",
+  "module": "B5",
+  "kind": "I",
+  "title": "expect.poll: chờ Active Stage đổi thành Order Confirmed",
+  "summary": "Active Stage chỉ đổi từ Pending Confirmation sang Order Confirmed sau khoảng 7 giây. Dùng expect.poll với timeout đủ dài, không sleep.",
+  "commands": [
+    { "name": "expect.poll(fn, { timeout }).toBe(x)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "view": "order", "skeletonMs": 800, "stageDelayMs": 7000 },
+  "rules": {
+    "require": [
+      { "pattern": "expect\\.poll\\(", "vi": "Phải chờ giá trị bằng expect.poll(...)." },
+      { "pattern": "expect\\.poll\\([\\s\\S]*timeout", "vi": "expect.poll phải có timeout đủ dài: mặc định chỉ 5 giây." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: dùng expect.poll." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "stageChanged", "match": { "stage": "Order Confirmed" }, "min": 1, "vi": "Active Stage đã đổi thành Order Confirmed trong lúc test còn chạy." }
+  ],
+  "quiz": [
+    {
+      "q": "`expect.poll(fn).toBe('Order Confirmed')` không có tham số timeout. Nó chờ tối đa bao lâu?",
+      "options": ["Mãi mãi", "Bằng expect.timeout của config (5 s ở đây)", "30 s, bằng timeout của test", "Không chờ, gọi fn một lần"],
+      "answer": 1,
+      "why": "expect.poll dùng chung expect.timeout với các web-first assertion. Giá trị đến sau 7 s thì phải truyền { timeout: 15_000 }."
+    }
+  ]
+}

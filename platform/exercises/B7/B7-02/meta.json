@@ -1,0 +1,37 @@
+{
+  "id": "B7-02",
+  "module": "B7",
+  "kind": "I",
+  "title": "test.use({ storageState }): test sau không đăng nhập lại",
+  "summary": "Test đầu đăng nhập và lưu session ra file. Hai test sau dùng test.use({ storageState }) để mở thẳng Workspace mà không thấy form đăng nhập.",
+  "commands": [
+    { "name": "test.use({ storageState: file })", "cat": "B" },
+    { "name": "test.describe.serial", "cat": "B" },
+    { "name": "os.tmpdir() / path.join", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "session" },
+  "rules": {
+    "require": [
+      { "pattern": "test\\.use\\(\\s*\\{\\s*storageState", "vi": "Các test sau phải dùng test.use({ storageState: ... })." },
+      { "pattern": "context\\.storageState\\(\\s*\\{\\s*path", "vi": "Test đầu phải lưu session bằng context.storageState({ path })." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "login", "min": 1, "max": 1, "vi": "Server chỉ thấy đúng MỘT lần đăng nhập cho cả 3 test." },
+    { "type": "event", "name": "profileLoaded", "match": { "via": "ticket" }, "min": 2, "vi": "Hai test sau vào app nhờ session đã lưu (không qua form đăng nhập)." },
+    { "type": "testsRan", "count": 3, "vi": "Đã chạy đủ 3 test." }
+  ],
+  "quiz": [
+    {
+      "q": "test.use({ storageState: FILE }) đọc file vào lúc nào?",
+      "options": [
+        "Lúc Playwright nạp file spec",
+        "Lúc tạo context cho mỗi test dùng option đó — nên file phải tồn tại trước khi test đó bắt đầu",
+        "Sau khi test xong"
+      ],
+      "answer": 1,
+      "why": "Đó là lý do test lưu file phải chạy trước (serial ở đây, project setup trong bộ test thật)."
+    }
+  ]
+}

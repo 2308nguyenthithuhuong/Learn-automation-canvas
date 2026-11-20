@@ -1,0 +1,25 @@
+{
+  "id": "A5-06",
+  "module": "A5",
+  "kind": "I",
+  "title": "as const và keyof typeof: để tsc bắt mã alert gõ sai",
+  "summary": "Biến catalogue ALERT thành `as const`, suy ra AlertCode và AlertLevel từ nó, rồi để trình biên dịch tìm ra mã alert gõ sai trong file.",
+  "commands": [
+    { "name": "as const", "cat": "A" },
+    { "name": "typeof value (trong vị trí kiểu)", "cat": "A" },
+    { "name": "keyof T", "cat": "A" },
+    { "name": "T[K] (indexed access type)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\}\\s*as\\s+const\\s*;", "vi": "Catalogue `ALERT` phải kết thúc bằng `} as const;`." },
+      { "pattern": "type\\s+AlertCode\\s*=\\s*keyof\\s+typeof\\s+ALERT\\b", "vi": "`AlertCode` phải được suy ra: `keyof typeof ALERT`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." },
+      { "pattern": "\\bas\\s+(?!const\\b|AlertCode\\[\\])", "vi": "Ngoài `as const` (và `Object.keys(ALERT) as AlertCode[]` có sẵn), không ép kiểu bằng `as`: nó sẽ che mất lỗi." },
+      { "pattern": "Record<\\s*string", "vi": "Không \"nới\" ALERT thành `Record<string, ...>`: như vậy tsc không bắt được mã sai nữa." }
+    ]
+  }
+}

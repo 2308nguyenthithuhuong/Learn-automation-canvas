@@ -1,0 +1,29 @@
+{
+  "id": "B8-09",
+  "module": "B8",
+  "kind": "I",
+  "title": "framesent: đọc $filter trang gửi lên socket",
+  "summary": "Nghe các frame trang gửi đi, tìm message Subscribe, tách $filter khỏi Query. Đổi Stage trên trang và kiểm tra trang đăng ký lại với filter mới.",
+  "commands": [
+    { "name": "socket.on('framesent')", "cat": "B" },
+    { "name": "new URLSearchParams(query)", "cat": "A" },
+    { "name": "locator.selectOption(value)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed" },
+  "timeoutMs": 40000,
+  "rules": {
+    "require": [
+      { "pattern": "page\\.on\\(\\s*['\"]websocket['\"]", "vi": "Phải bắt socket bằng page.on('websocket', ...)." },
+      { "pattern": "['\"]framesent['\"]", "vi": "Phải nghe frame trang gửi đi bằng socket.on('framesent', ...)." },
+      { "pattern": "Subscribe", "vi": "Phải lọc ra message có target 'Subscribe'." }
+    ],
+    "forbid": [
+      { "pattern": "Feed info|\\.feed-info", "vi": "Đọc filter từ frame trang gửi đi, không phải từ bảng Feed info." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ điều kiện bằng expect.poll." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "feedStageChanged", "match": { "stage": "Delivered" }, "min": 1, "vi": "Stage trên trang được đổi sang Delivered." }
+  ]
+}

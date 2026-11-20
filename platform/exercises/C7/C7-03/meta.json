@@ -1,0 +1,51 @@
+{
+  "id": "C7-03",
+  "module": "C7",
+  "kind": "I",
+  "title": "Step id không phải số thứ tự",
+  "summary": "Test case có các step mang id 4, 8, 6, 9 (theo thứ tự hiển thị). Gắn @steps và đánh số bằng chứng theo ĐÚNG id, không theo 1..n.",
+  "commands": [
+    { "name": "{ tag: ['@case:<id>', '@steps:<ids>'] }", "cat": "B" },
+    { "name": "attachStepShot(page, stepId, name)", "cat": "C" },
+    { "name": "test.step", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "'@case:9300'", "vi": "Gắn tag case: '@case:9300'." },
+      { "pattern": "'@steps:4,8,6,9'", "vi": "Gắn tag step theo đúng id và thứ tự hiển thị: '@steps:4,8,6,9'." }
+    ],
+    "forbid": [
+      { "pattern": "attachStepShot\\(\\s*page\\s*,\\s*[1235]\\s*,", "vi": "Bằng chứng phải mang id của step (4, 8, 6, 9), không phải số thứ tự 1..4." }
+    ]
+  },
+  "checks": [
+    { "type": "attachment", "pattern": "^step-4 — ", "vi": "Có bằng chứng cho step id 4." },
+    { "type": "attachment", "pattern": "^step-8 — ", "vi": "Có bằng chứng cho step id 8." },
+    { "type": "attachment", "pattern": "^step-6 — ", "vi": "Có bằng chứng cho step id 6." },
+    { "type": "attachment", "pattern": "^step-9 — ", "vi": "Có bằng chứng cho step id 9." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "vi": "Đã mở một hàng của Sales Order Items." }
+  ],
+  "quiz": [
+    {
+      "q": "Test case hiển thị 4 step, công cụ quản lý test case gán id 4, 8, 6, 9. Step thứ hai (theo thứ tự hiển thị) có bằng chứng tên là gì?",
+      "options": ["step-2 — …", "step-8 — …", "step-6 — …", "step-4 — …"],
+      "answer": 1,
+      "why": "Id là khoá mà công cụ dùng để gắn kết quả vào step; nó được cấp khi step được tạo, nên sau khi chèn/xoá/sắp xếp lại step, id không còn trùng với vị trí."
+    },
+    {
+      "q": "Vì sao id của step có thể là 4, 8, 6, 9 thay vì 1, 2, 3, 4?",
+      "options": ["Do lỗi của công cụ", "Id được cấp tăng dần khi tạo step; người viết test case đã xoá, chèn và kéo thả step nên thứ tự hiển thị khác thứ tự tạo", "Vì step chẵn là step kiểm tra", "Vì Playwright đánh số lại"],
+      "answer": 1,
+      "why": "Luôn đọc id thật của step trong test case trước khi gắn @steps và đặt tên bằng chứng."
+    },
+    {
+      "q": "Reporter gửi kết quả cho step '6' nhưng spec lại ghi bằng chứng 'step-3 — …'. Hậu quả?",
+      "options": ["Không sao, reporter tự đổi", "Bằng chứng bị gắn vào step id 3 (một step khác hoặc không tồn tại): kết quả trên công cụ sai lệch", "Test fail", "Playwright báo lỗi tag"],
+      "answer": 1,
+      "why": "Tên bằng chứng là cách duy nhất reporter biết ảnh nào thuộc step nào."
+    }
+  ]
+}

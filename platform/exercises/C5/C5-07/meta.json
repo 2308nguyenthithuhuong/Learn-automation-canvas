@@ -1,0 +1,36 @@
+{
+  "id": "C5-07",
+  "module": "C5",
+  "kind": "D",
+  "title": "Debug: action thứ hai \"pass\" nhờ toast của action thứ nhất",
+  "summary": "Hai action liên tiếp, test xanh, nhưng server chỉ chạy một. Toast cũ còn trên màn hình đã trả lời thay cho action thứ hai. Làm cho mỗi bước chỉ pass khi CHÍNH action của nó chạy xong.",
+  "commands": [
+    { "name": "expect(page.locator('#toast-container > *')).toHaveCount(0)", "cat": "B" },
+    { "name": "confirmActionSubmit(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "toastMs": 6000, "actionDelayMs": 1200 },
+  "timeoutMs": 90000,
+  "rules": {
+    "require": [
+      { "pattern": "applied to (\\$\\{|SO-1)", "vi": "Toast cần chờ phải nêu tên đơn (\"… has been applied to <đơn>\"), không chỉ /has been applied/." },
+      { "pattern": "toast-container > \\*", "vi": "Chờ các toast cũ biến mất (`#toast-container > *` về 0) trước khi chạy action tiếp." }
+    ],
+    "forbid": [
+      { "pattern": "\\.catch\\(", "vi": "Đừng nuốt lỗi bằng .catch(): nếu hộp xác nhận không hiện thì đó chính là thông tin bạn cần." },
+      { "pattern": "submitRowAction\\(|submitActionTryingEachReason\\(", "vi": "Bài này sửa bằng cơ chế thô: chưa dùng submitRowAction (bài sau)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "actionSubmitted", "match": { "action": "mark_prioritized", "key": "SO-10002" }, "min": 1, "vi": "Action trên SO-10002 thực sự được gửi đi." },
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "mark_prioritized", "order": "SO-10001" }, { "action": "mark_prioritized", "order": "SO-10002" }], "vi": "Server đã chạy HAI action: SO-10001 và SO-10002 (ops.actionsRun)." }
+  ],
+  "quiz": [
+    {
+      "q": "Assertion toContainText(/has been applied/) trên #toast-container chứng minh điều gì?",
+      "options": ["Action vừa bấm đã chạy xong", "Chỉ chứng minh có MỘT toast nào đó đang hiện chữ đó, có thể là toast của action trước", "Server đã lưu dữ liệu"],
+      "answer": 1,
+      "why": "Toast sống vài giây. Một assertion chung chung có thể khớp với bằng chứng cũ. Hãy nêu tên đơn và chờ toast cũ biến mất trước."
+    }
+  ]
+}

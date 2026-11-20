@@ -1,0 +1,35 @@
+{
+  "id": "B5-07",
+  "module": "B5",
+  "kind": "D",
+  "title": "Debug: waitForTimeout(5000) lúc pass lúc fail",
+  "summary": "Spec ngủ cố định 5 giây rồi đọc Active Stage. Ở bài này đơn được xác nhận sau 8 giây nên spec luôn fail. Thay giấc ngủ bằng một điều kiện chờ.",
+  "commands": [
+    { "name": "page.waitForTimeout(ms) — phương án cuối", "cat": "B" },
+    { "name": "toHaveText(text, { timeout })", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "view": "order", "skeletonMs": 800, "stageDelayMs": 8000 },
+  "rules": {
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Bỏ waitForTimeout: chờ ĐIỀU KIỆN (giá trị bằng Order Confirmed), không chờ một khoảng thời gian." },
+      { "pattern": "setTimeout\\(", "vi": "Không thay waitForTimeout bằng một setTimeout tự viết: vẫn là giấc ngủ cố định." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "stageChanged", "match": { "stage": "Order Confirmed" }, "min": 1, "vi": "Active Stage đã đổi thành Order Confirmed trong lúc test còn chạy." }
+  ],
+  "quiz": [
+    {
+      "q": "Backend xác nhận đơn sau 3–10 giây tuỳ lúc. Vì sao `waitForTimeout(10_000)` vẫn là lựa chọn tồi?",
+      "options": [
+        "Vì nó không chạy được trong TypeScript",
+        "Vì lần nào test cũng mất đủ 10 giây, kể cả khi đơn được xác nhận sau 3 giây; và ngày nào backend chậm 11 giây thì test lại fail",
+        "Vì Playwright giới hạn waitForTimeout ở 5 giây",
+        "Không tồi, đó là cách đúng"
+      ],
+      "answer": 1,
+      "why": "Chờ cứng luôn trả giá hai lần: chậm khi app nhanh, fail khi app chậm hơn con số bạn đoán. Chờ điều kiện (toHaveText, poll) dừng ngay khi điều kiện đúng, và chỉ fail khi thật sự quá timeout."
+    }
+  ]
+}

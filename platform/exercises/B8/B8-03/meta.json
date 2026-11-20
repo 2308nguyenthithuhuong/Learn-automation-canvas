@@ -1,0 +1,23 @@
+{
+  "id": "B8-03",
+  "module": "B8",
+  "kind": "I",
+  "title": "locator.evaluateAll: đọc cả bảng trong một lượt",
+  "summary": "Đọc mọi cặp th/td của bảng Feed info thành một object bằng một lần evaluateAll, thay vì gọi textContent() từng ô.",
+  "commands": [
+    { "name": "locator.evaluateAll(fn)", "cat": "B" },
+    { "name": "Object.fromEntries", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed", "orders": 17 },
+  "rules": {
+    "require": [
+      { "pattern": "evaluateAll\\(", "vi": "Phải đọc các hàng bằng một lần locator.evaluateAll(...)." }
+    ],
+    "forbid": [
+      { "pattern": "\\.nth\\(", "vi": "Không lặp từng hàng bằng .nth(i): đọc tất cả trong một lần evaluateAll." },
+      { "pattern": "allTextContents|allInnerTexts", "vi": "Bài này luyện evaluateAll: không dùng allTextContents/allInnerTexts." },
+      { "pattern": "\\.(textContent|innerText)\\(\\)", "vi": "Không gọi locator.textContent() từng ô: mỗi lần gọi là một lượt hỏi trình duyệt." }
+    ]
+  }
+}

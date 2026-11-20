@@ -1,0 +1,44 @@
+{
+  "id": "B4-03",
+  "module": "B4",
+  "kind": "I",
+  "title": "Trạng thái phần tử: class, enabled, checked, value, attached",
+  "summary": "Kiểm tra tab đang chọn có class selected, nút Submit chỉ enabled sau khi tick Reviewed, ô Customer reference có giá trị, và một hàng ẩn vẫn nằm trong DOM; rồi Submit.",
+  "commands": [
+    { "name": "expect(locator).toHaveClass(regex)", "cat": "B" },
+    { "name": "expect(locator).toBeEnabled() / toBeDisabled()", "cat": "B" },
+    { "name": "expect(locator).toBeChecked()", "cat": "B" },
+    { "name": "expect(locator).toHaveValue(value)", "cat": "B" },
+    { "name": "expect(locator).toBeAttached()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.toHaveClass\\(", "vi": "Phải kiểm tra class của tab bằng toHaveClass()." },
+      { "pattern": "\\.toBeEnabled\\(", "vi": "Phải kiểm tra nút Submit bằng toBeEnabled()." },
+      { "pattern": "\\.toBeChecked\\(", "vi": "Phải kiểm tra ô Reviewed bằng toBeChecked()." },
+      { "pattern": "\\.toHaveValue\\(", "vi": "Phải kiểm tra ô Customer reference bằng toHaveValue()." },
+      { "pattern": "\\.toBeAttached\\(", "vi": "Phải kiểm tra hàng Incoterms bằng toBeAttached()." }
+    ],
+    "forbid": [
+      { "pattern": "toHaveClass\\(\\s*['\"`]selected['\"`]", "vi": "toHaveClass('selected') so với TOÀN BỘ thuộc tính class nên luôn fail: dùng regex /selected/." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "detailsSubmitted", "match": { "reviewed": true, "reference": "PO-7781" }, "min": 1, "max": 1, "vi": "Form được Submit đúng một lần, với Reviewed đã tick và reference PO-7781." }
+  ],
+  "quiz": [
+    {
+      "q": "Một hàng nằm trong section đang thu gọn (display:none). Assertion nào PASS?",
+      "options": [
+        "expect(row).toBeVisible()",
+        "expect(row).toBeAttached()",
+        "expect(row).toHaveCount(0)",
+        "Không assertion nào, vì Playwright không thấy phần tử ẩn"
+      ],
+      "answer": 1,
+      "why": "toBeAttached chỉ hỏi 'phần tử có trong DOM không', không quan tâm nó có hiển thị hay không. Hàng ẩn vẫn có trong DOM nên toHaveCount(1) cũng đúng, còn toBeVisible thì fail."
+    }
+  ]
+}

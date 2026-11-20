@@ -1,0 +1,29 @@
+{
+  "id": "B8-06",
+  "module": "B8",
+  "kind": "I",
+  "title": "page.request.get với bearer token",
+  "summary": "Gọi thẳng REST API /api/feed/summary bằng page.request.get, gửi kèm header Authorization: Bearer lấy từ sessionStorage của trang, rồi đối chiếu với những gì trang hiển thị.",
+  "commands": [
+    { "name": "page.request.get(url, { headers })", "cat": "B" },
+    { "name": "response.status() / response.json()", "cat": "B" },
+    { "name": "page.evaluate(() => sessionStorage.getItem(...))", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed", "orders": 14 },
+  "rules": {
+    "require": [
+      { "pattern": "request\\.get\\(", "vi": "Phải gọi API bằng page.request.get(...)." },
+      { "pattern": "Authorization", "vi": "Phải gửi header Authorization." },
+      { "pattern": "Bearer ", "vi": "Header Authorization có dạng `Bearer <token>`." },
+      { "pattern": "sessionStorage", "vi": "Token phải đọc từ sessionStorage của trang (page.evaluate)." }
+    ],
+    "forbid": [
+      { "pattern": "\\bfetch\\(", "vi": "Không gọi fetch trong trình duyệt: bài này luyện page.request." },
+      { "pattern": "auth/token", "vi": "Đừng tự xin token mới: dùng token trang đã lưu trong sessionStorage." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "feed.lastSummaryCall", "match": { "authorized": true }, "vi": "Server nhận lời gọi /api/feed/summary kèm bearer token hợp lệ." }
+  ]
+}

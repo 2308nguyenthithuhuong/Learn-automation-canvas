@@ -1,0 +1,51 @@
+{
+  "id": "B6-07",
+  "module": "B6",
+  "kind": "I",
+  "title": "Override fixture có sẵn: context với init script",
+  "summary": "Một tour chào mừng che kín trang mỗi lần mở. Override fixture context để chèn một init script đánh dấu 'đã xem tour' trước khi app chạy, cho mọi test trong file.",
+  "commands": [
+    { "name": "base.extend({ context: async ({ context }, use) => ... })", "cat": "B" },
+    { "name": "context.addInitScript(fn)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy", "tour": true },
+  "rules": {
+    "require": [
+      { "pattern": "context\\s*:\\s*async\\s*\\(\\s*\\{\\s*context", "vi": "Phải override fixture có sẵn: context: async ({ context }, use) => { ... }." },
+      { "pattern": "context\\.addInitScript\\(", "vi": "Phải chèn init script bằng context.addInitScript(...)." }
+    ],
+    "forbid": [
+      { "pattern": "Skip tour", "vi": "Không bấm Skip tour: mục tiêu là tour không bao giờ hiện." },
+      { "pattern": "page\\.addInitScript\\(", "vi": "Đặt init script trong fixture context, không phải trong từng test với page.addInitScript." },
+      { "pattern": "force\\s*:\\s*true", "vi": "Không click xuyên lớp phủ bằng { force: true }." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "tourShown", "max": 0, "min": 0, "vi": "Tour chào mừng không hiện lần nào." },
+    { "type": "event", "name": "orderOpened", "match": { "order": "SO-20003" }, "min": 1, "vi": "Đơn SO-20003 đã được mở." },
+    { "type": "event", "name": "noteAdded", "min": 1, "vi": "Một ghi chú đã được thêm." }
+  ],
+  "quiz": [
+    {
+      "q": "Init script đăng ký bằng context.addInitScript chạy khi nào?",
+      "options": [
+        "Một lần, ngay lúc gọi addInitScript",
+        "Trong mỗi trang của context, mỗi lần trang tải một tài liệu mới, TRƯỚC mọi script của app",
+        "Sau khi trang tải xong"
+      ],
+      "answer": 1,
+      "why": "Vì chạy trước script của app, init script đặt sẵn được localStorage, biến window… mà app sẽ đọc lúc khởi động."
+    },
+    {
+      "q": "Override `context` thay vì gọi page.addInitScript trong từng test có lợi gì?",
+      "options": [
+        "Chạy nhanh hơn",
+        "Mọi test dùng `test` này đều được chuẩn bị giống nhau, kể cả trang mở thêm trong cùng context; không test nào quên",
+        "page.addInitScript không tồn tại"
+      ],
+      "answer": 1,
+      "why": "Fixture là chỗ đặt việc chuẩn bị chung. Test chỉ còn nội dung nghiệp vụ."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "A3-11",
+  "module": "A3",
+  "kind": "T",
+  "title": "Tổng hợp: đọc details panel và danh sách alert",
+  "summary": "Từ các cặp [label, value] 'đọc từ details panel' và danh sách alert, viết toRecord (làm sạch nhãn), has(...codes) và describeAlerts → 'LATE (High), PEND-CONF (Medium)'.",
+  "commands": [
+    { "name": "map / filter / some / every", "cat": "A" },
+    { "name": "destructuring, spread, rest", "cat": "A" },
+    { "name": "Object.fromEntries", "cat": "A" },
+    { "name": "Map / Set", "cat": "A" },
+    { "name": "closure", "cat": "A" },
+    { "name": "regex .replace", "cat": "A" },
+    { "name": ".sort((a, b) => ...)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "Object\\.fromEntries\\(", "vi": "toRecord phải tạo object bằng `Object.fromEntries(...)`." },
+      { "pattern": "\\bhas\\s*(=\\s*)?\\(\\s*\\.\\.\\.\\s*codes", "vi": "`has` phải nhận các code bằng rest parameter `...codes`." },
+      { "pattern": "\\.sort\\(", "vi": "describeAlerts phải sắp xếp bằng `.sort(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "[^=!<>]==[^=]|!=[^=]", "vi": "Không dùng `==` hay `!=` — luôn dùng `===` và `!==`." },
+      { "pattern": "\\bvar\\s", "vi": "Không dùng `var`." }
+    ]
+  },
+  "consecutive": 2
+}

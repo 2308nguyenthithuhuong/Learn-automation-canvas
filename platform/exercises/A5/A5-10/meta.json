@@ -1,0 +1,28 @@
+{
+  "id": "A5-10",
+  "module": "A5",
+  "kind": "T",
+  "title": "Tổng hợp: module alerts mini",
+  "summary": "Viết module alerts: catalogue ALERT `as const`, AlertCode, AlertLevel, interface RowAlert, expectAlert / expectNoAlert dùng expect có thông điệp nêu đơn hàng, mã alert và chỗ sai.",
+  "commands": [
+    { "name": "as const / keyof typeof", "cat": "A" },
+    { "name": "interface", "cat": "A" },
+    { "name": "import { expect } from '@playwright/test'", "cat": "B" },
+    { "name": "expect(value, message)", "cat": "B" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\}\\s*as\\s+const\\s*;", "vi": "Catalogue `ALERT` phải là `as const`." },
+      { "pattern": "type\\s+AlertCode\\s*=\\s*keyof\\s+typeof\\s+ALERT\\b", "vi": "`AlertCode` phải được suy ra: `keyof typeof ALERT`." },
+      { "pattern": "\\binterface\\s+RowAlert\\b", "vi": "`RowAlert` phải là một `interface`." },
+      { "pattern": "import\\s*\\{[^}]*\\bexpect\\b[^}]*\\}\\s*from\\s*['\"]@playwright/test['\"]", "vi": "Phải dùng `expect` của Playwright: `import { expect } from '@playwright/test'`." },
+      { "pattern": "expect\\([^;]*,\\s*`", "vi": "Mỗi `expect` phải có thông điệp (tham số thứ hai) viết bằng template literal, nêu đơn hàng và mã alert." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." },
+      { "pattern": "\\bas\\s+(?!const\\b|AlertCode\\[\\])", "vi": "Ngoài `as const`, không ép kiểu bằng `as`." }
+    ]
+  },
+  "consecutive": 2
+}

@@ -1,0 +1,90 @@
+{
+  "id": "C1-04",
+  "module": "C1",
+  "kind": "I",
+  "title": "Tự viết switchRole: nhãn đổi trước, token đến sau",
+  "summary": "Đổi role trong User settings. Nhãn của picker đổi ngay, còn token mới đến sau và app reload. Viết switchRole chờ TOKEN mới và app boot lại, rồi trả về role cũ.",
+  "commands": [
+    {
+      "name": "switchRole (tự viết)",
+      "cat": "C"
+    },
+    {
+      "name": "accessToken(page)",
+      "cat": "C"
+    },
+    {
+      "name": "page.waitForResponse(predicate)",
+      "cat": "B"
+    },
+    {
+      "name": "expect.poll(fn)",
+      "cat": "B"
+    },
+    {
+      "name": "apiGet(page, path)",
+      "cat": "C"
+    }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": {
+    "entry": "ops",
+    "roleSwitchDelayMs": 1500
+  },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      {
+        "pattern": "async function switchRole",
+        "vi": "Phải tự viết hàm async function switchRole(page, role)."
+      },
+      {
+        "pattern": "accessToken\\(|mini-ops\\.token",
+        "vi": "switchRole phải đọc token (accessToken hoặc sessionStorage 'mini-ops.token') để biết token mới đã đến chưa."
+      }
+    ],
+    "forbid": [
+      {
+        "pattern": "import[^;]*\\bswitchRole\\b[^;]*from",
+        "vi": "Bài này tự viết: không import switchRole có sẵn."
+      },
+      {
+        "pattern": "waitForTimeout\\(",
+        "vi": "Không dùng waitForTimeout để 'đợi token': thời gian cấp token mỗi lần một khác."
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "event",
+      "name": "dashboardShown",
+      "match": {
+        "name": "Sales Orders",
+        "byUser": false
+      },
+      "vi": "App đã thật sự reload dưới role Read Only (dashboard mặc định 'Sales Orders')."
+    },
+    {
+      "type": "event",
+      "name": "dashboardShown",
+      "match": {
+        "name": "Sales Orders",
+        "byUser": false
+      },
+      "min": 2,
+      "vi": "App đã reload thêm một lần nữa sau khi role cũ được trả lại."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Sau khi chọn role mới, nhãn picker đã hiện 'Read Only Role'. Vì sao chưa được gọi API ngay?",
+      "options": [
+        "Vì API luôn chậm hơn giao diện",
+        "Vì role nằm trong TOKEN; nhãn đổi trước, token mới đến sau. Gọi API lúc này vẫn mang token cũ nên vẫn là role cũ",
+        "Vì phải đóng settings panel trước"
+      ],
+      "answer": 1,
+      "why": "Thứ quyết định quyền của API call là token. Chỉ khi token đã đổi và app đã boot lại thì mới là role mới."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "C5-09",
+  "module": "C5",
+  "kind": "I",
+  "title": "submitActionTryingEachReason: thử từng Reason tới khi được chấp nhận",
+  "summary": "Server quyết định Reason nào hợp với từng đơn. Thử theo thứ tự ưu tiên của test case; Reason bị từ chối hiện lỗi ngay trong dialog, helper thử Reason tiếp theo.",
+  "commands": [
+    { "name": "submitActionTryingEachReason(page, preferredFirst, label?)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "submitActionTryingEachReason\\(page,\\s*\\[\\s*['\"]Tender['\"],\\s*['\"]Stock Shortage['\"]\\s*\\]", "vi": "Gọi submitActionTryingEachReason(page, ['Tender', 'Stock Shortage'])." }
+    ],
+    "forbid": [
+      { "pattern": "chooseActionFormValue\\(page,\\s*['\"]Reason", "vi": "Không tự chọn Reason: để helper thử theo thứ tự ưu tiên." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "actionRejected", "match": { "action": "mark_prioritized", "key": "SO-10002" }, "min": 2, "max": 2, "vi": "Hai Reason ưu tiên (Tender, Stock Shortage) bị server từ chối, đúng như mong đợi." },
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "mark_prioritized", "order": "SO-10002", "fields": { "Reason": "Customer Escalation" } }], "vi": "Server chạy đúng một action, với Reason Customer Escalation." },
+    { "type": "stdout", "pattern": "accepted reason: Customer Escalation", "vi": "Test in ra Reason được chấp nhận." }
+  ],
+  "quiz": [
+    {
+      "q": "Một Reason bị từ chối thì dialog ra sao?",
+      "options": ["Đóng lại và hiện toast lỗi", "Vẫn mở, hiện lỗi trong .action-layout__error, và không có hộp xác nhận; có thể chọn Reason khác rồi Submit lại", "App reload"],
+      "answer": 1,
+      "why": "Server kiểm tra trước khi hỏi xác nhận. Helper chờ 'hộp xác nhận HOẶC lỗi' để biết lần thử này kết thúc theo hướng nào."
+    }
+  ]
+}

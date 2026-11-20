@@ -1,0 +1,26 @@
+{
+  "id": "C3-05",
+  "module": "C3",
+  "kind": "D",
+  "title": "Debug: panel không bao giờ tự cập nhật",
+  "summary": "Một đồng nghiệp ưu tiên đơn SO-10001 trong lúc panel đang mở. expect.poll đọc lại panel suốt 15 giây mà không bao giờ thấy 'Yes', vì panel không tự tải lại. Sửa bằng cách mở lại hàng mỗi vòng retry.",
+  "commands": [
+    { "name": "expect.poll vs toPass", "cat": "B" },
+    { "name": "openFirstRow (mở lại mỗi vòng)", "cat": "C" },
+    { "name": "apiSend(page, method, path, data)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "actionDelayMs": 3000, "passMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [{ "pattern": "\\.toPass\\(", "vi": "Mở lại hàng và đọc panel trong cùng một khối expect(async () => {…}).toPass()." }],
+    "forbid": [
+      { "pattern": "panelWhen", "vi": "Bài này tự sửa bằng toPass; panelWhen là bài sau." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: thời gian xử lý của backend mỗi lần một khác." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "mark_prioritized", "order": "SO-10001" }], "vi": "Backend đã ưu tiên SO-10001 đúng một lần." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "my-orders", "key": "SO-10001" }, "min": 2, "vi": "SO-10001 được mở lại (ít nhất 2 lần) để panel tải giá trị mới." }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "C7-05",
+  "module": "C7",
+  "kind": "Q",
+  "title": "Phân loại lỗi (triage): 8 thông điệp thật",
+  "summary": "Đọc 8 thông điệp lỗi lấy từ log và xếp mỗi cái vào một nhóm: infra-unreachable, session-lost, seeding, app-stall, timeout-budget, assertion, unknown.",
+  "commands": [
+    { "name": "triage buckets", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "quiz": [
+    {
+      "q": "1) `page.goto: net::ERR_CONNECTION_REFUSED at https://app.test.example/ops/dashboard`",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 0,
+      "why": "Trình duyệt không kết nối được tới máy chủ: môi trường không truy cập được. Không có gì để sửa trong spec."
+    },
+    {
+      "q": "2) `Error: no authenticated API call succeeded — the session is not valid` (trong log: `GET /api/profile 401 missing or expired bearer token`)",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 1,
+      "why": "Máy chủ trả lời được, nhưng token không còn hợp lệ: phiên đăng nhập đã mất (hết hạn, đổi role, bị thu hồi)."
+    },
+    {
+      "q": "3) `Error: Publish run pub-17 reported success but produced nothing for sales-orders: producer: error: broker not reachable — 0 message(s) written to sales-orders`",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 2,
+      "why": "App vẫn truy cập được; thứ hỏng là đường tạo dữ liệu test. Chữ \"not reachable\" nói về broker của bước seed, nên lỗi thuộc nhóm seeding."
+    },
+    {
+      "q": "4) `Error: the grid never finished loading` — `expect(locator).toHaveCount(expected) failed. Locator: locator('app-widget-container').locator('.data-table__skeleton') Expected: 0 Received: 1 Timeout: 30000ms`",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 3,
+      "why": "App đã lên nhưng một màn hình kẹt ở trạng thái đang tải. Dù được báo qua một expect, nguyên nhân là app bị treo, không phải giá trị sai."
+    },
+    {
+      "q": "5) `Test timeout of 60000ms exceeded.` — dòng cuối trong log: `waiting for findSeededOrder (timeout 90000ms)`",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 4,
+      "why": "Test bị cắt ngang khi một lần chờ bên trong vẫn còn ngân sách: test.setTimeout nhỏ hơn tổng các lần chờ (C6-09)."
+    },
+    {
+      "q": "6) `Error: K3M9Q2AB1SOTST: PEND-OVERDUE severity` — `expect(received).toBe(expected) Expected: \"Medium\" Received: \"Info\"`",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 5,
+      "why": "Mọi thứ chạy tới nơi, và app trả về một giá trị khác điều test case mong đợi: đây là kết quả kiểm thử thật (có thể là bug của app)."
+    },
+    {
+      "q": "7) `TypeError: Cannot read properties of undefined (reading 'restore')` tại `exercise.spec.ts:48`",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 6,
+      "why": "Không khớp nhóm nào ở trên: một lỗi lập trình trong chính spec. Nhóm unknown là nơi người đọc phải mở trace và code ra xem."
+    },
+    {
+      "q": "8) `Error: the app shell never rendered` — ảnh chụp lúc fail cho thấy form đăng nhập (`#usernameInput`) giữa chừng một test 15 phút",
+      "options": ["infra-unreachable", "session-lost", "seeding", "app-stall", "timeout-budget", "assertion", "unknown"],
+      "answer": 1,
+      "why": "Thông điệp là triệu chứng; ảnh chụp cho thấy nguyên nhân: app đã đá người dùng về trang đăng nhập (phiên hết hạn). Luôn nhìn cả bằng chứng chứ không chỉ dòng đầu của lỗi."
+    }
+  ]
+}

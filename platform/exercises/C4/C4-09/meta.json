@@ -1,0 +1,39 @@
+{
+  "id": "C4-09",
+  "module": "C4",
+  "kind": "I",
+  "title": "openDashboardGrid: 'keep' hay một bộ rule",
+  "summary": "So sánh hai cách vào grid: 'keep' giữ bộ lọc đã lưu, còn một mảng rule thì THAY bộ lọc (kể cả mảng rỗng). Đo thời gian mỗi lần vào.",
+  "commands": [
+    { "name": "openDashboardGrid(page, rules | 'keep', dashboard)", "cat": "C" },
+    { "name": "setGridFilter(page, scope, rules)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 90000,
+  "rules": {
+    "require": [
+      { "pattern": "openDashboardGrid\\(page,\\s*['\"]keep['\"],\\s*['\"]Sales Orders['\"]", "vi": "Vào Sales Orders bằng openDashboardGrid(page, 'keep', 'Sales Orders')." },
+      { "pattern": "openDashboardGrid\\(page,\\s*\\[.*C100.*\\],\\s*['\"]Purchase Orders['\"]", "vi": "Vào Purchase Orders với rule Plant C100." },
+      { "pattern": "finally", "vi": "Trả bộ lọc Purchase Order Items về trong finally." }
+    ],
+    "forbid": [
+      { "pattern": "openDashboardGrid\\(page,\\s*\\[\\s*\\],\\s*['\"]Sales Orders", "vi": "openDashboardGrid(page, [], 'Sales Orders') XOÁ bộ lọc chung: muốn giữ bộ lọc thì dùng 'keep'." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetFilterSaved", "match": { "widget": "sales-order-items" }, "max": 0, "min": 0, "vi": "Bộ lọc chung của Sales Order Items không bị lưu lại lần nào." },
+    { "type": "event", "name": "widgetFilterSaved", "match": { "widget": "purchase-order-items", "rules": [{ "property": "Plant", "operator": "Is", "value": ["C100"] }] }, "vi": "Bộ lọc Purchase Order Items đã được thay bằng Plant Is C100." },
+    { "type": "state", "path": "ops.widgets.purchase-order-items.filter", "match": [], "vi": "Cuối test, bộ lọc Purchase Order Items trở lại như ban đầu (rỗng)." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc chung của Sales Order Items không đổi." },
+    { "type": "stdout", "pattern": "second entry.*\\d+ ms", "vi": "Test in ra thời gian của lần vào thứ hai (`second entry ... ms`)." }
+  ],
+  "quiz": [
+    {
+      "q": "openDashboardGrid(page, [], 'Sales Orders') làm gì?",
+      "options": ["Mở grid và giữ bộ lọc đang lưu", "Thay bộ lọc bằng 'không rule nào', tức là xoá rule chung", "Báo lỗi vì mảng rỗng"],
+      "answer": 1,
+      "why": "Một mảng nghĩa là 'đặt bộ lọc đúng bằng mảng này'. Muốn không đụng vào bộ lọc thì phải nói rõ: 'keep'."
+    }
+  ]
+}

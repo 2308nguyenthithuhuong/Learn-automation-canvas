@@ -1,0 +1,37 @@
+{
+  "id": "C4-01",
+  "module": "C4",
+  "kind": "I",
+  "title": "Tìm grid widget duy nhất của dashboard",
+  "summary": "Đọc định nghĩa dashboard qua API bằng findDashboard, rồi dùng soleGridWidget để lấy đúng grid thay vì đoán \"widget đầu tiên\".",
+  "commands": [
+    { "name": "findDashboard(page, name)", "cat": "C" },
+    { "name": "soleGridWidget(page, dashboard)", "cat": "C" },
+    { "name": "widget(page, title)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "findDashboard\\(", "vi": "Đọc định nghĩa dashboard bằng findDashboard(page, 'Sales Orders')." },
+      { "pattern": "soleGridWidget\\(", "vi": "Lấy grid bằng soleGridWidget(page, 'Sales Orders')." },
+      { "pattern": "widget\\(page,\\s*['\"]Prioritized['\"]", "vi": "Tìm KPI tile bằng widget(page, 'Prioritized')." }
+    ],
+    "forbid": [
+      { "pattern": "app-widget-container['\"]\\)\\.(first|nth|last)\\(", "vi": "Không chọn widget theo vị trí (.first()/.nth()/.last()): thứ tự widget không phải là định nghĩa." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "dashboardShown", "match": { "name": "Sales Orders" }, "vi": "Dashboard Sales Orders đã được mở." },
+    { "type": "stdout", "pattern": "Sales Order Items", "vi": "Test in ra danh sách widget đọc được từ API." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao soleGridWidget lấy tên grid từ API thay vì lấy widget đầu tiên trên trang?",
+      "options": ["Vì API nhanh hơn DOM", "Vì định nghĩa dashboard nói widget nào là grid; vị trí trên trang có thể là KPI tile hoặc đổi khi layout đổi", "Vì DOM không có tiêu đề widget"],
+      "answer": 1,
+      "why": "Widget đầu tiên của Sales Orders là KPI \"Prioritized\". Định nghĩa (type TableWidget) mới nói đâu là grid."
+    }
+  ]
+}

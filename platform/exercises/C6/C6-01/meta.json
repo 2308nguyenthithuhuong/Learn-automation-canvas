@@ -1,0 +1,27 @@
+{
+  "id": "C6-01",
+  "module": "C6",
+  "kind": "I",
+  "title": "Payload builder với Partial<>",
+  "summary": "Viết unconfirmedOrder(number, overrides) dựng trên salesOrder(): mặc định confirmedQuantity 0, chỉ ghi đè những gì kịch bản cần.",
+  "commands": [
+    { "name": "Partial<SalesOrderSpec>", "cat": "A" },
+    { "name": "{ ...defaults, ...overrides } (spread)", "cat": "A" },
+    { "name": "salesOrder(spec)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "rules": {
+    "require": [
+      { "pattern": "Partial<\\s*SalesOrderSpec\\s*>", "vi": "Tham số overrides phải có kiểu Partial<SalesOrderSpec>." },
+      { "pattern": "salesOrder\\(", "vi": "Dựng trên builder salesOrder(...) của kit, đừng viết lại toàn bộ message." },
+      { "pattern": "\\.\\.\\.\\s*overrides", "vi": "Trải (spread) overrides vào message: `...overrides`." }
+    ],
+    "forbid": [
+      { "pattern": "customer\\s*:|plant\\s*:", "vi": "Không chép lại các giá trị mặc định của salesOrder(): builder đã có sẵn chúng." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 3, "vi": "Cả 3 test của builder đều chạy." }
+  ]
+}

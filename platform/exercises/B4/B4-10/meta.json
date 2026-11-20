@@ -1,0 +1,38 @@
+{
+  "id": "B4-10",
+  "module": "B4",
+  "kind": "I",
+  "title": "Section thu gọn: getByRole không thấy hàng bị display:none",
+  "summary": "Hàng Incoterms nằm trong section Logistics đang thu gọn. getByRole('row') không thấy nó. Đọc nó bằng CSS + toBeAttached, rồi mở section và dùng lại getByRole.",
+  "commands": [
+    { "name": "getByRole bỏ qua phần tử ẩn", "cat": "B" },
+    { "name": "expect(locator).toBeAttached()", "cat": "B" },
+    { "name": "expect(locator).toBeHidden()", "cat": "B" },
+    { "name": "locator('tr', { has })", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details" },
+  "rules": {
+    "require": [
+      { "pattern": "\\.toBeAttached\\(", "vi": "Phải khẳng định hàng ẩn vẫn nằm trong DOM bằng toBeAttached()." },
+      { "pattern": "\\.toBeHidden\\(", "vi": "Phải khẳng định hàng đang bị ẩn bằng toBeHidden() trước khi mở section." },
+      { "pattern": "getByRole\\(\\s*['\"`]row['\"`]", "vi": "Sau khi mở section, phải đọc lại hàng bằng getByRole('row', ...)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "sectionToggled", "match": { "section": "Logistics", "open": true }, "min": 1, "vi": "Section Logistics đã được mở ra." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao `page.getByRole('row', { name: /Incoterms/ })` không khớp gì khi section Logistics đang thu gọn?",
+      "options": [
+        "Vì bảng không có role row",
+        "Vì getByRole dựa trên accessibility tree, mà phần tử display:none bị loại khỏi cây đó",
+        "Vì tên hàng phải viết đúng hoa thường",
+        "Vì hàng chưa được tải về"
+      ],
+      "answer": 1,
+      "why": "Trình đọc màn hình không đọc phần tử bị ẩn, nên getByRole bỏ qua chúng. CSS locator thì vẫn thấy mọi thứ trong DOM."
+    }
+  ]
+}

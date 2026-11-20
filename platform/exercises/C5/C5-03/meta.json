@@ -1,0 +1,35 @@
+{
+  "id": "C5-03",
+  "module": "C5",
+  "kind": "D",
+  "title": "Debug: bấm Submit khi form còn đang tải",
+  "summary": "Dialog hiện spinner trong lúc tải form, nhưng nút Submit đã hiện và bấm được, chỉ là không làm gì. Tìm ra vì sao không có hộp xác nhận, và chờ đúng điều kiện trước khi Submit.",
+  "commands": [
+    { "name": "expect(dialog.locator('.action-layout__loading')).toHaveCount(0)", "cat": "B" },
+    { "name": "actionDialog(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "formDelayMs": 2500, "actionDelayMs": 1000 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "action-layout__loading", "vi": "Chờ spinner `.action-layout__loading` biến mất trước khi bấm Submit." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: chờ theo điều kiện (spinner biến mất)." },
+      { "pattern": "waitForDialogForm\\(|openRowActionViaContextMenu\\(|openRowAction\\(", "vi": "Bài này luyện cơ chế thô: chưa dùng waitForDialogForm hay các helper mở action (bài sau)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "actionSubmitted", "match": { "action": "unmark_prioritized", "key": "SO-10004" }, "min": 1, "max": 1, "vi": "Action Remove prioritization của SO-10004 được gửi đúng một lần." },
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "unmark_prioritized", "order": "SO-10004" }], "vi": "Server đã chạy đúng một action: unmark_prioritized trên SO-10004." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao expect(submit).toBeEnabled() không cứu được bài này?",
+      "options": ["Vì Submit bị ẩn", "Vì Submit KHÔNG bị disabled trong lúc tải: nó enabled và nhận click, chỉ là bỏ qua. Điều kiện đúng là spinner đã biến mất", "Vì toBeEnabled không tự chờ"],
+      "answer": 1,
+      "why": "Auto-wait của Playwright chỉ chờ phần tử visible, enabled, ổn định. Nó không biết 'form đã sẵn sàng'. Điều kiện đó do app quy định, bạn phải tự chờ."
+    }
+  ]
+}

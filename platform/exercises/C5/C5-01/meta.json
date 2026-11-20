@@ -1,0 +1,36 @@
+{
+  "id": "C5-01",
+  "module": "C5",
+  "kind": "I",
+  "title": "Mở row action bằng id, không bằng nhãn",
+  "summary": "Chuột phải hàng → Show Actions → chọn action bằng id #Action_mark_prioritized với openRowActionViaContextMenu, rồi đọc nhãn các trường của form.",
+  "commands": [
+    { "name": "openRowActionViaContextMenu(page, grid, '#Action_<id>', row?)", "cat": "C" },
+    { "name": "actionDialog(page)", "cat": "C" },
+    { "name": "actionFormLabels(page)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "formDelayMs": 800 },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "openRowActionViaContextMenu\\([^)]*['\"]#Action_mark_prioritized['\"]", "vi": "Mở action bằng id: openRowActionViaContextMenu(page, grid, '#Action_mark_prioritized')." }
+    ],
+    "forbid": [
+      { "pattern": "Mark as [Pp]rioritized", "vi": "Không tìm action theo nhãn (\"Mark as …\"): nhãn là câu chữ và có thể đổi, id mới là hợp đồng." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "actionDialogOpened", "match": { "action": "mark_prioritized", "key": "SO-10002" }, "vi": "Dialog Mark as prioritized của SO-10002 đã mở." },
+    { "type": "event", "name": "contextMenu", "match": { "key": "SO-10002" }, "vi": "Action được mở bằng chuột phải trên hàng SO-10002." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Cuối test, bộ lọc chung như ban đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "Action bị khoá (padlock) với role hiện tại thì có id `Action_…` không?",
+      "options": ["Có, nhưng bị disabled", "Không: chỉ action được phép mới là nút có id; action bị khoá chỉ là chữ có biểu tượng ổ khoá", "Có, và bấm vẫn chạy"],
+      "answer": 1,
+      "why": "Vì vậy chọn bằng id còn là một phép kiểm tra quyền: không có id nghĩa là role này không được chạy action đó."
+    }
+  ]
+}

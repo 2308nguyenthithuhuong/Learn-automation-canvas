@@ -1,0 +1,40 @@
+{
+  "id": "B4-08",
+  "module": "B4",
+  "kind": "D",
+  "title": "Debug: expect(await isVisible()) fail vì không chờ",
+  "summary": "Spec đọc isVisible() và count() một lần rồi so sánh bằng value assertion, nên fail khi alert tải chậm. Đổi sang web-first assertion và giải thích.",
+  "commands": [
+    { "name": "web-first vs value assertion", "cat": "B" },
+    { "name": "await expect(locator).toBeVisible()", "cat": "B" },
+    { "name": "await expect(locator).toHaveCount(n)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details", "alerts": "LATE01,QTY02", "alertsLoadMs": 2500 },
+  "rules": {
+    "require": [
+      { "pattern": "\\.toBeVisible\\(", "vi": "Phải khẳng định thẻ LATE01 hiển thị bằng web-first assertion toBeVisible()." },
+      { "pattern": "\\.toHaveCount\\(\\s*2\\s*\\)", "vi": "Phải đếm thẻ alert bằng web-first assertion toHaveCount(2)." }
+    ],
+    "forbid": [
+      { "pattern": "expect\\(\\s*await\\b", "vi": "expect(await …) là value assertion: nó đọc một lần, không chờ. Dùng await expect(locator)…" },
+      { "pattern": "waitForTimeout\\(", "vi": "Không chữa bằng waitForTimeout: chờ cứng chỉ làm test chậm và vẫn có thể fail." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "tabOpened", "match": { "tab": "Alerts" }, "min": 1, "vi": "Tab Alerts được mở." }
+  ],
+  "quiz": [
+    {
+      "q": "Trên máy bạn, spec `expect(await card.isVisible()).toBe(true)` lúc pass lúc fail. Vì sao?",
+      "options": [
+        "Vì Playwright có lỗi",
+        "Vì isVisible() trả về trạng thái tại đúng một thời điểm; máy nhanh hay chậm quyết định alert đã kịp hiện chưa",
+        "Vì toBe không dùng được với boolean",
+        "Vì thiếu await trước expect"
+      ],
+      "answer": 1,
+      "why": "isVisible() không chờ. Nó chụp một bức ảnh. Kết quả phụ thuộc vào cuộc đua giữa test và app, nên test flaky. await expect(card).toBeVisible() hỏi lại cho tới khi đúng."
+    }
+  ]
+}

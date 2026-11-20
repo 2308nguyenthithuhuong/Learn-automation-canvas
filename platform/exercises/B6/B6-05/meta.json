@@ -1,0 +1,39 @@
+{
+  "id": "B6-05",
+  "module": "B6",
+  "kind": "I",
+  "title": "test.info(): outputPath và attach",
+  "summary": "Mở đơn SO-20002, chụp màn hình vào thư mục riêng của test (outputPath) và đính kèm vào báo cáo với tên 'step-3 — panel opened'.",
+  "commands": [
+    { "name": "test.info().outputPath(name)", "cat": "B" },
+    { "name": "test.info().attach(name, { path, contentType })", "cat": "B" },
+    { "name": "page.screenshot({ path })", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy" },
+  "rules": {
+    "require": [
+      { "pattern": "outputPath\\(", "vi": "File ảnh phải nằm trong thư mục của test: test.info().outputPath(...)." },
+      { "pattern": "\\.attach\\(", "vi": "Phải đính kèm ảnh vào báo cáo bằng test.info().attach(...)." }
+    ],
+    "forbid": [
+      { "pattern": "attachStepShot", "vi": "Bài này luyện cơ chế thô: tự chụp và tự attach, không dùng attachStepShot." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "orderOpened", "match": { "order": "SO-20002" }, "min": 1, "vi": "Đơn SO-20002 đã được mở." },
+    { "type": "attachment", "pattern": "^step-3 — panel opened$", "vi": "Báo cáo có ảnh đính kèm tên đúng 'step-3 — panel opened'." }
+  ],
+  "quiz": [
+    {
+      "q": "Vì sao lưu ảnh bằng test.info().outputPath('panel.png') thay vì page.screenshot({ path: 'panel.png' })?",
+      "options": [
+        "outputPath nén ảnh nhỏ hơn",
+        "outputPath trả về đường dẫn trong thư mục riêng của test đó, nên hai test (hay hai lần chạy) không ghi đè ảnh của nhau và thư mục được dọn cùng kết quả",
+        "page.screenshot không nhận tham số path"
+      ],
+      "answer": 1,
+      "why": "'panel.png' tương đối sẽ nằm ở thư mục làm việc hiện tại, dùng chung cho mọi test. outputPath gắn file vào đúng test, đúng lần chạy."
+    }
+  ]
+}

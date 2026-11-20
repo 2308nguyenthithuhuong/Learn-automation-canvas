@@ -1,0 +1,33 @@
+{
+  "id": "B4-07",
+  "module": "B4",
+  "kind": "I",
+  "title": "Thông điệp lỗi: expect(x, 'vì sao')",
+  "summary": "Viết lại 3 assertion, mỗi cái có thông điệp nói rõ điều gì hỏng khi nó fail, không lặp lại assertion.",
+  "commands": [
+    { "name": "expect(x, 'message')", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details" },
+  "rules": {
+    "require": [
+      { "pattern": "(expect\\([^;]*,\\s*['\"`][^;]*;[\\s\\S]*){3}", "vi": "Phải có ít nhất 3 assertion mang thông điệp: expect(x, 'vì sao')." }
+    ],
+    "forbid": [
+      { "pattern": "\\bexpect(?:\\.soft)?\\((?:[^(),]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)\\s*\\.", "vi": "Mọi expect trong bài phải có thông điệp ở tham số thứ hai: expect(x, 'vì sao')." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Thông điệp nào giúp người đọc báo cáo nhất cho `expect(tabs, ???).toHaveCount(7)`?",
+      "options": [
+        "'tabs should have count 7'",
+        "'error'",
+        "'the details panel did not finish loading, or a tab was added/removed'",
+        "'check tabs'"
+      ],
+      "answer": 2,
+      "why": "Playwright đã in sẵn Expected và Received. Thông điệp nên nói phần mà log không nói: ý nghĩa nghiệp vụ và nguyên nhân có thể có."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "C4-05",
+  "module": "C4",
+  "kind": "I",
+  "title": "Đọc bộ lọc đang lưu mà không thay đổi gì",
+  "summary": "Dùng readFilterRules (đóng dialog bằng Escape) và describeFilterRule để in bộ lọc chung. Đọc thì không được lưu.",
+  "commands": [
+    { "name": "readFilterRules(page, scope)", "cat": "C" },
+    { "name": "describeFilterRule(rule)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "readFilterRules\\(", "vi": "Đọc bộ lọc bằng readFilterRules(page, grid)." },
+      { "pattern": "describeFilterRule", "vi": "Mô tả từng rule bằng describeFilterRule." }
+    ],
+    "forbid": [
+      { "pattern": "saveAdvancedFilter\\(|setGridFilter\\(", "vi": "Đọc bộ lọc thì không được lưu nó (không saveAdvancedFilter / setGridFilter)." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "widgetFilterSaved", "min": 0, "max": 0, "vi": "Không có lần lưu bộ lọc nào: đọc là đọc, không ghi." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Bộ lọc trên server không đổi." },
+    { "type": "stdout", "pattern": "saved rule: Material Number Contains 1020", "vi": "Test in ra `saved rule: Material Number Contains 1020`." }
+  ],
+  "quiz": [
+    {
+      "q": "Đóng Advanced Filter bằng nút Save sau khi chỉ đọc có hại gì, khi không có gì thay đổi?",
+      "options": ["Không hại gì", "Vẫn là một lần GHI lên bộ lọc dùng chung: ghi đè nếu ai đó vừa đổi, và làm grid tải lại", "Save bị disabled nên không bấm được"],
+      "answer": 1,
+      "why": "Save luôn gửi bộ lọc đang hiện lên server. Đọc thì đóng bằng Escape: Escape huỷ thay đổi, mà lúc đó cũng chẳng có thay đổi nào."
+    }
+  ]
+}

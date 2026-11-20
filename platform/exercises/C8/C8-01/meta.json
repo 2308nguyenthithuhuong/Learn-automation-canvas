@@ -1,0 +1,53 @@
+{
+  "id": "C8-01",
+  "module": "C8",
+  "kind": "T",
+  "title": "Capstone: liên kết đơn bán ↔ đơn mua, cảnh báo và giai đoạn",
+  "summary": "Viết trọn một spec từ test case 7 step: seed, tìm đơn, chờ hệ thống tự liên kết, xuất kho → In Transit, gỡ liên kết bằng row action, chứng minh không tự liên kết lại, khôi phục bộ lọc và cột; bằng chứng cho từng step; pass 3 lần liên tiếp.",
+  "commands": [
+    { "name": "seededAlready / markSeeded / publishMessages", "cat": "C" },
+    { "name": "findSeededOrder / stateWhen / expectAlert / expectNoAlert", "cat": "C" },
+    { "name": "addGridColumn + captureFeedRows", "cat": "C" },
+    { "name": "openRowActionViaContextMenu + submitRowAction", "cat": "C" },
+    { "name": "holdsFor", "cat": "C" },
+    { "name": "attachStepShot / restoreQuietly / significant / automatedOn", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "enrichDelayMs": 2500, "passMs": 1000, "linkDelayMs": 20000, "actionDelayMs": 1000, "toastMs": 3000 },
+  "timeoutMs": 300000,
+  "consecutive": 3,
+  "rules": {
+    "require": [
+      { "pattern": "automatedOn\\(\\s*'practice-test'\\s*\\)", "vi": "Khai báo môi trường: automatedOn('practice-test')." },
+      { "pattern": "beforeAll\\(", "vi": "Seed trong test.beforeAll." },
+      { "pattern": "seededAlready\\(", "vi": "Bỏ qua bước seed khi seededAlready(RUN)." },
+      { "pattern": "markSeeded\\(", "vi": "markSeeded(RUN) sau khi publish." },
+      { "pattern": "'@case:9100'", "vi": "Gắn tag '@case:9100'." },
+      { "pattern": "'@steps:1,2,3,4,5,6,7'", "vi": "Gắn tag '@steps:1,2,3,4,5,6,7'." },
+      { "pattern": "test\\.step\\(", "vi": "Mỗi step của test case là một test.step." },
+      { "pattern": "test\\.setTimeout\\(", "vi": "Đặt test.setTimeout lớn hơn tổng các lần chờ bên trong." },
+      { "pattern": "holdsFor\\(", "vi": "Chứng minh \"không tự liên kết lại\" bằng holdsFor." },
+      { "pattern": "captureFeedRows\\(", "vi": "Đọc giai đoạn In Transit qua WebSocket feed (captureFeedRows) sau khi thêm cột." },
+      { "pattern": "finally[\\s\\S]*restoreQuietly\\(", "vi": "Khôi phục bộ lọc và cột trong finally bằng restoreQuietly." },
+      { "pattern": "significant\\(", "vi": "Kết thúc bằng kiểm tra significant(problems.*)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "state", "path": "ops.publishes", "match": [{ "topic": "purchase-orders", "count": 1, "produced": true }, { "topic": "sales-orders", "count": 1, "produced": true }, { "topic": "goods-issues", "count": 1, "produced": true }], "vi": "Step 1 và 4: đúng một lần publish đơn mua, một lần đơn bán, một lần xuất kho." },
+    { "type": "event", "name": "rowOpened", "match": { "widget": "sales-order-items" }, "min": 3, "vi": "Đơn bán được mở (và mở lại) trên Sales Order Items." },
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "sales-order-items" }, "min": 2, "vi": "Step 4 và 7: cột được thêm rồi gỡ." },
+    { "type": "state", "path": "ops.actionsRun", "match": [{ "action": "unlink_purchase_order", "fields": { "Reason": "Wrong link" } }], "vi": "Step 5: đúng một action Unlink, lý do \"Wrong link\"." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.filter", "match": [{ "property": "Material Number", "operator": "Contains", "value": "1020" }], "vi": "Step 7: bộ lọc dùng chung trở về như lúc đầu." },
+    { "type": "state", "path": "ops.widgets.sales-order-items.columns", "match": ["Sales Order Number", "Material Number", "Plant", "Active Stage", "Quantity"], "vi": "Step 7: bố cục cột dùng chung trở về như lúc đầu." },
+    { "type": "attachment", "pattern": "^step-1 — ", "vi": "Bằng chứng step 1." },
+    { "type": "attachment", "pattern": "^step-2 — ", "vi": "Bằng chứng step 2." },
+    { "type": "attachment", "pattern": "^step-3 — ", "vi": "Bằng chứng step 3." },
+    { "type": "attachment", "pattern": "^step-4 — ", "vi": "Bằng chứng step 4." },
+    { "type": "attachment", "pattern": "^step-5 — ", "vi": "Bằng chứng step 5." },
+    { "type": "attachment", "pattern": "^step-6 — ", "vi": "Bằng chứng step 6." },
+    { "type": "attachment", "pattern": "^step-7 — ", "vi": "Bằng chứng step 7." }
+  ]
+}

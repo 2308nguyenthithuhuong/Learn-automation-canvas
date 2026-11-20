@@ -1,0 +1,41 @@
+{
+  "id": "B5-09",
+  "module": "B5",
+  "kind": "I",
+  "title": "Kiểm tra phủ định cần GIỮ: tự viết holdsFor",
+  "summary": "\"Order Status không đổi trong 5 giây\": thấy vì sao not.toHaveText pass ngay lập tức, rồi tự viết holdsFor(check, ms) và chứng minh nó bắt được một thay đổi ở giây thứ 3.",
+  "commands": [
+    { "name": "holdsFor(check, ms) tự viết", "cat": "C" },
+    { "name": "await expect(promise).rejects.toThrow()", "cat": "B" },
+    { "name": "Date.now(), vòng lặp do/while", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "slow", "view": "order", "skeletonMs": 600, "stageDelayMs": 60000 },
+  "timeoutMs": 40000,
+  "rules": {
+    "require": [
+      { "pattern": "(async\\s+function\\s+holdsFor\\s*\\(|holdsFor\\s*=\\s*async)", "vi": "Phải tự viết helper async holdsFor(check, ms)." },
+      { "pattern": "statusChangeMs=3000", "vi": "Phần 2 phải mở trang với ?statusChangeMs=3000 (Order Status đổi ở giây thứ 3)." },
+      { "pattern": "expect\\(\\s*holdsFor\\([\\s\\S]*?\\)\\s*\\)\\.rejects", "vi": "Phải khẳng định holdsFor THẤT BẠI khi status đổi: await expect(holdsFor(...)).rejects.toThrow(...)." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(\\s*[1-9]\\d{3,}", "vi": "Không ngủ cả giây liền: holdsFor phải kiểm tra lặp lại nhiều lần trong khoảng thời gian đó." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "statusChanged", "match": { "status": "Blocked" }, "min": 1, "vi": "Order Status đã thật sự đổi thành Blocked khi test còn đang canh (test không kết thúc quá sớm)." }
+  ],
+  "quiz": [
+    {
+      "q": "Order Status đang là `Open`. `await expect(status).not.toHaveText('Blocked')` mất bao lâu?",
+      "options": [
+        "5 giây, vì nó chờ hết expect.timeout",
+        "Gần như 0 giây: điều kiện 'không phải Blocked' đã đúng ngay lần hỏi đầu tiên nên assertion pass luôn",
+        "Cho tới khi status đổi",
+        "Nó luôn fail"
+      ],
+      "answer": 1,
+      "why": "Web-first assertion dừng ngay khi điều kiện đúng. Với phủ định, điều kiện thường đúng ngay từ đầu, nên nó không chứng minh được điều gì về 5 giây tiếp theo. Muốn nói 'không đổi trong N giây' thì phải canh suốt N giây đó."
+    }
+  ]
+}

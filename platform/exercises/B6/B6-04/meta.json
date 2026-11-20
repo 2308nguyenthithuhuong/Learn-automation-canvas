@@ -1,0 +1,54 @@
+{
+  "id": "B6-04",
+  "module": "B6",
+  "kind": "I",
+  "title": "test.use, test.setTimeout, test.skip",
+  "summary": "Bật trace cho riêng file này, cho test báo cáo chậm thêm thời gian, và bỏ qua có điều kiện một test chỉ chạy được trên môi trường dev.",
+  "commands": [
+    { "name": "test.use({ trace: 'on' })", "cat": "B" },
+    { "name": "test.setTimeout(ms)", "cat": "B" },
+    { "name": "test.skip(condition, reason)", "cat": "B" },
+    { "name": "ENVIRONMENT (@env)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "noisy", "reportMs": 9000 },
+  "timeoutMs": 8000,
+  "grep": ".",
+  "rules": {
+    "require": [
+      { "pattern": "test\\.use\\(\\s*\\{[^}]*trace\\s*:\\s*['\"]on['\"]", "vi": "Phải bật trace cho file bằng test.use({ trace: 'on' })." },
+      { "pattern": "test\\.setTimeout\\(", "vi": "Test báo cáo chậm phải tự tăng giới hạn bằng test.setTimeout(...)." },
+      { "pattern": "test\\.skip\\(\\s*ENVIRONMENT", "vi": "Test chỉ dành cho dev phải được bỏ qua bằng test.skip(ENVIRONMENT ..., 'lý do')." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 1, "titles": ["the daily report finishes"], "vi": "Chỉ test \"the daily report finishes\" chạy; test dành cho dev bị skip." },
+    { "type": "attachment", "pattern": "trace", "vi": "Test đã pass vẫn có file trace (trace: 'on')." },
+    { "type": "event", "name": "reportDone", "min": 1, "vi": "Báo cáo đã chạy xong trong app." }
+  ],
+  "quiz": [
+    {
+      "q": "Config có timeout 8 giây cho mỗi test. Test gọi test.setTimeout(30_000) ở dòng đầu. Điều gì xảy ra?",
+      "options": [
+        "Chỉ test đó được phép chạy tới 30 giây",
+        "Mọi test trong file được 30 giây",
+        "Không có tác dụng vì config luôn thắng"
+      ],
+      "answer": 0,
+      "why": "test.setTimeout trong thân test chỉ đổi giới hạn của test đang chạy. Muốn đổi cho cả file thì dùng test.describe.configure({ timeout }) hoặc gọi trong beforeEach."
+    },
+    {
+      "q": "Khác nhau giữa test.skip(điều kiện, lý do) và comment cả test đi?",
+      "options": [
+        "Không khác gì",
+        "test.skip vẫn hiện trong báo cáo là 'skipped' kèm lý do, nên không ai quên test đó tồn tại",
+        "test.skip làm test fail"
+      ],
+      "answer": 1,
+      "why": "Test bị comment biến mất khỏi báo cáo. Test skip vẫn được đếm và ghi lý do, ví dụ 'chỉ chạy trên dev'."
+    }
+  ]
+}

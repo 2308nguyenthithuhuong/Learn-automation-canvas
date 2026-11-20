@@ -1,0 +1,43 @@
+{
+  "id": "C3-08",
+  "module": "C3",
+  "kind": "D",
+  "title": "Debug: thuộc tính không có trong feed vì nó chưa là cột",
+  "summary": "Spec đọc customer của SO-10003 từ feed và nhận undefined: feed chỉ gửi các cột đang hiển thị. Thêm cột Customer, đọc, rồi trả lại bố cục cột dùng chung trong finally.",
+  "commands": [
+    { "name": "payload giới hạn theo cột ($select)", "cat": "C" },
+    { "name": "addGridColumn(page, scope, property)", "cat": "C" },
+    { "name": "removeGridColumn(page, scope, property)", "cat": "C" },
+    { "name": "try / finally + restoreQuietly", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops" },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      { "pattern": "addGridColumn\\(", "vi": "Thêm cột Customer bằng addGridColumn để feed gửi thuộc tính đó." },
+      { "pattern": "finally\\s*\\{[\\s\\S]*removeGridColumn\\(", "vi": "Bỏ cột đã thêm bằng removeGridColumn trong finally: bố cục cột là của chung." }
+    ],
+    "forbid": [
+      { "pattern": "rowDetailValue|openGridRow|openFirstRow|panelWhen", "vi": "Bài này luyện feed: không đọc từ details panel." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "stdout", "pattern": "SO-10003 customer: Fabrikam", "vi": "Log in ra customer đọc từ feed: \"SO-10003 customer: Fabrikam\"." },
+    { "type": "event", "name": "widgetColumnsSaved", "match": { "widget": "my-orders" }, "min": 2, "vi": "Bố cục cột được lưu hai lần (thêm rồi bỏ)." },
+    { "type": "state", "path": "ops.widgets.my-orders.columns", "match": ["Sales Order Number", "Active Stage", "Quantity"], "vi": "Cuối test, các cột của grid SO đã được trả lại đúng như ban đầu." }
+  ],
+  "quiz": [
+    {
+      "q": "Feed của grid không gửi thuộc tính 'customer'. Kết luận nào đúng?",
+      "options": [
+        "Đơn hàng không có khách hàng",
+        "Chưa kết luận được gì: feed chỉ gửi các thuộc tính đang là CỘT của grid ($select); thuộc tính không là cột thì không bao giờ đến",
+        "WebSocket bị lỗi"
+      ],
+      "answer": 1,
+      "why": "Payload bị giới hạn theo cột đang hiển thị. 'Không có trong feed' chưa có nghĩa là 'không có giá trị'."
+    }
+  ]
+}

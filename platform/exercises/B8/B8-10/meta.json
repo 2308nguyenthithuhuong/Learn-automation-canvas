@@ -1,0 +1,35 @@
+{
+  "id": "B8-10",
+  "module": "B8",
+  "kind": "T",
+  "title": "Tổng hợp: captureFeedRows — theo documentId, mới nhất thắng",
+  "summary": "Viết captureFeedRows(page) của riêng bạn: nghe WebSocket từ trước khi mở trang, gom hàng theo documentId (bản cập nhật sau ghi đè bản trước), trả về { rows, reset }; đối chiếu với bảng trên trang qua hai lần tải feed.",
+  "commands": [
+    { "name": "page.on('websocket') + framereceived", "cat": "B" },
+    { "name": "Map<string, …> theo documentId", "cat": "A" },
+    { "name": "locator.evaluateAll(fn)", "cat": "B" },
+    { "name": "expect(...).toPass()", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "feed", "feedUpdateMs": 400, "keepaliveMs": 300 },
+  "timeoutMs": 60000,
+  "consecutive": 2,
+  "rules": {
+    "require": [
+      { "pattern": "page\\.on\\(\\s*['\"]websocket['\"]", "vi": "Phải bắt socket bằng page.on('websocket', ...)." },
+      { "pattern": "['\"]framereceived['\"]", "vi": "Phải nghe frame nhận được bằng socket.on('framereceived', ...)." },
+      { "pattern": "documentId", "vi": "Hàng phải được gom theo documentId." },
+      { "pattern": "new Map", "vi": "Dùng một Map theo documentId để bản mới ghi đè bản cũ." },
+      { "pattern": "feed\\.reset\\(\\)", "vi": "Test phải gọi reset() trước lần tải feed thứ hai." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không chờ cứng bằng waitForTimeout: chờ điều kiện bằng expect / toPass." },
+      { "pattern": "reload\\(", "vi": "Lần tải thứ hai đến từ việc đổi Stage trên trang, không phải tải lại trang." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 1, "vi": "Chạy đúng một test." },
+    { "type": "event", "name": "feedStageChanged", "match": { "stage": "Delivered" }, "min": 1, "vi": "Stage trên trang được đổi sang Delivered." },
+    { "type": "event", "name": "feedCompleted", "match": { "stage": "Delivered" }, "min": 1, "vi": "Feed Delivered đã tải xong trên trang." }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "C1-08",
+  "module": "C1",
+  "kind": "D",
+  "title": "Debug: khung spec sai thứ tự",
+  "summary": "Spec đổi role trước khi mở app, nên fail ngay ở bước đầu, và còn quên kiểm tra problems. Đọc log, sắp lại khung cho đúng thứ tự, rồi thêm kiểm tra significant(problems.*).",
+  "commands": [
+    {
+      "name": "openAuthenticatedApp → switchRole",
+      "cat": "C"
+    },
+    {
+      "name": "significant(problems.*)",
+      "cat": "C"
+    },
+    {
+      "name": "dashboardPicker(page)",
+      "cat": "C"
+    }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": {
+    "entry": "ops"
+  },
+  "timeoutMs": 60000,
+  "rules": {
+    "require": [
+      {
+        "pattern": "significant\\(\\s*problems\\.consoleErrors",
+        "vi": "Kiểm tra significant(problems.consoleErrors) ở cuối test."
+      },
+      {
+        "pattern": "significant\\(\\s*problems\\.pageErrors",
+        "vi": "Kiểm tra significant(problems.pageErrors) ở cuối test."
+      },
+      {
+        "pattern": "significant\\(\\s*problems\\.failedResponses",
+        "vi": "Kiểm tra significant(problems.failedResponses) ở cuối test."
+      }
+    ],
+    "forbid": [
+      {
+        "pattern": "switchRole\\([\\s\\S]*openAuthenticatedApp\\(",
+        "vi": "switchRole đang được gọi trước openAuthenticatedApp: chỉ đổi role được trên app đã mở."
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "event",
+      "name": "dashboardShown",
+      "match": {
+        "name": "Sales Orders",
+        "byUser": false
+      },
+      "vi": "App đã boot dưới role Read Only (dashboard mặc định 'Sales Orders')."
+    },
+    {
+      "type": "attachment",
+      "pattern": "^step-1 — ",
+      "vi": "Có bằng chứng cho step 1."
+    }
+  ]
+}

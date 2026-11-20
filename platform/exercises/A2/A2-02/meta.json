@@ -1,0 +1,32 @@
+{
+  "id": "A2-02",
+  "module": "A2",
+  "kind": "I",
+  "title": "Arrow function =>",
+  "summary": "Viết lại pad2 và formatDate bằng arrow function, rồi viết thêm shiftDays(d, days) bằng =>.",
+  "commands": [
+    { "name": "(a, b) => ... (arrow function)", "cat": "A" },
+    { "name": "const f = ...", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "const\\s+pad2\\s*=\\s*\\([^)]*\\)\\s*(:\\s*\\w+\\s*)?=>", "vi": "`pad2` phải là arrow function: `export const pad2 = (n: number): string => ...`." },
+      { "pattern": "const\\s+formatDate\\s*=\\s*\\([^)]*\\)\\s*(:\\s*\\w+\\s*)?=>", "vi": "`formatDate` phải là arrow function gán vào một `const`." },
+      { "pattern": "const\\s+shiftDays\\s*=\\s*\\([^)]*\\)\\s*(:\\s*\\w+\\s*)?=>", "vi": "`shiftDays` phải là arrow function gán vào một `const`." },
+      { "pattern": "\\bsep\\s*(:\\s*string\\s*)?=\\s*['\"`]-['\"`]", "vi": "formatDate vẫn phải giữ tham số mặc định `sep = '-'`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bfunction\\b", "vi": "Bài này luyện arrow function: không dùng từ khoá `function` nữa." },
+      { "pattern": "toISOString|toLocaleDateString", "vi": "Không dùng toISOString hay toLocaleDateString." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Arrow function nào trả về `n * 2`?",
+      "options": ["const twice = (n: number) => { n * 2 };", "const twice = (n: number) => n * 2;", "Cả hai"],
+      "answer": 1,
+      "why": "Không có `{ }` thì biểu thức sau `=>` được trả về luôn. Có `{ }` thì đó là thân hàm và phải viết `return` — bản thứ nhất trả về `undefined`."
+    }
+  ]
+}

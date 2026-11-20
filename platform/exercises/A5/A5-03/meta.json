@@ -1,0 +1,24 @@
+{
+  "id": "A5-03",
+  "module": "A5",
+  "kind": "I",
+  "title": "Union và literal type: FilterRule[] | 'keep' | 'clear'",
+  "summary": "Định nghĩa Operator là union các chuỗi literal và RuleChange = FilterRule[] | 'keep' | 'clear', rồi xử lý mọi nhánh trong nextRules và matches.",
+  "commands": [
+    { "name": "literal type 'equals'", "cat": "A" },
+    { "name": "union A | B | C", "cat": "A" },
+    { "name": "thu hẹp kiểu (narrowing) bằng === / switch", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "type\\s+Operator\\s*=\\s*['\"][^;]*\\|", "vi": "`Operator` phải là union các chuỗi literal: `'equals' | 'contains' | 'starts with'`." },
+      { "pattern": "type\\s+RuleChange\\s*=[^;]*['\"]keep['\"][^;]*;", "vi": "`RuleChange` phải có nhánh `'keep'`." },
+      { "pattern": "type\\s+RuleChange\\s*=[^;]*['\"]clear['\"][^;]*;", "vi": "`RuleChange` phải có nhánh `'clear'`." }
+    ],
+    "forbid": [
+      { "pattern": "\\bany\\b", "vi": "Không dùng `any`." },
+      { "pattern": "\\bas\\s+(?!const\\b)", "vi": "Không ép kiểu bằng `as`: hãy thu hẹp kiểu bằng `===` hoặc `switch`." }
+    ]
+  }
+}

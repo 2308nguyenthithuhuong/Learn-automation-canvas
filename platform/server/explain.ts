@@ -92,7 +92,7 @@ export function explainRuntime(raw: string): Explanation {
         : 'Phần tử có, nhưng trạng thái hoặc nội dung chưa đúng. So sánh "Expected" với "Received".',
     };
   }
-  if (/Expected/.test(message) && /Received/.test(message)) {
+  if ((/Expected/.test(message) && /Received/.test(message)) || /expect\(received\)\.(not\.)?to\w+\(/.test(message)) {
     return {
       category: 'assertion',
       label: 'Kết quả không như mong đợi',

@@ -1,0 +1,28 @@
+{
+  "id": "C3-10",
+  "module": "C3",
+  "kind": "I",
+  "title": "Tự viết canvasRowCount: đếm hàng bằng pixel",
+  "summary": "Bảng Users không có phân trang. Đọc pixel của canvas bằng getImageData để đếm số hàng đã vẽ: coi sọc zebra là nền, bỏ qua thanh cuộn được vẽ vào đáy canvas. Ba bảng: chưa vẽ (0), 8 hàng, 7 hàng + thanh cuộn.",
+  "commands": [
+    { "name": "canvasRowCount (tự viết)", "cat": "C" },
+    { "name": "locator.evaluate(fn, arg)", "cat": "B" },
+    { "name": "CanvasRenderingContext2D.getImageData", "cat": "B" },
+    { "name": "Set / Math.floor", "cat": "A" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "admin", "extraUsers": 6 },
+  "rules": {
+    "require": [
+      { "pattern": "async function countPaintedRows", "vi": "Phải tự viết hàm async function countPaintedRows(scope)." },
+      { "pattern": "getImageData\\(", "vi": "Đọc pixel bằng getImageData(...)." }
+    ],
+    "forbid": [
+      { "pattern": "import[^;]*\\bcanvasRowCount\\b[^;]*from", "vi": "Bài này tự viết: không import canvasRowCount có sẵn." },
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout." }
+    ]
+  },
+  "checks": [
+    { "type": "testsRan", "count": 3, "vi": "Cả 3 test (chưa vẽ / 8 hàng / 7 hàng + thanh cuộn) đều chạy." }
+  ]
+}

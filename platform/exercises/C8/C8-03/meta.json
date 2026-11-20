@@ -1,0 +1,55 @@
+{
+  "id": "C8-03",
+  "module": "C8",
+  "kind": "Q",
+  "title": "Tuỳ chọn: đọc hiểu một spec thật",
+  "summary": "Đọc một spec mẫu theo đúng hình dạng spec doanh nghiệp, gắn nhãn [A]/[B]/[C] cho từng dòng và giải thích vì sao nó được viết như vậy. Phần làm trên spec thật của công ty nằm ngoài nền tảng.",
+  "commands": [
+    { "name": "đọc spec: [A] ngôn ngữ / [B] Playwright / [C] framework", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "quiz": [
+    {
+      "q": "Dòng (3) `const RUN = runStamp('alerts-overdue');` thuộc lớp nào?",
+      "options": ["[A] TypeScript", "[B] Playwright", "[C] framework của bộ test"],
+      "answer": 2,
+      "why": "runStamp là helper của framework (quy ước mã dữ liệu test mỗi lần chạy). `const` là [A], nhưng điều dòng này làm là [C]."
+    },
+    {
+      "q": "Dòng (6) `if (seededAlready(RUN)) return;` để làm gì?",
+      "options": ["Bỏ qua test khi môi trường không phù hợp", "Không publish lại khi dữ liệu của lần chạy này đã được seed (worker khởi động lại, hoặc E2E_REUSE_RUN)", "Xoá dữ liệu cũ", "Chờ dữ liệu xuất hiện"],
+      "answer": 1,
+      "why": "Seed đúng một lần cho mỗi tiền tố của lần chạy."
+    },
+    {
+      "q": "Dòng (11) `test.setTimeout(patience(90_000) + patience(60_000) + 30_000);` — con số này đến từ đâu?",
+      "options": ["Tuỳ ý, càng lớn càng an toàn", "Tổng ngân sách của findSeededOrder (90 s) và stateWhen (60 s) bên trong, cộng phần dư cho đăng nhập và dọn dẹp", "Thời gian chạy trung bình của test", "Giới hạn của Playwright"],
+      "answer": 1,
+      "why": "Ngân sách của test phải lớn hơn tổng các lần chờ bên trong, nếu không lỗi sẽ là \"Test timeout\" vô nghĩa và cleanup bị cắt."
+    },
+    {
+      "q": "Dòng (14)–(17) dùng `openOrderWhen(..., (s) => s.values['Active Stage'] === 'Pending Confirmation' && has('PEND-CONF', 'PEND-OVERDUE')(s.alerts), ...)`. Vì sao điều kiện gộp cả giai đoạn lẫn cảnh báo?",
+      "options": ["Cho ngắn gọn", "Vì giá trị và cảnh báo phải được đọc trong cùng một lần mở hàng: chờ chúng riêng rẽ có thể ghép hai trạng thái của hai thời điểm khác nhau", "Vì has() chỉ nhận một mã", "Vì Active Stage không có trên tab Alerts"],
+      "answer": 1,
+      "why": "stateWhen đọc Details + Alerts trong cùng một vòng; điều kiện ready mô tả trọn trạng thái cần chờ."
+    },
+    {
+      "q": "Dòng (19) `await test.step('2 — both alerts', async () => { ... })` thuộc lớp nào, và nó giúp gì cho báo cáo?",
+      "options": ["[A] — một hàm async", "[B] — Playwright; báo cáo và trace hiển thị test theo từng step của test case, lỗi chỉ ra đúng step", "[C] — helper của framework", "Không ảnh hưởng gì tới báo cáo"],
+      "answer": 1,
+      "why": "test.step là API của Playwright. Kết hợp với attachStepShot (C), mỗi step có tên và bằng chứng riêng."
+    },
+    {
+      "q": "Dòng (26) `} finally { await restoreQuietly(order.restore, 'the Sales Orders filter'); }` — vì sao không chỉ viết `await order.restore()` ở cuối test?",
+      "options": ["Vì restore() chậm", "Vì bộ lọc dùng chung phải được trả lại cả khi test fail giữa chừng, và một lỗi khi trả lại không được che mất lỗi thật đã đưa test vào finally", "Vì restoreQuietly nhanh hơn", "Vì Playwright yêu cầu finally"],
+      "answer": 1,
+      "why": "finally chạy trong mọi trường hợp; restoreQuietly ghi lỗi dọn dẹp thành cảnh báo thay vì ném ra."
+    },
+    {
+      "q": "Dòng (29) `expect(significant(problems.pageErrors), 'the page threw errors').toEqual([]);` — `significant` làm gì?",
+      "options": ["Đếm lỗi", "Bỏ các tiếng ồn đã biết (mỗi mục đều có giải thích) để chỉ những lỗi trang thật sự làm test fail", "Ẩn mọi lỗi", "Chụp ảnh lỗi"],
+      "answer": 1,
+      "why": "Một danh sách tiếng ồn có ghi chú giữ cho kiểm tra lỗi trang vừa nghiêm vừa không flaky."
+    }
+  ]
+}

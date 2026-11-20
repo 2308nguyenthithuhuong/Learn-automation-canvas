@@ -1,0 +1,35 @@
+{
+  "id": "C4-03",
+  "module": "C4",
+  "kind": "I",
+  "title": "selectDashboard: đổi dashboard và chứng minh nó đứng yên",
+  "summary": "Dùng selectDashboard để đổi sang Purchase Orders rồi Sales Orders, so danh sách widget đang hiện với định nghĩa từ API.",
+  "commands": [
+    { "name": "selectDashboard(page, name)", "cat": "C" },
+    { "name": "findDashboard(page, name)", "cat": "C" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "ops", "dashboardRace": true },
+  "timeoutMs": 90000,
+  "rules": {
+    "require": [
+      { "pattern": "selectDashboard\\(page,\\s*['\"]Purchase Orders['\"]", "vi": "Đổi sang Purchase Orders bằng selectDashboard(page, 'Purchase Orders')." },
+      { "pattern": "selectDashboard\\(page,\\s*['\"]Sales Orders['\"]", "vi": "Đổi sang Sales Orders bằng selectDashboard(page, 'Sales Orders')." }
+    ],
+    "forbid": [
+      { "pattern": "waitForTimeout\\(", "vi": "Không dùng waitForTimeout: selectDashboard đã tự chờ theo điều kiện." }
+    ]
+  },
+  "checks": [
+    { "type": "event", "name": "dashboardShown", "match": { "name": "Purchase Orders" }, "vi": "Dashboard Purchase Orders đã hiện." },
+    { "type": "event", "name": "dashboardShown", "match": { "name": "Sales Orders" }, "vi": "Dashboard Sales Orders đã hiện." }
+  ],
+  "quiz": [
+    {
+      "q": "selectDashboard thấy dashboard đã hiện, nhưng 2 giây sau widget lại đổi. Helper làm gì?",
+      "options": ["Báo pass vì lần đầu đã thấy đúng", "Mở lại trang bằng URL có dashboardId của dashboard cần, rồi kiểm tra lại cho tới khi nó đứng yên", "Click picker thêm lần nữa"],
+      "answer": 1,
+      "why": "Nó chỉ tin khi dashboard hiện VÀ còn hiện sau vài giây. Nếu không, nó tải lại theo id: tải theo URL không bị lần tải mặc định vẽ đè."
+    }
+  ]
+}

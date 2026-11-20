@@ -1,0 +1,32 @@
+{
+  "id": "A3-06",
+  "module": "A3",
+  "kind": "I",
+  "title": "Optional chaining ?. và ??",
+  "summary": "Đọc tổng số dòng từ chuỗi 'Showing 1 to 25 out of 132' bằng /out of (\\d+)/.exec(info)?.[1] ?? 0; đọc tên owner có thể vắng; giữ đúng số 0.",
+  "commands": [
+    { "name": "a?.b / a?.[i]", "cat": "A" },
+    { "name": "a ?? b", "cat": "A" },
+    { "name": "/regex/.exec(text)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "\\?\\.", "vi": "Phải dùng optional chaining `?.` để đọc giá trị có thể không tồn tại." },
+      { "pattern": "\\?\\?", "vi": "Phải dùng `??` để đưa ra giá trị thay thế." },
+      { "pattern": "\\.exec\\(", "vi": "totalRowCount phải đọc con số bằng `/out of (\\d+)/.exec(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\|\\|", "vi": "Không dùng `||` cho giá trị thay thế — `||` biến cả `0` và `''` thành giá trị mặc định. Dùng `??`." },
+      { "pattern": "\\bif\\s*\\(", "vi": "Không cần `if` — `?.` và `??` làm việc đó gọn hơn." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`order.quantity` là `0`. `order.quantity || 1` và `order.quantity ?? 1` lần lượt cho gì?",
+      "options": ["0 và 0", "1 và 0", "1 và 1"],
+      "answer": 1,
+      "why": "`||` thay thế mọi giá trị 'falsy' (0, '', false, null, undefined). `??` chỉ thay thế `null` và `undefined`, nên số 0 thật được giữ."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "A3-09",
+  "module": "A3",
+  "kind": "I",
+  "title": "Regex có neo ^ $ và escape",
+  "summary": "Viết exactTitle(title) trả regex ^\\s*title\\s*$ (có escape ký tự đặc biệt) để 'Open Orders' không khớp 'Open Orders Archive', và isTestOrder(n) kiểm tra mã đơn test.",
+  "commands": [
+    { "name": "/^...$/ (neo đầu/cuối)", "cat": "A" },
+    { "name": "\\s* \\d+ [A-Z] (a|b)", "cat": "A" },
+    { "name": "new RegExp(text)", "cat": "A" },
+    { "name": "regex.test(text)", "cat": "A" }
+  ],
+  "file": "work.ts",
+  "rules": {
+    "require": [
+      { "pattern": "new\\s+RegExp\\(", "vi": "exactTitle phải tạo regex từ chuỗi bằng `new RegExp(...)`." },
+      { "pattern": "escapeRegex\\s*\\(\\s*title\\s*\\)", "vi": "exactTitle phải escape tiêu đề bằng `escapeRegex(title)` trước khi ghép vào regex." },
+      { "pattern": "\\.test\\(", "vi": "isTestOrder phải dùng `regex.test(...)`." }
+    ],
+    "forbid": [
+      { "pattern": "\\.(startsWith|endsWith|includes|indexOf)\\(", "vi": "Bài này luyện regex: không dùng `startsWith`, `endsWith`, `includes`, `indexOf`." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "Regex `/Open Orders/` có khớp chuỗi 'Open Orders Archive' không?",
+      "options": ["Không, vì chuỗi dài hơn", "Có, vì regex không neo chỉ cần tìm thấy đoạn đó ở bất kỳ đâu", "Chỉ khớp khi có cờ i"],
+      "answer": 1,
+      "why": "Không có `^` và `$`, regex khớp với **bất kỳ đoạn con nào**. Khi tìm phần tử theo tên trên giao diện, điều này làm bạn chọn nhầm 'Open Orders Archive'."
+    }
+  ]
+}

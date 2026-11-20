@@ -1,0 +1,51 @@
+{
+  "id": "B4-06",
+  "module": "B4",
+  "kind": "I",
+  "title": "Value assertion: toBe, toEqual, toContain, toMatch",
+  "summary": "So sánh mảng tên tab đọc được với mảng mong đợi bằng toEqual (không phải toBe), rồi dùng toContain, toMatch và toBeGreaterThan trên các giá trị đã đọc.",
+  "commands": [
+    { "name": "expect(value).toBe(x)", "cat": "B" },
+    { "name": "expect(value).toEqual(x)", "cat": "B" },
+    { "name": "expect(value).toContain(x)", "cat": "B" },
+    { "name": "expect(value).toMatch(regex)", "cat": "B" },
+    { "name": "expect(value).toBeGreaterThan(n)", "cat": "B" }
+  ],
+  "file": "exercise.spec.ts",
+  "scenario": { "entry": "details" },
+  "rules": {
+    "require": [
+      { "pattern": "expect\\(\\s*names\\s*\\)\\.toEqual\\(", "vi": "Phải so sánh mảng tên tab bằng expect(names).toEqual([...])." },
+      { "pattern": "expect\\(\\s*names\\s*\\)\\.toContain\\(", "vi": "Phải kiểm tra mảng có 'Alerts' bằng expect(names).toContain(...)." },
+      { "pattern": "\\.toMatch\\(", "vi": "Phải kiểm tra dạng mã đơn bằng toMatch(regex)." },
+      { "pattern": "\\.toBeGreaterThan\\(", "vi": "Phải kiểm tra số lượng bằng toBeGreaterThan()." }
+    ],
+    "forbid": [
+      { "pattern": "expect\\(\\s*names\\s*\\)\\.toBe\\(", "vi": "toBe so sánh mảng theo danh tính (cùng một object), nên hai mảng giống hệt vẫn khác nhau: dùng toEqual." }
+    ]
+  },
+  "quiz": [
+    {
+      "q": "`expect(['a', 'b']).toBe(['a', 'b'])` cho kết quả gì?",
+      "options": [
+        "Pass, vì hai mảng giống nhau",
+        "Fail, vì toBe so sánh bằng Object.is: hai mảng là hai object khác nhau",
+        "Lỗi TypeScript",
+        "Pass nếu chạy trên Chromium"
+      ],
+      "answer": 1,
+      "why": "toBe dùng Object.is: số, chuỗi, boolean so theo giá trị; mảng và object so theo danh tính. So sánh nội dung thì dùng toEqual. Playwright còn gợi ý ngay trong log: 'If it should pass with deep equality, replace toBe with toStrictEqual'."
+    },
+    {
+      "q": "Khác biệt lớn nhất giữa `expect(value).toBe(...)` và `await expect(locator).toHaveText(...)` là gì?",
+      "options": [
+        "Không khác gì",
+        "Value assertion kiểm tra một giá trị đã đọc xong, một lần, không thử lại; web-first assertion hỏi lại trang cho tới khi đúng",
+        "Value assertion chậm hơn",
+        "Web-first assertion chỉ dùng được cho chuỗi"
+      ],
+      "answer": 1,
+      "why": "Giá trị đọc ra là một bức ảnh chụp tại một thời điểm. Chỉ dùng value assertion khi bạn chắc giá trị đã ổn định, hoặc khi dữ liệu không nằm trên trang (kết quả tính toán, response API)."
+    }
+  ]
+}
