@@ -1,8 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "echo \"static demo: no dependencies to install\"",
+  "installCommand": "cd platform && npx -y pnpm@10 install --frozen-lockfile",
   "buildCommand": "node platform/scripts/build-static.mjs",
   "outputDirectory": "platform/dist",
-  "rewrites": [{ "source": "/app/:path*", "destination": "/app/index.html" }]
+  "rewrites": [
+    {
+      "source": "/app/:path*",
+      "destination": "/app/index.html"
+    }
+  ]
 }

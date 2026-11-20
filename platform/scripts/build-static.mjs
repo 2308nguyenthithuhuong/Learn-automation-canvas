@@ -37,8 +37,12 @@ const features = fs.existsSync(featureDir) ? fs.readdirSync(featureDir).filter((
 write(path.join(DIST, '_mock', 'backend', 'index.js'), features.map((f) => `import './${f}';`).join('\n') + '\n');
 
 // The TypeScript compiler, loaded by the page on the first in-browser run (category A).
+// Needs the platform's dependencies installed (`pnpm install` in platform/ — vercel.json does it).
+// Without them the demo still builds; only the in-browser runs of category A are unavailable.
 fs.mkdirSync(path.join(DIST, 'vendor'), { recursive: true });
-fs.copyFileSync(path.join(ROOT, 'node_modules', 'typescript', 'lib', 'typescript.js'), path.join(DIST, 'vendor', 'typescript.js'));
+const tsCompiler = path.join(ROOT, 'node_modules', 'typescript', 'lib', 'typescript.js');
+if (fs.existsSync(tsCompiler)) fs.copyFileSync(tsCompiler, path.join(DIST, 'vendor', 'typescript.js'));
+else console.warn(`[build-static] WARNING: ${path.relative(ROOT, tsCompiler)} not found — run \`pnpm install\` in platform/. Category A cannot run in the browser in this build.`);
 
 // Exercise data.
 const EXERCISES = path.join(ROOT, 'exercises');
