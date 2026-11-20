@@ -91,7 +91,10 @@ export async function staticApi(path, body) {
       const feedback = (ex.quiz ?? []).map((q, i) => ({ ok: body.answers?.[i] === q.answer, why: q.why }));
       const allOk = feedback.every((f) => f.ok);
       // Only a quiz-only exercise can be completed in the demo: everything else needs a real run.
-      const progress = setProgress(id, (p) => { if (allOk) p.quizPassed = true; if (allOk && ex.kind === 'Q') p.done = true; });
+      const progress = setProgress(id, (p) => {
+        if (allOk) p.quizPassed = true;
+        if (allOk && (ex.kind === 'Q' || (p.passes > 0 && p.consecutive >= (ex.consecutive ?? 1)))) p.done = true;
+      });
       return { feedback, allOk, progress };
     }
     if (action === 'data') return { ...ex, code: store.get(codeKey, ex.code) };

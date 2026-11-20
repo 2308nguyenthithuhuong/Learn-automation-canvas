@@ -129,7 +129,12 @@ async function renderExercise(id) {
   view.innerHTML = `
     <div class="ex-head"><a href="#/">← Lộ trình</a><h1>${ex.id} · ${esc(ex.title)}</h1><span class="kind">${KIND[ex.kind]}</span>
       ${ex.consecutive > 1 ? `<span class="badge">cần pass ${ex.consecutive} lần liên tiếp</span>` : ''}
-      <span id="status" class="badge"></span></div>
+      <span id="status" class="badge"></span>
+      <span class="ex-nav">
+        <a class="btn" id="prevEx" hidden>← Bài trước</a>
+        <a class="btn" id="nextEx" hidden>Bài sau →</a>
+        <label class="auto-next" title="Học xong một bài thì tự mở bài tiếp theo"><input type="checkbox" id="autoNext"> Tự chuyển bài</label>
+      </span></div>
     <div class="cmds">${ex.commands.map((c) => `<span class="cmd"><b class="chip-${c.cat}">${c.cat}</b>${esc(c.name)}</span>`).join('')}</div>
     ${ex.kind === 'Q' ? `
     <div class="split">
@@ -176,6 +181,7 @@ async function renderExercise(id) {
     ${ex.quiz.length ? quizHtml(ex) : ''}`}`;
 
   setupWorkspace(ex);
+  setupExerciseNav(ex);
   const body = document.getElementById('tabbody');
   const showTab = (key) => {
     for (const t of view.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.tab === key);
@@ -345,7 +351,9 @@ function setupEditor(ex) {
       const { result, progress } = STATIC
         ? await runStaticA(ex, code.value)
         : await api(`/api/exercise/${ex.id}/run`, { code: code.value, headed });
+      const before = current.progress;
       current.progress = progress;
+      afterProgress(ex, before, progress, result.passed);
       ex.canUnlock = progress.done || progress.fails >= 5;
       updateStatus(progress, ex);
       showResult(result, progress);
@@ -472,9 +480,87 @@ function setupQuiz(ex) {
     const { feedback, allOk, progress } = await api(`/api/exercise/${ex.id}/quiz`, { answers });
     feedback.forEach((f, i) => { document.getElementById(`why${i}`).innerHTML = `${f.ok ? '<span class="ok">✔ Đúng.</span>' : '<span class="ko">✘ Chưa đúng.</span>'} ${f.ok ? esc(f.why) : ''}`; });
     document.getElementById('quizres').innerHTML = allOk ? '<span class="ok">Đã trả lời đúng hết.</span>' : '<span class="ko">Còn câu chưa đúng, thử lại nhé.</span>';
+    const before = current.progress;
     current.progress = progress;
     updateStatus(progress, ex);
+    afterProgress(ex, before, progress, false);
   };
+}
+
+// ---------- Moving on to the next exercise ----------
+let orderCache = null;
+/** Every exercise id in learning order (modules in roadmap order), with its module. */
+async function exerciseOrder() {
+  orderCache ??= (await api('/api/catalog')).flatMap((m) => m.exercises.map((e) => ({ id: e.id, module: m.id, title: e.title, moduleTitle: m.title })));
+  return orderCache;
+}
+const autoNextOn = () => localStorage.getItem('lac.autoNext') !== '0';
+
+async function setupExerciseNav(ex) {
+  const order = await exerciseOrder();
+  const i = order.findIndex((e) => e.id === ex.id);
+  const prev = order[i - 1];
+  const next = order[i + 1];
+  const prevEl = document.getElementById('prevEx');
+  const nextEl = document.getElementById('nextEx');
+  if (prev && prevEl) { prevEl.href = `#/ex/${prev.id}`; prevEl.title = `${prev.id} · ${prev.title}`; prevEl.hidden = false; }
+  if (next && nextEl) { nextEl.href = `#/ex/${next.id}`; nextEl.title = `${next.id} · ${next.title}`; nextEl.hidden = false; }
+  const box = document.getElementById('autoNext');
+  if (box) {
+    box.checked = autoNextOn();
+    box.onchange = () => localStorage.setItem('lac.autoNext', box.checked ? '1' : '0');
+  }
+}
+
+let nextTimer = null;
+function cancelNext() {
+  clearInterval(nextTimer);
+  nextTimer = null;
+  document.querySelector('.next-banner')?.remove();
+}
+window.addEventListener('hashchange', cancelNext);
+
+/** After a run or a quiz: when the exercise has just become done, offer (or start) the move on. */
+async function afterProgress(ex, before, progress, runPassed) {
+  if (!progress) return;
+  if (progress.done && !before?.done) return celebrate(ex);
+  // Passed the run but the quiz is still open: say so, rather than leaving the learner waiting.
+  if (runPassed && !progress.done && ex.quiz?.length && !progress.quizPassed && progress.consecutive >= (ex.consecutive ?? 1)) {
+    showBanner('✔ Test đã pass. Trả lời phần <b>Câu hỏi hiểu bài</b> bên dưới để hoàn thành bài này.', null);
+  }
+}
+
+async function celebrate(ex) {
+  const order = await exerciseOrder();
+  const i = order.findIndex((e) => e.id === ex.id);
+  const next = order[i + 1];
+  if (!next) return showBanner('🎉 <b>Chúc mừng!</b> Bạn đã đến bài cuối cùng của lộ trình.', null);
+  const newModule = next.module !== ex.module;
+  const label = `${newModule ? `module <b>${esc(next.module)} · ${esc(next.moduleTitle)}</b>, ` : ''}bài <b>${esc(next.id)} · ${esc(next.title)}</b>`;
+  if (!autoNextOn()) return showBanner(`🎉 Hoàn thành ${esc(ex.id)}! Tiếp theo: ${label}.`, next.id);
+  let left = 5;
+  const text = () => `🎉 Hoàn thành ${esc(ex.id)}! Chuyển sang ${label} sau <b>${left}</b> giây…`;
+  showBanner(text(), next.id, true);
+  nextTimer = setInterval(() => {
+    left -= 1;
+    const msg = document.querySelector('.next-banner .msg');
+    if (msg) msg.innerHTML = text();
+    if (left <= 0) { cancelNext(); location.hash = `#/ex/${next.id}`; }
+  }, 1000);
+}
+
+function showBanner(html, nextId, counting = false) {
+  cancelNext();
+  const el = document.createElement('div');
+  el.className = 'next-banner';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="msg">${html}</span>
+    ${nextId ? `<a class="btn btn-primary" href="#/ex/${nextId}">Bài tiếp theo →</a>` : ''}
+    ${counting ? '<button class="btn" data-stay>Ở lại</button>' : ''}
+    <button class="btn close-banner" aria-label="Đóng">✕</button>`;
+  el.querySelector('[data-stay]')?.addEventListener('click', () => { clearInterval(nextTimer); nextTimer = null; el.querySelector('[data-stay]').remove(); el.querySelector('.msg').innerHTML = html.replace(/ sau <b>\d+<\/b> giây…/, '.'); });
+  el.querySelector('.close-banner').addEventListener('click', cancelNext);
+  document.body.append(el);
 }
 
 // ---------- Router ----------
