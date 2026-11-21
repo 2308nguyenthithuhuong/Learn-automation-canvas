@@ -68,6 +68,7 @@ Kiểm tra bản build: `node platform/scripts/build-static.mjs`, phục vụ `p
 4. Trang bài tập có bố cục kiểu "Try it": **bài học | editor | kết quả**.
    - Thanh trên cùng có **▶ Chạy**, Lưu, File gốc… Bên phải thanh có 📖 (ẩn/hiện bài học) và ⇅/⇆ (khung kết quả bên cạnh hoặc bên dưới). Lựa chọn được nhớ cho lần sau.
    - Khung kết quả có 2 tab: **Kết quả** (từng test, giải thích lỗi, screenshot, log) và **Ứng dụng (Mini Ops)**, là app thật với đúng kịch bản của bài (↗ mở trong tab mới).
+   - Tab **📘 Lý thuyết** (mở sẵn ở lần đầu vào bài): một thẻ cho mỗi lệnh bài dùng, gồm Là gì, Cú pháp, ví dụ **▶ Thử ngay** (sửa được, chạy ngay trong trang) và Lỗi hay gặp. Toàn bộ 222 thẻ có ở trang **📚 Sổ tay cú pháp** (menu trên cùng, có ô tìm kiếm).
 5. Các phần của trang bài tập:
    - **Bài học**: giải thích tiếng Việt, ví dụ code tiếng Anh, đề bài.
    - **Test chấm (công khai)** (chỉ có ở nhóm A): test chạy trên code của bạn. Ngoài ra còn một bộ test ẩn với dữ liệu khác.
@@ -141,7 +142,8 @@ platform/
 ├── mocks/             Mini Ops: 11 màn hình luyện tập + ứng dụng Ops (screens/ops/*) + backend giả (backend.js, backend/*.js)
 ├── practice-kit/      project Playwright của người học: config, tsconfig (alias), kit/fixtures.ts, kit/utils/*
 ├── exercises/         modules.json + <module>/<bài>/{meta.json, lesson.md, starter.ts, solution.ts, visible/hidden.spec.ts}
-├── scripts/           validate.ts, kit-check.ts (tự kiểm tra helper), ui-smoke.mjs, build-static.mjs, static-smoke.mjs
+├── syntax/            sổ tay cú pháp: cards/<id>.md (222 thẻ) + map.<A|B|C>.json (lệnh của bài → thẻ)
+├── scripts/           syntax-check.mjs (kiểm tra sổ tay), validate.ts, kit-check.ts (tự kiểm tra helper), ui-smoke.mjs, build-static.mjs, static-smoke.mjs
 └── data/              (KHÔNG commit) tài khoản, tiến độ, file làm bài, kết quả chạy
 ```
 

@@ -7,6 +7,7 @@ import { cookies, json, readBody, send, serveFile } from './http-util.ts';
 import { APP_URL, MOCKS, UI_PORT, WEB } from './paths.ts';
 import { isBusy, runExercise } from './runner.ts';
 import * as store from './store.ts';
+import { cardsFor, syntax, syntaxIndex } from './syntax.ts';
 
 const LEVELS: store.StartLevel[] = ['A1', 'A3', 'A5', 'B1', 'C1'];
 
@@ -45,6 +46,7 @@ function publicExercise(exercise: Exercise, user: store.User) {
     history: store.runHistory(user.username, exercise.id),
     workspacePath: store.workspaceFile(user.username, exercise.id, exercise.file),
     reference: referenceFor(exercise.id),
+    syntax: cardsFor(exercise.commands),
     appUrl: APP_URL,
   };
 }
@@ -123,6 +125,12 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
     return json(res, 200, { ok: true });
   }
   if (route === 'GET /api/catalog') return json(res, 200, summary(user));
+  if (route === 'GET /api/syntax') return json(res, 200, syntaxIndex());
+  const card = /^\/api\/syntax\/([\w-]+)$/.exec(url.pathname);
+  if (card && req.method === 'GET') {
+    const found = syntax().cards.get(card[1]);
+    return found ? json(res, 200, found) : json(res, 404, { error: 'Không có thẻ cú pháp này.' });
+  }
 
   const match = /^\/api\/exercise\/([A-C]\d-\d{2})(?:\/(\w+))?$/.exec(url.pathname);
   if (match) {

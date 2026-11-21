@@ -50,6 +50,10 @@ export async function staticApi(path, body) {
   if (route === 'POST /api/start-level') { store.set('startLevel', body.level); return { ok: true }; }
   if (route === 'POST /api/logout') return { ok: true };
 
+  if (route === 'GET /api/syntax') return load('syntax/index.json');
+  const card = /^\/api\/syntax\/([\w-]+)$/.exec(path);
+  if (card) return load(`syntax/${card[1]}.json`);
+
   if (route === 'GET /api/catalog') {
     const modules = await load('catalog.json');
     const progress = progressAll();

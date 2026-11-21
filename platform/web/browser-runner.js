@@ -240,3 +240,40 @@ export async function runInBrowser(ex, code) {
   result.durationMs = Math.round(performance.now() - started);
   return result;
 }
+
+// ---------- "▶ Thử ngay" snippets in the syntax handbook ----------
+const formatValue = (v) => {
+  if (typeof v === 'string') return v;
+  if (v instanceof Error) return `${v.name}: ${v.message}`;
+  if (v === undefined) return 'undefined';
+  if (typeof v === 'function') return `[Function ${v.name || 'anonymous'}]`;
+  if (v instanceof Map) return `Map(${v.size}) ${JSON.stringify([...v])}`;
+  if (v instanceof Set) return `Set(${v.size}) ${JSON.stringify([...v])}`;
+  try { return JSON.stringify(v); } catch { return String(v); }
+};
+
+/**
+ * Run a small TypeScript/JavaScript snippet in the page and return what it printed.
+ * Types are stripped (not checked); `import`/`export` are not available in snippets.
+ */
+export async function runSnippet(source) {
+  const ts = await loadTypeScript();
+  const out = ts.transpileModule(source, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
+  const syntaxError = (out.diagnostics ?? [])[0];
+  if (syntaxError) {
+    const pos = syntaxError.file && syntaxError.start !== undefined ? syntaxError.file.getLineAndCharacterOfPosition(syntaxError.start).line + 1 : '?';
+    return { lines: [], error: `Lỗi cú pháp ở dòng ${pos}: ${ts.flattenDiagnosticMessageText(syntaxError.messageText, ' ')}` };
+  }
+  const js = out.outputText.replace(/^\s*export\s+(?=(const|let|function|class|async|enum|type|interface)\b)/gm, '').replace(/^\s*export\s*\{[^}]*\};?\s*$/gm, '');
+  const lines = [];
+  const log = (kind) => (...args) => lines.push((kind === 'log' ? '' : `[${kind}] `) + args.map(formatValue).join(' '));
+  const fakeConsole = { log: log('log'), info: log('log'), warn: log('warn'), error: log('error'), table: (v) => lines.push(formatValue(v)) };
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  try {
+    const run = new AsyncFunction('console', js);
+    await Promise.race([run(fakeConsole), new Promise((_, reject) => setTimeout(() => reject(new Error('Đoạn code chạy quá 5 giây (có Promise nào không bao giờ xong?)')), 5000))]);
+    return { lines, error: null };
+  } catch (error) {
+    return { lines, error: `${error?.name ?? 'Error'}: ${error?.message ?? error}` };
+  }
+}

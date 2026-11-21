@@ -18,10 +18,19 @@ export function markdown(source) {
   for (let i = 0; i < lines.length; ) {
     const line = lines[i];
     if (/^```/.test(line)) {
+      const info = line.slice(3).trim();
       const body = [];
       for (i += 1; i < lines.length && !/^```/.test(lines[i]); i += 1) body.push(lines[i]);
       i += 1;
-      out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);
+      if (/\btry\b/.test(info)) {
+        // An editable, runnable snippet ("Try it yourself"): app.js runs it in the page.
+        const rows = Math.min(18, Math.max(3, body.length + 1));
+        out.push(`<div class="try-snippet"><textarea class="try-code" spellcheck="false" rows="${rows}">${esc(body.join('\n'))}</textarea>
+          <div class="try-bar"><button class="btn btn-run try-run">▶ Thử ngay</button><button class="btn try-reset" data-original="${esc(body.join('\n')).replace(/"/g, '&quot;')}">↺</button><span class="muted">Sửa code rồi bấm Thử ngay: kết quả console.log hiện bên dưới.</span></div>
+          <pre class="try-out" hidden></pre></div>`);
+      } else {
+        out.push(`<pre><code>${esc(body.join('\n'))}</code></pre>`);
+      }
       continue;
     }
     const heading = /^(#{1,4})\s+(.*)$/.exec(line);

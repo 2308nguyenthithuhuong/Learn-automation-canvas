@@ -45,6 +45,28 @@ const tsCompiler = path.join(ROOT, 'node_modules', 'typescript', 'lib', 'typescr
 if (fs.existsSync(tsCompiler)) fs.copyFileSync(tsCompiler, path.join(DIST, 'vendor', 'typescript.js'));
 else console.warn(`[build-static] WARNING: ${path.relative(ROOT, tsCompiler)} not found — run \`pnpm install\` in platform/. Category A cannot run in the browser in this build.`);
 
+// The syntax handbook: cards (syntax/cards/*.md) and command → card maps (syntax/map.*.json).
+const SYNTAX = path.join(ROOT, 'syntax');
+const parseCard = (file) => {
+  const text = read(file).replace(/\r/g, '');
+  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text);
+  if (!m) return null;
+  const head = Object.fromEntries(m[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]).filter(([k]) => k));
+  const id = head.id || path.basename(file, '.md');
+  return { id, title: head.title ?? id, cat: head.cat ?? '', summary: head.summary ?? '', related: (head.related ?? '').split(',').map((s) => s.trim()).filter(Boolean), md: m[2].trim() };
+};
+const cards = new Map();
+if (fs.existsSync(path.join(SYNTAX, 'cards'))) for (const f of fs.readdirSync(path.join(SYNTAX, 'cards')).filter((f) => f.endsWith('.md')).sort()) { const c = parseCard(path.join(SYNTAX, 'cards', f)); if (c) cards.set(c.id, c); }
+const syntaxMap = {};
+if (fs.existsSync(SYNTAX)) for (const f of fs.readdirSync(SYNTAX).filter((f) => /^map\..*\.json$/.test(f)).sort()) Object.assign(syntaxMap, JSON.parse(read(path.join(SYNTAX, f))));
+const cardsFor = (commands = []) => {
+  const ids = [];
+  for (const c of commands) for (const id of syntaxMap[`${c.cat}|${c.name}`] ?? syntaxMap[c.name] ?? []) if (!ids.includes(id)) ids.push(id);
+  return ids.map((id) => cards.get(id)).filter(Boolean);
+};
+write(path.join(DIST, 'data', 'syntax', 'index.json'), JSON.stringify([...cards.values()].map(({ md, ...rest }) => rest).sort((a, b) => a.cat.localeCompare(b.cat) || a.title.localeCompare(b.title))));
+for (const c of cards.values()) write(path.join(DIST, 'data', 'syntax', `${c.id}.json`), JSON.stringify(c));
+
 // Exercise data.
 const EXERCISES = path.join(ROOT, 'exercises');
 const modules = JSON.parse(read(path.join(EXERCISES, 'modules.json')));
@@ -62,6 +84,7 @@ const catalog = modules.map((m) => {
       title: meta.title,
       summary: meta.summary,
       commands: meta.commands,
+      syntax: cardsFor(meta.commands),
       file: meta.file,
       scenario: meta.scenario ?? {},
       lesson: read(path.join(folder, 'lesson.md')) ?? '',

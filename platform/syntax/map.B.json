@@ -1,0 +1,707 @@
+{
+ "B|import { expect } from '@playwright/test'": [
+  "pw-expect",
+  "pw-value-assertions"
+ ],
+ "B|expect(value, message)": [
+  "pw-expect-message",
+  "pw-value-assertions"
+ ],
+ "B|npx playwright test": [
+  "pw-cli"
+ ],
+ "B|playwright.config.ts": [
+  "pw-config"
+ ],
+ "B|test(title, async ({ page }) => { ... })": [
+  "pw-test"
+ ],
+ "B|page.goto('/')": [
+  "pw-page-goto"
+ ],
+ "B|expect(locator).toBeVisible()": [
+  "pw-to-be-visible",
+  "pw-web-first-assertions"
+ ],
+ "B|expect(page).toHaveTitle(...)": [
+  "pw-page-assertions"
+ ],
+ "B|expect(page).toHaveURL(...)": [
+  "pw-page-assertions"
+ ],
+ "B|timeout / expect.timeout": [
+  "pw-timeouts",
+  "pw-config"
+ ],
+ "B|screenshot / trace": [
+  "pw-screenshot-trace",
+  "pw-config"
+ ],
+ "B|test.use({ trace: 'on' })": [
+  "pw-test-use",
+  "pw-screenshot-trace"
+ ],
+ "B|npx playwright show-trace": [
+  "pw-screenshot-trace",
+  "pw-cli"
+ ],
+ "B|test(title, { tag: '@smoke' }, fn)": [
+  "pw-tags",
+  "pw-test"
+ ],
+ "B|npx playwright test --grep @smoke": [
+  "pw-cli",
+  "pw-tags"
+ ],
+ "B|--headed / --ui": [
+  "pw-cli"
+ ],
+ "B|test(...)": [
+  "pw-test"
+ ],
+ "B|toHaveTitle / toHaveURL / toBeVisible": [
+  "pw-page-assertions",
+  "pw-to-be-visible"
+ ],
+ "B|test.use({ trace: 'retain-on-failure' })": [
+  "pw-test-use",
+  "pw-screenshot-trace"
+ ],
+ "B|page.locator(css)": [
+  "pw-locator",
+  "pw-css-selectors"
+ ],
+ "B|expect(locator).toHaveCount(n)": [
+  "pw-to-have-count"
+ ],
+ "B|[id^=\"prefix\"]": [
+  "pw-css-selectors"
+ ],
+ "B|:visible": [
+  "pw-css-selectors",
+  "pw-to-be-visible"
+ ],
+ "B|locator.allInnerTexts()": [
+  "pw-text-content"
+ ],
+ "B|page.getByRole(role, { name })": [
+  "pw-get-by-role"
+ ],
+ "B|{ exact: true }": [
+  "pw-get-by-role",
+  "pw-get-by-text"
+ ],
+ "B|page.getByText(text)": [
+  "pw-get-by-text"
+ ],
+ "B|page.getByPlaceholder(text)": [
+  "pw-get-by-placeholder"
+ ],
+ "B|expect(locator).toHaveValue(value)": [
+  "pw-to-have-value"
+ ],
+ "B|strict mode violation": [
+  "pw-strict-mode"
+ ],
+ "B|getByText(text, { exact: true })": [
+  "pw-get-by-text",
+  "pw-strict-mode"
+ ],
+ "B|locator.filter({ hasText })": [
+  "pw-filter"
+ ],
+ "B|locator.textContent()": [
+  "pw-text-content"
+ ],
+ "B|locator.filter({ has: locator })": [
+  "pw-filter"
+ ],
+ "B|locator.locator(css)": [
+  "pw-locator"
+ ],
+ "B|scope.locator(css)": [
+  "pw-locator"
+ ],
+ "B|scope.getByRole(role, { name })": [
+  "pw-get-by-role",
+  "pw-locator"
+ ],
+ "B|expect(locator).toHaveText(text)": [
+  "pw-to-have-text"
+ ],
+ "B|locator.count()": [
+  "pw-count",
+  "pw-to-have-count"
+ ],
+ "B|locator.first() / last()": [
+  "pw-first-nth"
+ ],
+ "B|locator.nth(i)": [
+  "pw-first-nth"
+ ],
+ "B|locator.or(other)": [
+  "pw-locator-or"
+ ],
+ "B|locator.isVisible()": [
+  "pw-is-visible"
+ ],
+ "B|locator.filter({ has })": [
+  "pw-filter"
+ ],
+ "B|locator.click()": [
+  "pw-click",
+  "pw-auto-waiting"
+ ],
+ "B|locator.fill(value)": [
+  "pw-fill"
+ ],
+ "B|getByRole('button', { name, exact: true })": [
+  "pw-get-by-role"
+ ],
+ "B|đọc log timeout của click()": [
+  "pw-reading-errors",
+  "pw-auto-waiting"
+ ],
+ "B|locator.press(key)": [
+  "pw-keyboard"
+ ],
+ "B|page.keyboard.press(key)": [
+  "pw-keyboard"
+ ],
+ "B|locator.pressSequentially(text)": [
+  "pw-press-sequentially"
+ ],
+ "B|fill vs pressSequentially": [
+  "pw-press-sequentially",
+  "pw-fill"
+ ],
+ "B|locator.check()": [
+  "pw-check"
+ ],
+ "B|getByRole('checkbox', { name })": [
+  "pw-get-by-role",
+  "pw-check"
+ ],
+ "B|expect(locator).toBeChecked()": [
+  "pw-to-be-checked"
+ ],
+ "B|locator.dblclick()": [
+  "pw-click"
+ ],
+ "B|locator.click({ button: 'right' })": [
+  "pw-click"
+ ],
+ "B|locator.hover()": [
+  "pw-hover"
+ ],
+ "B|page.keyboard.press('Escape')": [
+  "pw-keyboard"
+ ],
+ "B|expect(locator).toBeHidden()": [
+  "pw-to-be-visible"
+ ],
+ "B|expect(locator).toHaveCount(0)": [
+  "pw-to-have-count",
+  "pw-not"
+ ],
+ "B|locator.isEditable()": [
+  "pw-is-visible"
+ ],
+ "B|expect(locator).toBeDisabled()": [
+  "pw-to-be-enabled"
+ ],
+ "B|expect(locator).toContainText(text)": [
+  "pw-to-have-text"
+ ],
+ "B|expect(locator).toHaveClass(regex)": [
+  "pw-to-have-class"
+ ],
+ "B|expect(locator).toBeEnabled() / toBeDisabled()": [
+  "pw-to-be-enabled"
+ ],
+ "B|expect(locator).toBeAttached()": [
+  "pw-to-be-attached"
+ ],
+ "B|expect(locator).not.toBeVisible()": [
+  "pw-not",
+  "pw-to-be-visible"
+ ],
+ "B|locator.innerText()": [
+  "pw-text-content"
+ ],
+ "B|expect(value).toBe(x)": [
+  "pw-value-assertions"
+ ],
+ "B|expect(value).toEqual(x)": [
+  "pw-value-assertions"
+ ],
+ "B|expect(value).toContain(x)": [
+  "pw-value-assertions"
+ ],
+ "B|expect(value).toMatch(regex)": [
+  "pw-value-assertions"
+ ],
+ "B|expect(value).toBeGreaterThan(n)": [
+  "pw-value-assertions"
+ ],
+ "B|expect(x, 'message')": [
+  "pw-expect-message"
+ ],
+ "B|web-first vs value assertion": [
+  "pw-web-first-assertions",
+  "pw-value-assertions"
+ ],
+ "B|await expect(locator).toBeVisible()": [
+  "pw-web-first-assertions",
+  "pw-to-be-visible"
+ ],
+ "B|await expect(locator).toHaveCount(n)": [
+  "pw-web-first-assertions",
+  "pw-to-have-count"
+ ],
+ "B|expect.soft(locator).toHaveText(text)": [
+  "pw-expect-soft",
+  "pw-to-have-text"
+ ],
+ "B|getByRole bỏ qua phần tử ẩn": [
+  "pw-get-by-role",
+  "pw-to-be-attached"
+ ],
+ "B|locator('tr', { has })": [
+  "pw-filter",
+  "pw-locator"
+ ],
+ "B|web-first assertion có message": [
+  "pw-expect-message",
+  "pw-web-first-assertions"
+ ],
+ "B|expect.soft": [
+  "pw-expect-soft"
+ ],
+ "B|.not / toHaveCount(0)": [
+  "pw-not",
+  "pw-to-have-count"
+ ],
+ "B|auto-waiting của click()": [
+  "pw-auto-waiting",
+  "pw-click"
+ ],
+ "B|click({ timeout })": [
+  "pw-click",
+  "pw-timeouts"
+ ],
+ "B|actionTimeout": [
+  "pw-timeouts",
+  "pw-config"
+ ],
+ "B|await expect(promise).rejects.toThrow()": [
+  "pw-rejects-to-throw"
+ ],
+ "B|locator.waitFor({ state })": [
+  "pw-wait-for"
+ ],
+ "B|state: 'attached' | 'detached' | 'visible' | 'hidden'": [
+  "pw-wait-for"
+ ],
+ "B|đọc log toHaveURL": [
+  "pw-reading-errors",
+  "pw-page-assertions"
+ ],
+ "B|expect(page).toHaveURL(regex, { timeout })": [
+  "pw-page-assertions",
+  "pw-timeouts"
+ ],
+ "B|expect(async () => { … }).toPass({ timeout })": [
+  "pw-to-pass"
+ ],
+ "B|toHaveURL(regex, { timeout })": [
+  "pw-page-assertions"
+ ],
+ "B|expect.poll(fn, { timeout }).toBe(x)": [
+  "pw-expect-poll"
+ ],
+ "B|expect.poll(fn, { message, intervals, timeout })": [
+  "pw-expect-poll",
+  "pw-expect-message"
+ ],
+ "B|page.waitForTimeout(ms) — phương án cuối": [
+  "pw-wait-for-timeout"
+ ],
+ "B|toHaveText(text, { timeout })": [
+  "pw-to-have-text",
+  "pw-timeouts"
+ ],
+ "B|page.waitForURL(url | glob | regex | predicate)": [
+  "pw-wait-for-url"
+ ],
+ "B|navigationTimeout": [
+  "pw-timeouts",
+  "pw-page-goto"
+ ],
+ "B|toPass({ timeout })": [
+  "pw-to-pass"
+ ],
+ "B|locator.waitFor({ state: 'detached' })": [
+  "pw-wait-for"
+ ],
+ "B|test.describe(title, { tag }, fn)": [
+  "pw-describe",
+  "pw-tags"
+ ],
+ "B|test(title, { tag }, fn)": [
+  "pw-tags",
+  "pw-test"
+ ],
+ "B|test.info().tags": [
+  "pw-tags",
+  "pw-test-info"
+ ],
+ "B|await test.step(title, async () => { ... })": [
+  "pw-step"
+ ],
+ "B|const value = await test.step(...)": [
+  "pw-step"
+ ],
+ "B|test.beforeAll(async ({ browser }) => ...)": [
+  "pw-hooks",
+  "pw-browser-context"
+ ],
+ "B|test.beforeEach(async ({ page }) => ...)": [
+  "pw-hooks"
+ ],
+ "B|test.afterEach(async ({}, testInfo) => ...)": [
+  "pw-hooks",
+  "pw-test-info"
+ ],
+ "B|browser.newPage()": [
+  "pw-browser-context"
+ ],
+ "B|test.setTimeout(ms)": [
+  "pw-set-timeout",
+  "pw-timeouts"
+ ],
+ "B|test.skip(condition, reason)": [
+  "pw-test-skip"
+ ],
+ "B|test.info().outputPath(name)": [
+  "pw-test-info"
+ ],
+ "B|test.info().attach(name, { path, contentType })": [
+  "pw-test-info",
+  "pw-screenshot-trace"
+ ],
+ "B|page.screenshot({ path })": [
+  "pw-screenshot-trace",
+  "pw-test-info"
+ ],
+ "B|base.extend<{ name: Type }>({ name: async ({ page }, use) => ... })": [
+  "pw-fixtures"
+ ],
+ "B|await use(value)": [
+  "pw-fixtures"
+ ],
+ "B|page.on('console' | 'pageerror' | 'response', handler)": [
+  "pw-page-on"
+ ],
+ "B|base.extend({ context: async ({ context }, use) => ... })": [
+  "pw-fixtures",
+  "pw-browser-context"
+ ],
+ "B|context.addInitScript(fn)": [
+  "pw-add-init-script"
+ ],
+ "B|test.describe.serial(title, fn)": [
+  "pw-describe"
+ ],
+ "B|projects / dependencies (config)": [
+  "pw-config",
+  "pw-storage-state"
+ ],
+ "B|base.extend (fixture problems)": [
+  "pw-fixtures"
+ ],
+ "B|test.info().attach / outputPath": [
+  "pw-test-info"
+ ],
+ "B|context.storageState({ path })": [
+  "pw-storage-state"
+ ],
+ "B|test.info().outputPath('.auth', 'practice.json')": [
+  "pw-test-info",
+  "pw-storage-state"
+ ],
+ "B|test.use({ storageState: file })": [
+  "pw-storage-state",
+  "pw-test-use"
+ ],
+ "B|test.describe.serial": [
+  "pw-describe"
+ ],
+ "B|page.evaluate(() => sessionStorage.getItem(key))": [
+  "pw-browser-storage",
+  "pw-evaluate"
+ ],
+ "B|context.storageState()": [
+  "pw-storage-state"
+ ],
+ "B|đọc log: bị đẩy về /login": [
+  "pw-reading-errors",
+  "pw-storage-state"
+ ],
+ "B|page.evaluate(() => Object.fromEntries(Object.entries(sessionStorage)))": [
+  "pw-browser-storage",
+  "pw-evaluate"
+ ],
+ "B|context.addInitScript(fn, arg)": [
+  "pw-add-init-script"
+ ],
+ "B|page.waitForFunction(fn, arg, { timeout })": [
+  "pw-wait-for-function"
+ ],
+ "B|page.evaluate(() => window.APP_CONFIG)": [
+  "pw-evaluate",
+  "pw-browser-storage"
+ ],
+ "B|page.waitForResponse(predicate, { timeout })": [
+  "pw-wait-for-response"
+ ],
+ "B|response.request().headers()['authorization']": [
+  "pw-response"
+ ],
+ "B|page.on('response', handler)": [
+  "pw-page-on",
+  "pw-response"
+ ],
+ "B|context.storageState() + sessionStorage": [
+  "pw-storage-state",
+  "pw-browser-storage"
+ ],
+ "B|browser.newContext({ storageState })": [
+  "pw-browser-context",
+  "pw-storage-state"
+ ],
+ "B|request.get(url, { headers })": [
+  "pw-request"
+ ],
+ "B|test.describe.serial (thay cho project setup)": [
+  "pw-describe",
+  "pw-storage-state"
+ ],
+ "B|page.evaluate(fn)": [
+  "pw-evaluate"
+ ],
+ "B|hai runtime: Node và trình duyệt": [
+  "pw-evaluate"
+ ],
+ "B|page.evaluate(fn, arg)": [
+  "pw-evaluate"
+ ],
+ "B|sessionStorage.getItem(key)": [
+  "pw-browser-storage"
+ ],
+ "B|locator.evaluateAll(fn)": [
+  "pw-locator-evaluate"
+ ],
+ "B|getComputedStyle(el).backgroundColor": [
+  "pw-locator-evaluate"
+ ],
+ "B|locator.evaluate(fn)": [
+  "pw-locator-evaluate"
+ ],
+ "B|page.on('console')": [
+  "pw-page-on"
+ ],
+ "B|page.on('pageerror')": [
+  "pw-page-on"
+ ],
+ "B|page.on('response')": [
+  "pw-page-on",
+  "pw-response"
+ ],
+ "B|response.status() / response.url()": [
+  "pw-response"
+ ],
+ "B|page.request.get(url, { headers })": [
+  "pw-request"
+ ],
+ "B|response.status() / response.json()": [
+  "pw-response",
+  "pw-request"
+ ],
+ "B|page.evaluate(() => sessionStorage.getItem(...))": [
+  "pw-browser-storage",
+  "pw-evaluate"
+ ],
+ "B|page.on('websocket')": [
+  "pw-websocket"
+ ],
+ "B|socket.on('framereceived')": [
+  "pw-websocket"
+ ],
+ "B|frame.payload": [
+  "pw-websocket"
+ ],
+ "B|page.on('websocket') trước page.goto": [
+  "pw-websocket",
+  "pw-page-on"
+ ],
+ "B|đọc log timeout của expect.poll": [
+  "pw-reading-errors",
+  "pw-expect-poll"
+ ],
+ "B|socket.on('framesent')": [
+  "pw-websocket"
+ ],
+ "B|locator.selectOption(value)": [
+  "pw-select-option"
+ ],
+ "B|page.on('websocket') + framereceived": [
+  "pw-websocket"
+ ],
+ "B|expect(...).toPass()": [
+  "pw-to-pass"
+ ],
+ "B|page.waitForResponse(predicate)": [
+  "pw-wait-for-response"
+ ],
+ "B|request.headerValue('authorization')": [
+  "pw-response"
+ ],
+ "B|expect.poll(fn)": [
+  "pw-expect-poll"
+ ],
+ "B|test.step(title, fn)": [
+  "pw-step"
+ ],
+ "B|testInfo.attach": [
+  "pw-test-info"
+ ],
+ "B|test.step": [
+  "pw-step"
+ ],
+ "B|locator.boundingBox()": [
+  "pw-bounding-box"
+ ],
+ "B|page.mouse.dblclick(x, y)": [
+  "pw-mouse"
+ ],
+ "B|expect.poll(fn).toMatch(regex)": [
+  "pw-expect-poll",
+  "pw-value-assertions"
+ ],
+ "B|expect(async () => {…}).toPass()": [
+  "pw-to-pass"
+ ],
+ "B|expect.poll(fn).toMatch()": [
+  "pw-expect-poll",
+  "pw-value-assertions"
+ ],
+ "B|test.use({ deviceScaleFactor })": [
+  "pw-test-use",
+  "pw-bounding-box"
+ ],
+ "B|page.mouse.click(x, y, { button: 'right' })": [
+  "pw-mouse"
+ ],
+ "B|getByRole('link', { name })": [
+  "pw-get-by-role"
+ ],
+ "B|toPass()": [
+  "pw-to-pass"
+ ],
+ "B|page.mouse.move(x, y)": [
+  "pw-mouse",
+  "pw-hover"
+ ],
+ "B|page.mouse.wheel(dx, dy)": [
+  "pw-mouse"
+ ],
+ "B|expect.poll()": [
+  "pw-expect-poll"
+ ],
+ "B|page.mouse.dblclick()": [
+  "pw-mouse"
+ ],
+ "B|textContent vs visible": [
+  "pw-text-content",
+  "pw-to-be-visible"
+ ],
+ "B|toEqual([...])": [
+  "pw-value-assertions"
+ ],
+ "B|expect.poll vs toPass": [
+  "pw-expect-poll",
+  "pw-to-pass"
+ ],
+ "B|toContainText(regex)": [
+  "pw-to-have-text"
+ ],
+ "B|locator.evaluate(fn, arg)": [
+  "pw-locator-evaluate"
+ ],
+ "B|CanvasRenderingContext2D.getImageData": [
+  "pw-canvas-image-data",
+  "pw-locator-evaluate"
+ ],
+ "B|page.waitForTimeout (khoảng nghỉ ngắn giữa hai lần đọc)": [
+  "pw-wait-for-timeout"
+ ],
+ "B|page.goto('/ops/dashboard?dashboardId=…')": [
+  "pw-page-goto"
+ ],
+ "B|expect(dialog.locator('.action-layout__loading')).toHaveCount(0)": [
+  "pw-to-have-count",
+  "pw-locator"
+ ],
+ "B|expect(page.locator('#toast-container > *')).toHaveCount(0)": [
+  "pw-to-have-count",
+  "pw-css-selectors"
+ ],
+ "B|expect.poll(...)": [
+  "pw-expect-poll"
+ ],
+ "B|fetch(`${APP_URL}/api/ops/publish/${runId}/log`)": [
+  "pw-request"
+ ],
+ "B|expect(promise).rejects.toThrow(/.../)": [
+  "pw-rejects-to-throw"
+ ],
+ "B|test.beforeAll": [
+  "pw-hooks"
+ ],
+ "B|test.step / test.setTimeout": [
+  "pw-step",
+  "pw-set-timeout"
+ ],
+ "B|class implements Reporter": [
+  "pw-reporter"
+ ],
+ "B|onTestEnd(test, result) / onEnd(result)": [
+  "pw-reporter"
+ ],
+ "B|result.status": [
+  "pw-reporter"
+ ],
+ "B|test.tags": [
+  "pw-tags",
+  "pw-reporter"
+ ],
+ "B|{ tag: ['@case:<id>', '@steps:<ids>'] }": [
+  "pw-tags"
+ ],
+ "B|result.attachments": [
+  "pw-reporter",
+  "pw-test-info"
+ ],
+ "B|test.setTimeout ≥ tổng ngân sách": [
+  "pw-set-timeout",
+  "pw-timeouts"
+ ],
+ "B|result.status / result.error?.message": [
+  "pw-reporter"
+ ],
+ "B|đọc log / screenshot / trace": [
+  "pw-reading-errors",
+  "pw-screenshot-trace"
+ ]
+}

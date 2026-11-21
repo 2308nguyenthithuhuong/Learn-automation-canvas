@@ -1,5 +1,5 @@
 import { esc, markdown } from './md.js';
-import { runInBrowser } from './browser-runner.js';
+import { runInBrowser, runSnippet } from './browser-runner.js';
 import { setupNoteHtml, setupPageHtml } from './setup-guide.js';
 import { STATIC_RUN_NOTICE, staticApi } from './static-api.js';
 
@@ -32,7 +32,7 @@ async function header() {
   const who = document.getElementById('who');
   const nav = document.getElementById('nav');
   if (!me) { who.textContent = ''; nav.innerHTML = ''; return; }
-  nav.innerHTML = `<a href="#/">Lộ trình</a><a href="#/start">Điểm bắt đầu</a><a href="#/setup">💻 Cài trên máy</a>`;
+  nav.innerHTML = `<a href="#/">Lộ trình</a><a href="#/start">Điểm bắt đầu</a><a href="#/syntax">📚 Sổ tay cú pháp</a><a href="#/setup">💻 Cài trên máy</a>`;
   if (STATIC) {
     who.innerHTML = `<span title="Bản demo chỉ đọc bài và xem Mini Ops. Muốn chạy test, cài trên máy.">🌐 Bản demo tĩnh · <a href="/app/" target="mini-ops" style="color:#c9dbf2">Mở Mini Ops</a></span>`;
     return;
@@ -122,7 +122,8 @@ let current = null;
 async function renderExercise(id) {
   const ex = await api(`/api/exercise/${id}`);
   current = ex;
-  const tabs = [['lesson', 'Bài học'], ...(ex.visibleSpec ? [['visible', 'Test chấm (công khai)']] : []), ['checks', 'Luật & kiểm tra ẩn'], ['history', 'Lịch sử chạy'], ...(ex.reference.length ? [['ref', 'Trong repo thật']] : [])];
+  const theory = ex.syntax ?? [];
+  const tabs = [...(theory.length ? [['theory', '📘 Lý thuyết']] : []), ['lesson', 'Bài học'], ...(ex.visibleSpec ? [['visible', 'Test chấm (công khai)']] : []), ['checks', 'Luật & kiểm tra ẩn'], ['history', 'Lịch sử chạy'], ...(ex.reference.length ? [['ref', 'Trong repo thật']] : [])];
   const layout = localStorage.getItem('lac.layout') ?? 'side';
   const lessonHidden = localStorage.getItem('lac.lessonHidden') === '1';
   const hasApp = ex.file !== 'work.ts';
@@ -185,6 +186,7 @@ async function renderExercise(id) {
   const body = document.getElementById('tabbody');
   const showTab = (key) => {
     for (const t of view.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.tab === key);
+    if (key === 'theory') body.innerHTML = theoryHtml(theory);
     if (key === 'lesson') body.innerHTML = markdown(ex.lesson);
     if (key === 'visible') body.innerHTML = `<p class="muted">Test dưới đây chạy trên code của bạn (bạn không sửa file này). Ngoài ra còn một bộ test ẩn với dữ liệu khác.</p><pre><code>${esc(ex.visibleSpec)}</code></pre>`;
     if (key === 'checks') body.innerHTML = checksHtml(ex);
@@ -192,7 +194,10 @@ async function renderExercise(id) {
     if (key === 'ref') body.innerHTML = `<p class="muted">Chỉ hiện trên máy có tài liệu nội bộ (<code>internal/</code>). Không được publish.</p><ul>${ex.reference.map((r) => `<li><code>${esc(r)}</code></li>`).join('')}</ul>`;
   };
   for (const t of view.querySelectorAll('.tab')) t.onclick = () => showTab(t.dataset.tab);
-  showTab('lesson');
+  // A first visit starts with the theory, so someone who knows nothing yet can read before trying.
+  const firstTab = theory.length && !ex.progress ? 'theory' : 'lesson';
+  for (const t of view.querySelectorAll('.tab')) t.classList.toggle('active', t.dataset.tab === firstTab);
+  showTab(firstTab);
   updateStatus(ex.progress, ex);
 
   if (ex.kind !== 'Q') setupEditor(ex);
@@ -220,6 +225,81 @@ function historyHtml(ex) {
   return `<ul>${ex.history.map((h) => `<li>${h.passed ? '✅' : '❌'} <button class="linkish" data-run="${h.runId}">${esc(h.at.replace('T', ' ').slice(0, 19))}</button> — ${esc(h.summary)}</li>`).join('')}</ul>
     <script></script>`;
 }
+
+// ---------- Syntax handbook ----------
+const CAT_NAMES = { A: 'TypeScript / JavaScript', B: 'Playwright', C: 'Framework & Canvas' };
+
+/** A short label for the table of contents: the part before " — ", unless that part is only a category word. */
+function tocLabel(title) {
+  const [head, ...rest] = title.split(' — ');
+  const label = /^(Quy ước|Kỹ thuật)$/i.test(head.trim()) && rest.length ? rest.join(' — ') : head;
+  return label.length > 48 ? `${label.slice(0, 46)}…` : label;
+}
+
+/** The theory tab: a short guide, then one card per command the exercise uses. */
+function theoryHtml(cards) {
+  return `<div class="theory">
+    <p class="muted">Đọc các thẻ dưới đây trước khi làm bài. Mỗi thẻ giải thích một lệnh mà bài này dùng: nó là gì, viết thế nào, ví dụ chạy thử được, và lỗi hay gặp. Khối có nút <b>▶ Thử ngay</b> sửa được và chạy ngay trong trang.</p>
+    <nav class="theory-toc">${cards.map((c) => `<a href="#card-${c.id}" data-jump="card-${c.id}"><span class="chip chip-${c.cat}">${c.cat}</span> ${esc(tocLabel(c.title))}</a>`).join('')}</nav>
+    ${cards.map(cardHtml).join('')}
+  </div>`;
+}
+
+function cardHtml(card) {
+  return `<article class="syntax-card" id="card-${card.id}">
+    <h2><span class="chip chip-${card.cat}">${card.cat}</span> ${esc(card.title)}</h2>
+    ${card.summary ? `<p class="card-summary">${esc(card.summary)}</p>` : ''}
+    ${markdown(card.md).replace(/<(\/?)h2>/g, '<$1h3>')}
+    ${card.related?.length ? `<p class="card-related">Liên quan: ${card.related.map((r) => `<a href="#/syntax/${r}">${esc(r)}</a>`).join(' · ')}</p>` : ''}
+  </article>`;
+}
+
+async function renderSyntaxIndex() {
+  const cards = await api('/api/syntax');
+  view.innerHTML = `<div class="card" style="max-width:1100px;margin:0 auto">
+    <h1>📚 Sổ tay cú pháp</h1>
+    <p class="muted">Mọi lệnh và khái niệm dùng trong các bài, giải thích cho người mới. Gõ để tìm, ví dụ <code>typeof</code>, <code>map</code>, <code>getByRole</code>, <code>toPass</code>.</p>
+    <input type="text" id="syntaxSearch" placeholder="Tìm lệnh…" style="max-width:420px">
+    ${['A', 'B', 'C'].map((cat) => `<h2 class="cat-title"><span class="chip chip-${cat}">${cat}</span> ${CAT_NAMES[cat]}</h2>
+      <div class="syntax-list">${cards.filter((c) => c.cat === cat).map((c) => `<a class="syntax-item" href="#/syntax/${c.id}" data-text="${esc((c.title + ' ' + c.summary + ' ' + c.id).toLowerCase())}"><b>${esc(c.title)}</b><span class="muted">${esc(c.summary)}</span></a>`).join('') || '<span class="muted">Chưa có thẻ.</span>'}</div>`).join('')}
+  </div>`;
+  const search = document.getElementById('syntaxSearch');
+  search.oninput = () => {
+    const q = search.value.trim().toLowerCase();
+    for (const item of view.querySelectorAll('.syntax-item')) item.hidden = !!q && !item.dataset.text.includes(q);
+  };
+  search.focus();
+}
+
+async function renderSyntaxCard(id) {
+  const card = await api(`/api/syntax/${id}`);
+  view.innerHTML = `<div class="card" style="max-width:980px;margin:0 auto"><p><a href="#/syntax">← Sổ tay cú pháp</a></p>${cardHtml(card)}</div>`;
+}
+
+// "▶ Thử ngay" and its reset button, wherever a runnable snippet is shown.
+document.addEventListener('click', async (e) => {
+  const run = e.target.closest?.('.try-run');
+  const reset = e.target.closest?.('.try-reset');
+  const jump = e.target.closest?.('[data-jump]');
+  if (jump) { e.preventDefault(); document.getElementById(jump.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (!run && !reset) return;
+  const box = (run ?? reset).closest('.try-snippet');
+  const area = box.querySelector('.try-code');
+  const outEl = box.querySelector('.try-out');
+  if (reset) { area.value = reset.dataset.original.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); outEl.hidden = true; return; }
+  run.disabled = true;
+  outEl.hidden = false;
+  outEl.className = 'try-out';
+  outEl.textContent = '⏳ Đang chạy… (lần đầu cần tải TypeScript, vài giây)';
+  const { lines, error } = await runSnippet(area.value);
+  outEl.textContent = [...lines, ...(error ? [`✘ ${error}`] : []), ...(!lines.length && !error ? ['(không có gì được in ra — thêm console.log(...) để xem giá trị)'] : [])].join('\n');
+  if (error) outEl.classList.add('try-error');
+  run.disabled = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target.classList?.contains('try-code') && e.key === 'Tab') { e.preventDefault(); e.target.setRangeText('  ', e.target.selectionStart, e.target.selectionEnd, 'end'); }
+  if (e.target.classList?.contains('try-code') && e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); e.target.closest('.try-snippet').querySelector('.try-run').click(); }
+});
 
 document.addEventListener('click', async (e) => {
   const run = e.target.closest?.('[data-run]');
@@ -597,6 +677,9 @@ async function routeTo() {
     if (!me.startLevel && hash !== '#/start') { location.hash = '#/start'; return; }
     if (hash === '#/start') return renderStart();
     if (hash === '#/setup') { view.innerHTML = setupPageHtml(); return; }
+    if (hash === '#/syntax') return renderSyntaxIndex();
+    const syntaxCard = /^#\/syntax\/([\w-]+)$/.exec(hash);
+    if (syntaxCard) return renderSyntaxCard(syntaxCard[1]);
     const ex = /^#\/ex\/([A-C]\d-\d{2})$/.exec(hash);
     if (ex) return renderExercise(ex[1]);
     return renderCatalog();

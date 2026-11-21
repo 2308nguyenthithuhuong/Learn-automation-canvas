@@ -147,3 +147,25 @@ main:has(.workspace) { max-width: none; }
 .next-banner .btn { color: var(--text); white-space: nowrap; }
 .next-banner .btn-primary { color: #fff; text-decoration: none; }
 .next-banner .msg b { color: #ffe08a; }
+
+/* Theory tab, syntax cards, "Try it" snippets */
+.theory-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.theory-toc a { font-size: 13px; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: #f8fafc; color: var(--text); }
+.syntax-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; background: #fff; }
+.syntax-card h2 { font-size: 18px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+.syntax-card h2 + .card-summary { margin-top: 0; }
+.card-summary { color: #33475b; background: #f3f8ff; border-left: 4px solid var(--blue); padding: 6px 10px; border-radius: 4px; }
+.syntax-card table { border-collapse: collapse; margin: 6px 0; }
+.syntax-card td, .syntax-card th { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+.card-related { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px; }
+.try-snippet { border: 1px solid #23344c; border-radius: 8px; overflow: hidden; margin: 8px 0; background: #0f1b2b; }
+.try-code { width: 100%; border: 0; outline: 0; resize: vertical; background: #0f1b2b; color: #e4ecf7; font: 13px/20px var(--mono); padding: 8px 10px; white-space: pre; tab-size: 2; display: block; }
+.try-bar { display: flex; gap: 8px; align-items: center; padding: 6px 8px; background: #152238; }
+.try-bar .muted { color: #9fb1c8; font-size: 12px; }
+.try-out { margin: 0; border-radius: 0; background: #fff; color: #1d2733; border-top: 1px solid #23344c; white-space: pre-wrap; }
+.try-out.try-error { color: var(--red); }
+.syntax-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.syntax-item { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; text-decoration: none; color: var(--text); background: #fff; }
+.syntax-item:hover { border-color: var(--blue); }
+.syntax-item[hidden] { display: none; }
+.syntax-item .muted { font-size: 13px; }
