@@ -1,5 +1,5 @@
 // Smoke test of the static demo build: choose a start level, open a lesson, press Run (expect the
-// "run locally" notice), open Mini Ops through "Xem mock-up" and use the canvas grid there.
+// "run locally" notice), open Mini Ops through its open-in-a-new-tab button and use the canvas grid there.
 // Usage: node scripts/static-smoke.mjs [baseUrl]   (default http://127.0.0.1:4500)
 import { chromium } from '@playwright/test';
 import path from 'node:path';
@@ -13,6 +13,9 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 
 await page.goto(`${BASE}/#/login`);
+// A first visit lands on the introduction; its call to action leads to the start-level picker.
+await page.locator('.hero').waitFor();
+await page.locator('.hero-cta .btn-primary').click();
 await page.getByText('Bạn muốn bắt đầu từ đâu?').waitFor();
 await page.locator('[data-level="B1"]').click();
 await page.getByText('Lộ trình của bạn').waitFor();

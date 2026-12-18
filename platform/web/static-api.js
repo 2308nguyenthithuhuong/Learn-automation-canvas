@@ -33,14 +33,14 @@ function setProgress(id, change) {
 export const STATIC_RUN_NOTICE = {
   title: 'Bản demo tĩnh không chạy được test',
   html: `Nút ▶ Chạy cần server luyện tập để mở Chromium và chạy Playwright thật. Trên bản demo bạn vẫn đọc được bài học, viết code (code được lưu trong trình duyệt này) và mở Mini Ops để thao tác tay.
-    <br><br><b>Để chạy test, cài trên máy của bạn:</b>
-    <p class="muted">Chi tiết, yêu cầu và cách xử lý lỗi: <a href="#/setup">💻 Hướng dẫn cài trên máy</a>.</p>
-    <pre><code>git clone https://github.com/2308nguyenthithuhuong/Learn-automation-canvas.git
+    <p><b>Để chạy test, cài trên máy của bạn:</b></p>
+    <div class="code-block"><div class="code-block__bar"><span>terminal</span><button class="copy" type="button" data-copy aria-label="Chép lệnh">Chép</button></div><pre><code>git clone https://github.com/2308nguyenthithuhuong/Learn-automation-canvas.git
 cd Learn-automation-canvas/platform
 npx pnpm@10 install
 npx playwright install chromium
 npx pnpm@10 start
-# mở http://127.0.0.1:4400</code></pre>`,
+# mở http://127.0.0.1:4400</code></pre></div>
+    <p class="muted">Yêu cầu, chi tiết và cách xử lý lỗi: <a href="#/setup">hướng dẫn cài trên máy</a>.</p>`,
 };
 
 export async function staticApi(path, body) {
