@@ -768,3 +768,20 @@ pre.plain, .explain pre, .test pre, .r-section.log pre { margin: 8px 0 0; paddin
   .demo-pill { font-size: 11px; padding: 2px 7px; }
 }
 .test-head .muted, .v-time, .count { white-space: nowrap; }
+
+/* ---------- in-browser runner: the stage that shows the Mini Ops pages a test drives ---------- */
+.pw-stage { margin: 12px 12px 0; border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-1); }
+.pw-stage[hidden] { display: none; }
+.pw-stage__bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--sunken); border-bottom: 1px solid var(--line); font: 500 12px/1.4 var(--mono); color: var(--muted); }
+.pw-stage__dots { display: inline-flex; gap: 5px; }
+.pw-stage__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+.pw-stage__url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pw-stage__badge { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-line); font: 600 11px/1.6 var(--sans); }
+.pw-stage__pages { position: relative; }
+.pw-stage__page { position: relative; overflow: hidden; }
+/* Pages not on show still need layout (tests read them), so move them away instead of hiding them. */
+.pw-stage__page:not(.is-shown) { position: absolute; left: -20000px; top: 0; }
+.pw-stage__page.is-ended::after { content: 'Test đã kết thúc: đây là màn hình cuối cùng'; position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(21, 23, 28, .72); color: #fff; font: 500 11px/1.6 var(--sans); }
+.pw-page { display: block; border: 0; transform-origin: 0 0; background: #fff; }
+/* Off-screen copies used by the self-test still need layout, so never display:none. */
+body > .pw-stage { position: fixed; left: 0; top: 0; width: 1280px; opacity: .01; pointer-events: none; z-index: -1; margin: 0; }

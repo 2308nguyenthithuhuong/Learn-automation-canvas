@@ -1,6 +1,7 @@
 import { esc, markdown } from './md.js';
 import { attachHighlighter } from './hl.js';
 import { runInBrowser, runSnippet } from './browser-runner.js';
+import { runPlaywright } from './pw/runtime.js';
 import { setupNoteHtml, setupPageHtml } from './setup-guide.js';
 import { STATIC_RUN_NOTICE, staticApi } from './static-api.js';
 
@@ -501,7 +502,7 @@ async function renderExercise(id) {
           <span class="size-info" id="sizeInfo"></span>
           ${hasApp ? `<button class="btn-icon" id="preview" type="button" title="Mở Mini Ops ở tab mới">${icon('external')}</button>` : ''}
         </div>
-        <div class="rbody" id="rbody-result"><div class="result" id="result">${emptyResultHtml(hasApp)}</div></div>
+        <div class="rbody" id="rbody-result">${STATIC && ex.file !== 'work.ts' ? stageHtml() : ''}<div class="result" id="result">${emptyResultHtml(hasApp)}</div></div>
         ${hasApp ? '<div class="rbody" id="rbody-app" hidden><iframe id="appframe" title="Mini Ops" loading="lazy"></iframe></div>' : ''}
       </section>
     </div>
@@ -537,7 +538,7 @@ function emptyResultHtml(hasApp) {
     <h3>Chưa chạy lần nào</h3>
     <p>Bấm <b>Chạy</b> hoặc <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. Kết quả từng test, giải thích lỗi và log sẽ hiện ở đây.</p>
     ${STATIC ? (hasApp
-      ? `<div class="note note-warn">${icon('info')}<span>Bản demo không chạy được Playwright. Bạn vẫn viết code (được lưu trong trình duyệt) và mở <b>Mini Ops</b> để thao tác tay.</span></div>${setupNoteHtml()}`
+      ? `<div class="note">${icon('info')}<span>Bài này chạy ngay trong trình duyệt của bạn, không cần cài gì. Code của bạn điều khiển <b>Mini Ops</b> thật trong khung phía trên kết quả, qua <b>runner trình duyệt</b> (tái hiện API Playwright, không phải Playwright thật; chưa kiểm tra kiểu TypeScript).</span></div>`
       : `<div class="note">${icon('info')}<span>Bài này chạy ngay trong trình duyệt của bạn. Bản demo không kiểm tra kiểu như bản cài trên máy.</span></div>`) : ''}
   </div>`;
 }
@@ -802,8 +803,7 @@ function setupEditor(ex) {
   };
   if (!STATIC) document.getElementById('vscode').onclick = () => save();
   document.getElementById('solution').onclick = async () => {
-    // On the demo a Playwright exercise cannot be run (so never passed): its solution is open, with a nudge.
-    const demoOnly = STATIC && ex.file !== 'work.ts';
+    const demoOnly = false;
     const unlocked = demoOnly || ex.canUnlock || (current.progress && (current.progress.done || current.progress.fails >= 5));
     if (!unlocked) {
       const fails = current.progress?.fails ?? 0;
@@ -833,13 +833,6 @@ function setupEditor(ex) {
 
   async function doRun(headed) {
     showResultTab('result');
-    if (STATIC && ex.file !== 'work.ts') {
-      // Playwright exercises need the local platform; show the app beside the notice.
-      await save();
-      document.getElementById('result').innerHTML = `<section class="r-section notice"><h4>${icon('info')}${esc(STATIC_RUN_NOTICE.title)}</h4>${STATIC_RUN_NOTICE.html}</section>`;
-      reveal();
-      return;
-    }
     const runBtn = document.getElementById('run');
     const headedBtn = document.getElementById('runHeaded') ?? { disabled: false };
     runBtn.disabled = headedBtn.disabled = true;
@@ -848,7 +841,7 @@ function setupEditor(ex) {
     reveal();
     try {
       const { result, progress } = STATIC
-        ? await runStaticA(ex, code.value)
+        ? (ex.file === 'work.ts' ? await runStaticA(ex, code.value) : await runStaticPW(ex, code.value))
         : await api(`/api/exercise/${ex.id}/run`, { code: code.value, headed });
       const before = current.progress;
       current.progress = progress;
@@ -857,7 +850,7 @@ function setupEditor(ex) {
       updateStatus(progress, ex);
       showResult(result, progress);
     } catch (error) {
-      document.getElementById('result').innerHTML = `<section class="r-section is-error"><h4>${icon('alert')}Không chạy được</h4><p>${esc(error.message)}</p><p class="muted">Thử bấm Chạy lại. Nếu vẫn lỗi, kiểm tra terminal đang chạy server luyện tập.</p></section>`;
+      document.getElementById('result').innerHTML = `<section class="r-section is-error"><h4>${icon('alert')}Không chạy được</h4><p>${esc(error.message)}</p><p class="muted">${STATIC ? 'Thử bấm Chạy lại hoặc tải lại trang.' : 'Thử bấm Chạy lại. Nếu vẫn lỗi, kiểm tra terminal đang chạy server luyện tập.'}</p></section>`;
     } finally {
       runBtn.disabled = headedBtn.disabled = false;
       runBtn.innerHTML = `${icon('play')}Chạy`;
@@ -868,9 +861,44 @@ function setupEditor(ex) {
 function runningHtml(ex) {
   const steps = ex.file === 'work.ts'
     ? ['Kiểm tra luật trên code', 'Biên dịch TypeScript', 'Chạy test công khai và test ẩn']
-    : ['Kiểm tra luật trên code', 'Biên dịch TypeScript', 'Mở Chromium, chạy Playwright', 'Kiểm tra ẩn trên ứng dụng'];
+    : STATIC
+      ? ['Kiểm tra luật trên code', 'Biên dịch TypeScript', 'Mở Mini Ops trong khung phía trên, chạy test', 'Kiểm tra ẩn trên ứng dụng']
+      : ['Kiểm tra luật trên code', 'Biên dịch TypeScript', 'Mở Chromium, chạy Playwright', 'Kiểm tra ẩn trên ứng dụng'];
   return `<div class="running" role="status"><h4><span class="spinner dark"></span>Đang chạy</h4>
     <ol>${steps.map((s, i) => `<li style="--d:${i * 0.9}s">${s}</li>`).join('')}</ol></div>`;
+}
+
+/** The browser stage of a Playwright exercise: the Mini Ops pages the learner's code drives. */
+function stageHtml() {
+  return `<section class="pw-stage" id="pwStage" hidden aria-label="Trình duyệt mô phỏng">
+    <div class="pw-stage__bar"><span class="pw-stage__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pw-stage__url"></span><span class="pw-stage__badge" title="Runner trình duyệt: tái hiện API Playwright bằng sự kiện DOM. Không phải Playwright thật.">runner trình duyệt</span></div>
+    <div class="pw-stage__pages"></div></section>`;
+}
+
+let kitCache;
+const loadKit = () => (kitCache ??= fetch('/data/kit.json').then((r) => { if (!r.ok) throw new Error(`Không tải được kit (HTTP ${r.status})`); return r.json(); }));
+
+/** Static demo, category B/C: run Playwright-style in the page, against Mini Ops in an iframe. */
+async function runStaticPW(ex, code, stageEl = document.getElementById('pwStage')) {
+  await api(`/api/exercise/${ex.id}/save`, { code });
+  const [data, kit] = await Promise.all([api(`/api/exercise/${ex.id}/data`), loadKit()]);
+  if (stageEl) { stageEl.hidden = false; stageEl.querySelector('.pw-stage__pages').replaceChildren(); }
+  const result = await runPlaywright(data, code, { kit, stage: stageEl });
+  const progress = await api(`/api/exercise/${ex.id}/record`, { passed: result.passed });
+  return { result, progress };
+}
+
+// For the platform's own end-to-end check (scripts/browser-run-check.mjs): run any exercise with any code.
+if (STATIC) {
+  window.__lacSelfTest = async (id, code) => {
+    const data = await api(`/api/exercise/${id}/data`);
+    if (data.file === 'work.ts') return runInBrowser(data, code);
+    const host = document.createElement('section');
+    host.className = 'pw-stage';
+    host.innerHTML = '<div class="pw-stage__bar"><span class="pw-stage__url"></span></div><div class="pw-stage__pages"></div>';
+    document.body.append(host);
+    try { return await runPlaywright(data, code, { kit: await loadKit(), stage: host }); } finally { host.remove(); }
+  };
 }
 
 /** Static demo, category A: run in the page and keep progress in this browser. */
@@ -968,9 +996,9 @@ function showResult(result, progress) {
 
 function testHtml(t, result) {
   const state = t.status === 'passed' ? 'ok' : t.status === 'skipped' ? 'skip' : 'ko';
-  const shots = t.attachments.filter((a) => a.contentType === 'image/png');
+  const shots = t.attachments.filter((a) => a.contentType === 'image/png' && (a.url || (a.file && !STATIC)));
   const trace = t.attachments.find((a) => a.name === 'trace');
-  const url = (a) => `/api/artifact/${result.exerciseId}/${result.runId}/${a.file.split('/').map(encodeURIComponent).join('/')}`;
+  const url = (a) => a.url ?? `/api/artifact/${result.exerciseId}/${result.runId}/${a.file.split('/').map(encodeURIComponent).join('/')}`;
   return `<div class="test test-${state}"><div class="test-head">${icon(state === 'ok' ? 'check' : state === 'skip' ? 'chevron-right' : 'x')}<b>${esc(t.title)}</b><span class="muted">${t.durationMs} ms</span></div>
     ${stepsHtml(t.steps)}
     ${t.error ? explainHtml(t.error.explanation, t.error.message, t.error.line) : ''}

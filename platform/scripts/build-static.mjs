@@ -27,7 +27,9 @@ write(path.join(DIST, 'index.html'), ui);
 // Mini Ops under /app; the scenario comes from the URL query (?entry=grid&rows=1 …).
 const mock = read(path.join(ROOT, 'mocks', 'index.html')).replace(
   '<!--SCENARIO-->',
-  "<script>window.__MOCK_BASE__ = '/app'; window.__SCENARIO__ = {};</script>",
+  // Inside the in-browser runner (an iframe of the learning UI), the runner attaches to every
+  // document before the app's modules run: scenario, storage, console and network events.
+  "<script>window.__MOCK_BASE__ = '/app'; window.__SCENARIO__ = {}; try { if (window.frameElement && window.parent.__LAC_HOOK__) window.parent.__LAC_HOOK__.attach(window); } catch (e) {}</script>",
 );
 write(path.join(DIST, 'app', 'index.html'), mock);
 fs.rmSync(path.join(DIST, '_mock', 'index.html'));
@@ -91,11 +93,15 @@ const catalog = modules.map((m) => {
       code: read(path.join(folder, 'starter.ts')) ?? '',
       solution: read(path.join(folder, 'solution.ts')),
       visibleSpec: read(path.join(folder, 'visible.spec.ts')),
-      // Category A runs inside the page in the demo, so it needs its hidden tests and the sandbox
-      // module too.
-      hiddenSpec: meta.file === 'work.ts' ? read(path.join(folder, 'hidden.spec.ts')) : undefined,
+      // Every exercise runs inside the page in the demo, so it needs its hidden tests too
+      // (category A also needs the sandbox module).
+      hiddenSpec: read(path.join(folder, 'hidden.spec.ts')),
       sandbox: meta.file === 'work.ts' && /sandbox/.test([read(path.join(folder, 'starter.ts')), read(path.join(folder, 'visible.spec.ts')), read(path.join(folder, 'hidden.spec.ts'))].join(' ')) ? read(path.join(ROOT, 'practice-kit', 'kit', 'utils', 'sandbox.ts')) : undefined,
-      checksRaw: meta.file === 'work.ts' ? (meta.checks ?? []) : undefined,
+      checksRaw: meta.checks ?? [],
+      grep: meta.grep,
+      timeoutMs: meta.timeoutMs,
+      ignoreTestOutcome: meta.ignoreTestOutcome,
+      use: meta.use,
       rules: meta.rules ?? {},
       checks: (meta.checks ?? []).map((c) => c.vi),
       quiz: meta.quiz ?? [],
@@ -107,5 +113,18 @@ const catalog = modules.map((m) => {
   return { id: m.id, category: m.category, title: m.title, goal: m.goal, exercises };
 });
 write(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog));
+
+// The practice kit (@fixtures, @utils/*, @env), linked into Playwright exercises by the in-browser runner.
+const KIT = path.join(ROOT, 'practice-kit', 'kit');
+const kit = {};
+const walk = (dir, rel) => {
+  for (const f of fs.readdirSync(dir).sort()) {
+    const full = path.join(dir, f);
+    if (fs.statSync(full).isDirectory()) walk(full, `${rel}/${f}`);
+    else if (f.endsWith('.ts')) kit[`${rel}/${f}`] = read(full);
+  }
+};
+walk(KIT, 'kit');
+write(path.join(DIST, 'data', 'kit.json'), JSON.stringify(kit));
 
 console.log(`[build-static] ${count} exercises, ${modules.length} modules -> ${path.relative(process.cwd(), DIST) || DIST}`);

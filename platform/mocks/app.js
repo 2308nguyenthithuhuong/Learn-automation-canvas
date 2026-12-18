@@ -29,6 +29,8 @@ export const scenario = (() => {
 
 /** Report something the user did to the practice server (used only by hidden checks). */
 export function emit(name, data = {}) {
+  // Inside the in-browser runner, events go to it (its hidden checks read them).
+  if (window.__LAC_PAGE__) { window.__LAC_PAGE__.event(name, data); return; }
   // The static demo has no practice server to report to (and no hidden checks to feed).
   if (window.__MOCK_BASE__) return;
   fetch('/__event', {

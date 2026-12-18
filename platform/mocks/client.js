@@ -37,6 +37,8 @@ export const session = {
 export async function api(path, { method = 'GET', body, auth = true } = {}) {
   const headers = { Accept: 'application/json' };
   if (auth && session.token) headers.Authorization = `Bearer ${session.token}`;
+  // Driven by the in-browser runner: it owns the backend and reports request/response events.
+  if (window.__LAC_PAGE__) return window.__LAC_PAGE__.api(method, path, headers, body);
   if (STATIC) {
     const backend = await inPage();
     const [p, qs = ''] = path.split('?');
@@ -63,6 +65,7 @@ export function openFeed(query, onMessage) {
       try { onMessage(JSON.parse(part)); } catch { /* not JSON: ignore */ }
     }
   };
+  if (window.__LAC_PAGE__) return window.__LAC_PAGE__.feed(query, deliver);
   if (STATIC) {
     let unsubscribe = () => {};
     inPage().then((backend) => { unsubscribe = backend.subscribe(query, deliver); });
