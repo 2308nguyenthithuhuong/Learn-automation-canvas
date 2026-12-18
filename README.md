@@ -1,5 +1,20 @@
 # Learn automation canvas
 
+**Live demo (static):** https://learnautomationforcanvas.vercel.app
+
+A hands-on platform for learning **test automation with Playwright + TypeScript**, focused on enterprise UIs whose data grids are drawn on an HTML **canvas**, where rows are pixels and normal locators find nothing.
+
+- **21 modules, 194 exercises** that go from TypeScript basics to real canvas-grid techniques
+- Learners write a test, press **Run**, and it runs for real against a mock enterprise app (*Mini Ops*). Results come back step by step: where it failed and why, with screenshots, traces and logs
+- A 222-card theory and syntax handbook, a solution for every exercise, and progress tracking
+- The static demo lets you browse the roadmap and lessons and use the mock app. Running tests needs the local server (see below)
+
+*Tech:* Playwright, TypeScript, Node.js, Vercel
+
+---
+
+## Tiếng Việt
+
 Nền tảng **học automation test bằng Playwright + TypeScript**, tập trung vào giao diện doanh nghiệp có **canvas grid**: hàng dữ liệu là pixel chứ không phải HTML. Bạn viết test, nhấn **▶ Chạy**, test được chạy thật trên một ứng dụng mô phỏng (Mini Ops), rồi bạn nhận kết quả từng bước: fail ở đâu, vì sao (giải thích tiếng Việt), screenshot, trace và log.
 
 ## Bắt đầu nhanh
