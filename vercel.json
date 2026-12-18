@@ -4,6 +4,11 @@
   "installCommand": "cd platform && npx -y pnpm@10 install --frozen-lockfile",
   "buildCommand": "node platform/scripts/build-static.mjs",
   "outputDirectory": "platform/dist",
+  "git": {
+    "deploymentEnabled": {
+      "redesign": false
+    }
+  },
   "rewrites": [
     {
       "source": "/app/:path*",

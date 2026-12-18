@@ -1,0 +1,3 @@
+# Files uploaded into the Linux sandbox must keep LF line endings.
+*.sh text eol=lf
+box/** text eol=lf
