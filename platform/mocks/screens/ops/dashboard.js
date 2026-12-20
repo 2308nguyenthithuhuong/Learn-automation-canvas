@@ -40,7 +40,7 @@ export async function renderOpsDashboard() {
     area.replaceChildren(...d.widgets.map((w) => {
       const container = h('app-widget-container', { 'data-widget-id': w.id });
       if (w.type === 'KpiWidget') {
-        container.append(h('div.widget-header', {}, h('span.widget-header__title', {}, w.name)), h('div.kpi', { style: 'font-size:28px;font-weight:600' }, String(7 + w.name.length)));
+        container.append(h('div.widget-header', {}, h('span.widget-header__title', {}, w.name)), h('div.kpi', { style: 'font-size:28px;font-weight:600' }, String(w.value ?? 7 + w.name.length)), h('div.kpi__caption', { 'aria-hidden': 'true' }));
       } else {
         mounted.push(mountGridWidget(container, w, panel));
       }

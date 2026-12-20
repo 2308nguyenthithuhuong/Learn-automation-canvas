@@ -21,13 +21,43 @@ export const PROPERTIES = {
   'Linked Purchase Order': 'linked_purchase_order',
   'Linked Sales Order': 'linked_sales_order',
   'Goods Issued': 'goods_issued',
+  // Extra attributes (synthetic, generated below) so the screens look like a real order cockpit.
+  'Item Description': 'material_description',
+  'Sales Org.': 'sales_org',
+  'Distribution Channel': 'distribution_channel',
+  'Order Type': 'order_type',
+  'Created On': 'created_on',
+  'Sold-To Party': 'sold_to',
+  'Ship-To Party': 'ship_to',
+  'Ship-To Country': 'ship_to_country',
+  'Shipping Point': 'shipping_point',
+  'Delivery No.': 'delivery_number',
+  'Tracking No.': 'tracking_number',
+  Incoterms: 'incoterms',
+  'Transport Mode': 'transport_mode',
+  'Planned Delivery': 'planned_delivery',
+  'Net Value': 'net_value',
+  Currency: 'currency',
+  Unit: 'unit',
+  Supplier: 'supplier',
+  'Purchasing Org.': 'purchasing_org',
+  'Inventory ID': 'inventory_id',
+  'Storage Location': 'storage_location',
+  'Unrestricted Stock': 'unrestricted_stock',
+  'Safety Stock': 'safety_stock',
+  'Stock Status': 'stock_status',
+  'Last Movement': 'last_movement',
 };
+/** Key attribute per entity type. */
+export const KEYS = { SO: 'sales_order_number', PO: 'purchase_order_number', INV: 'inventory_id' };
 /** Properties whose rule value is chosen from a fixed list (checkbox multi-select). */
 export const OPTIONS = {
   Plant: ['A301', 'A310', 'B200', 'C100'],
   'Active Stage': ['Pending Confirmation', 'Order Confirmed', 'In Production', 'In Transit', 'Delivered'],
   'Is Prioritized': ['Yes', 'No'],
   'Goods Issued': ['Yes', 'No'],
+  'Transport Mode': ['Road', 'Air', 'Sea', 'Courier'],
+  'Stock Status': ['OK', 'Below Safety Stock', 'Out of Stock'],
 };
 
 const ALERTS = {
@@ -65,7 +95,36 @@ const DASHBOARDS = [
   { id: 'dash-my', name: 'My Overview', roles: ['Super Role', 'Planner Role'], personal: true, widgets: [{ id: 'kpi-open', name: 'Open Orders', type: 'KpiWidget' }, { id: 'my-orders', name: 'SO', type: 'TableWidget', entity: 'SO' }] },
   { id: 'dash-so', name: 'Sales Orders', roles: ['Super Role', 'Planner Role', 'Read Only Role'], widgets: [{ id: 'kpi-prio', name: 'Prioritized', type: 'KpiWidget' }, { id: 'sales-order-items', name: 'Sales Order Items', type: 'TableWidget', entity: 'SO' }] },
   { id: 'dash-po', name: 'Purchase Orders', roles: ['Super Role', 'Planner Role'], widgets: [{ id: 'purchase-order-items', name: 'Purchase Order Items', type: 'TableWidget', entity: 'PO' }] },
+  { id: 'dash-inv', name: 'Material Inventory', roles: ['Super Role', 'Planner Role'], widgets: [{ id: 'kpi-stock', name: 'Below Safety Stock', type: 'KpiWidget' }, { id: 'kpi-out', name: 'Out of Stock', type: 'KpiWidget' }, { id: 'material-inventory', name: 'Material Inventory at Location', type: 'TableWidget', entity: 'INV' }] },
 ];
+
+// ---------- synthetic data (pseudonymous by construction: nothing here comes from a real system) ----------
+const DESCRIPTIONS = ['Valve Assembly V2', 'Sensor Module S8', 'Filter Cartridge 50', 'Pump Housing PH', 'Cable Harness 3m', 'Control Board CB4', 'Seal Kit M', 'Display Unit 7in', 'Power Supply 24V'];
+const PARTIES = ['Aster Clinic', 'Birch Labs', 'Cedar Health', 'Dune Medical', 'Ember Care', 'Fjord Diagnostics', 'Grove Hospital'];
+const COUNTRIES = ['DE', 'FR', 'IT', 'ES', 'NL', 'PL', 'SE'];
+const SUPPLIERS = ['Supplier North', 'Supplier East', 'Supplier South', 'Supplier West'];
+const pick = (list, i) => list[((i % list.length) + list.length) % list.length];
+const describe = (material) => pick(DESCRIPTIONS, Number(String(material).slice(-2)) || 0);
+/** Fill the cockpit attributes of an order, deterministically from its index. */
+function decorate(o, i) {
+  const sold = pick(PARTIES, i * 3);
+  const extra = {
+    material_description: describe(o.material_number), unit: 'EA', created_on: isoDays(-(o.created_days_ago ?? 2 + (i % 9))),
+    currency: 'EUR', net_value: ((o.quantity ?? 100) * (12.5 + (i % 7) * 3.25)).toFixed(2),
+  };
+  if (o.type === 'SO') Object.assign(extra, {
+    sales_org: pick(['SO10', 'SO20', 'SO30'], i), distribution_channel: pick(['10', '20'], i), order_type: pick(['Standard', 'Rush', 'Consignment'], i * 5),
+    sold_to: sold, ship_to: i % 4 === 1 ? pick(PARTIES, i * 3 + 1) : sold, ship_to_country: pick(COUNTRIES, i),
+    shipping_point: `SP${pick(['01', '02', '03'], i)}`, incoterms: pick(['DAP', 'EXW', 'FCA', 'DDP'], i), transport_mode: pick(OPTIONS['Transport Mode'], i * 7),
+    delivery_number: ['In Transit', 'Delivered'].includes(o.active_stage) ? `DL-${80000 + i * 11}` : '',
+    tracking_number: ['In Transit', 'Delivered'].includes(o.active_stage) ? `TRK${String(5000000 + i * 7919).slice(0, 7)}` : '',
+    planned_delivery: o.requested_date ?? isoDays(30),
+  });
+  if (o.type === 'PO') Object.assign(extra, { supplier: pick(SUPPLIERS, i), purchasing_org: pick(['PU10', 'PU20'], i), incoterms: pick(['FCA', 'DAP'], i), transport_mode: pick(OPTIONS['Transport Mode'], i), planned_delivery: isoDays(14 + i * 5) });
+  for (const [k, v] of Object.entries(extra)) if (!(k in o)) o[k] = v;
+  o.events = o.events ?? [{ at: o.created_on, text: 'Created', by: 'system' }];
+  return o;
+}
 
 const today = () => new Date();
 const isoDays = (days) => { const d = today(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
@@ -77,7 +136,8 @@ registerBackend((b) => {
   // ---------- data ----------
   const STAGES = OPTIONS['Active Stage'];
   const CUSTOMERS = ['Northwind', 'Contoso', 'Fabrikam', 'Tailspin', 'Litware'];
-  const add = (o) => { ops.orders.set(o.id, o); return o; };
+  let seq = 0;
+  const add = (o) => { decorate(o, seq++); ops.orders.set(o.id, o); return o; };
   for (let i = 0; i < Number(scenario.opsOrders ?? 24); i += 1) {
     const stage = STAGES[i % STAGES.length];
     add({
@@ -99,11 +159,22 @@ registerBackend((b) => {
     });
   }
 
+  for (let i = 0; i < Number(scenario.opsInventory ?? 18); i += 1) {
+    const safety = 50 + (i % 5) * 25;
+    const stock = i % 6 === 4 ? 0 : i % 4 === 2 ? Math.floor(safety / 2) : safety + 40 + ((i * 61) % 400);
+    add({
+      id: `inv-${30001 + i}`, type: 'INV', inventory_id: `INV-${30001 + i}`, material_number: `1020${String(((i * 29) % 90) + 10)}`,
+      plant: OPTIONS.Plant[i % 4], storage_location: pick(['SL01', 'SL02', 'WH-A', 'WH-B'], i), unrestricted_stock: stock, safety_stock: safety, unit: 'EA',
+      stock_status: stock === 0 ? 'Out of Stock' : stock < safety ? 'Below Safety Stock' : 'OK', last_movement: isoDays(-(1 + (i % 12))), quantity: stock, alerts: [],
+    });
+  }
+
   // Widget state is shared and outlives a run's tests: the curated filter belongs to "another team".
   const defaults = {
     'sales-order-items': { filter: [{ property: 'Material Number', operator: 'Contains', value: '1020' }], columns: ['Sales Order Number', 'Material Number', 'Plant', 'Active Stage', 'Quantity'] },
     'my-orders': { filter: [], columns: ['Sales Order Number', 'Active Stage', 'Quantity'] },
     'purchase-order-items': { filter: [], columns: ['Purchase Order Number', 'Material Number', 'Plant', 'Active Stage', 'Quantity'] },
+    'material-inventory': { filter: [], columns: ['Inventory ID', 'Material Number', 'Plant', 'Unrestricted Stock', 'Stock Status'] },
   };
   for (const [id, w] of Object.entries(defaults)) {
     ops.widgets[id] = {
@@ -189,14 +260,16 @@ registerBackend((b) => {
   const denied = { status: 401, body: { error: 'missing or expired bearer token' } };
 
   // ---------- dashboards & widgets ----------
+  const stockCount = (status) => () => [...ops.orders.values()].filter((o) => o.type === 'INV' && o.stock_status === status).length;
+  const KPI_COUNTS = { 'kpi-stock': stockCount('Below Safety Stock'), 'kpi-out': stockCount('Out of Stock') };
   b.route('GET', '/api/ops/dashboards', ({ headers }) => {
     const s = need(headers); if (!s) return denied;
-    return { status: 200, body: { value: DASHBOARDS.filter((d) => d.roles.includes(s.role)).map(({ roles, ...d }) => d), default: s.role === 'Read Only Role' ? 'dash-so' : 'dash-my' } };
+    return { status: 200, body: { value: DASHBOARDS.filter((d) => d.roles.includes(s.role)).map(({ roles, ...d }) => ({ ...d, widgets: d.widgets.map((w) => (KPI_COUNTS[w.id] ? { ...w, value: KPI_COUNTS[w.id]() } : w)) })), default: s.role === 'Read Only Role' ? 'dash-so' : 'dash-my' } };
   });
   b.route('GET', '/api/ops/widgets/:id', ({ headers, params }) => {
     if (!need(headers)) return denied;
     const w = ops.widgets[params.id]; if (!w) return { status: 404, body: { error: 'no such widget' } };
-    return { status: 200, body: { id: params.id, filter: w.filter, columns: w.columns, properties: Object.keys(PROPERTIES), options: OPTIONS, attributes: PROPERTIES } };
+    return { status: 200, body: { id: params.id, entity: widgetEntity(params.id), key: KEYS[widgetEntity(params.id)], filter: w.filter, columns: w.columns, properties: Object.keys(PROPERTIES), options: OPTIONS, attributes: PROPERTIES } };
   });
   b.route('PUT', '/api/ops/widgets/:id/filter', ({ headers, params, body }) => {
     if (!need(headers)) return denied;
@@ -218,11 +291,21 @@ registerBackend((b) => {
         { title: 'Quantities', open: true, fields: [['Quantity', 'quantity'], ['Confirmed Quantity', 'confirmed_quantity'], ['Material Number', 'material_number'], ['Plant', 'plant']] },
         { title: 'Supply', open: false, fields: [['Linked Purchase Order', 'linked_purchase_order']] },
         { title: 'Prioritization', open: false, fields: [['Is Prioritized', 'is_prioritized'], ['Prioritized Reason', 'prioritized_reason']] },
+        { title: 'Order Administration', open: false, fields: [['Order Type', 'order_type'], ['Sales Org.', 'sales_org'], ['Distribution Channel', 'distribution_channel'], ['Created On', 'created_on']] },
+        { title: 'Partners', open: false, fields: [['Sold-To Party', 'sold_to'], ['Ship-To Party', 'ship_to'], ['Ship-To Country', 'ship_to_country']] },
+        { title: 'Logistics', open: false, fields: [['Shipping Point', 'shipping_point'], ['Incoterms', 'incoterms'], ['Transport Mode', 'transport_mode'], ['Planned Delivery', 'planned_delivery'], ['Delivery No.', 'delivery_number'], ['Tracking No.', 'tracking_number']] },
+        { title: 'Pricing', open: false, fields: [['Net Value', 'net_value'], ['Currency', 'currency'], ['Item Description', 'material_description'], ['Unit', 'unit']] },
+      ]
+    : o.type === 'INV' ? [
+        { title: 'General Information', open: true, fields: [['Inventory ID', 'inventory_id'], ['Material Number', 'material_number'], ['Item Description', 'material_description'], ['Plant', 'plant'], ['Storage Location', 'storage_location']] },
+        { title: 'Stock', open: true, fields: [['Unrestricted Stock', 'unrestricted_stock'], ['Safety Stock', 'safety_stock'], ['Unit', 'unit'], ['Stock Status', 'stock_status'], ['Last Movement', 'last_movement']] },
       ]
     : [
         { title: 'General Information', open: true, fields: [['Purchase Order Number', 'purchase_order_number'], ['Active Stage', 'active_stage'], ['Goods Issued', 'goods_issued']] },
         { title: 'Quantities', open: true, fields: [['Quantity', 'quantity'], ['Material Number', 'material_number'], ['Plant', 'plant']] },
         { title: 'Demand', open: false, fields: [['Linked Sales Order', 'linked_sales_order']] },
+        { title: 'Order Administration', open: false, fields: [['Supplier', 'supplier'], ['Purchasing Org.', 'purchasing_org'], ['Created On', 'created_on']] },
+        { title: 'Logistics', open: false, fields: [['Incoterms', 'incoterms'], ['Transport Mode', 'transport_mode'], ['Planned Delivery', 'planned_delivery']] },
       ];
   b.route('GET', '/api/ops/orders/:id', ({ headers, params }) => {
     if (!need(headers)) return denied;
@@ -231,7 +314,8 @@ registerBackend((b) => {
     return {
       status: 200,
       body: {
-        id: o.id, key: o.sales_order_number ?? o.purchase_order_number, type: o.type,
+        id: o.id, key: o[KEYS[o.type]], type: o.type, entity: { SO: 'Sales Order Item', PO: 'Purchase Order Item', INV: 'Material Inventory' }[o.type],
+        events: [...(o.events ?? []), ...ops.actionsRun.filter((r) => r.order === o[KEYS[o.type]]).map((r) => ({ at: 'today', text: ACTIONS[r.action]?.label ?? r.action, by: r.by }))],
         sections: SECTIONS(o).map((s) => ({ title: s.title, open: s.open, fields: s.fields.map(([label, attr]) => ({ label, value: o[attr] === undefined ? '' : String(o[attr]) })) })),
         alerts: o.alerts,
         comments: ops.comments.filter((c) => c.order === o.id),
@@ -286,9 +370,9 @@ registerBackend((b) => {
         if (po) { po.linked_sales_order = ''; changed(po); }
         o.linked_purchase_order = ''; o.manual_unlink = true;
       }
-      ops.actionsRun.push({ action: params.action, order: o.sales_order_number ?? o.purchase_order_number, fields: f, by: s.role });
+      ops.actionsRun.push({ action: params.action, order: o[KEYS[o.type]], fields: f, by: s.role });
       ops.jobs[jobId].status = 'done';
-      ops.jobs[jobId].message = `${a.label} has been applied to ${o.sales_order_number ?? o.purchase_order_number}`;
+      ops.jobs[jobId].message = `${a.label} has been applied to ${o[KEYS[o.type]]}`;
       enrich();
     });
     return { status: 202, body: { jobId } };

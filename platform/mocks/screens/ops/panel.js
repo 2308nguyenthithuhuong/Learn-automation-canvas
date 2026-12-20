@@ -11,14 +11,17 @@ export function createDetailsPanel() {
   const buttons = h('div.details-panel__buttons', { style: 'display:flex;gap:6px;padding:6px 12px' });
   const tabs = h('div.detail-tabs-area__tabs', { style: 'display:flex;gap:12px;padding:6px 12px;border-bottom:1px solid #e3e8ee' });
   const body = h('div.details-panel__body', { style: 'padding:6px 0' });
-  const el = h('div.details-panel', {}, h('div.details-panel__header', {}, subject), buttons, tabs, body);
+  // The entity name is drawn by CSS from data-entity, so the header's text stays the row key alone.
+  const header = h('div.details-panel__header', {}, subject);
+  const el = h('div.details-panel', {}, header, buttons, tabs, body);
   let current = null;
   let activeTab = 'Details';
   let loadId = 0;
 
   function drawTabs() {
-    tabs.replaceChildren(...['Details', 'Alerts', 'Comments'].map((name) => {
-      const tab = h('span.detail-tabs-area__tabs--title', { class: `detail-tabs-area__tabs--title${activeTab === name ? ' selected' : ''}`, style: `cursor:pointer;${activeTab === name ? 'font-weight:600;border-bottom:2px solid #0b5cad' : ''}` }, name);
+    tabs.replaceChildren(...['Details', 'Alerts', 'Comments', 'Event Log'].map((name) => {
+      const count = name === 'Alerts' && current?.alerts.length ? current.alerts.length : 0;
+      const tab = h('span.detail-tabs-area__tabs--title', { class: `detail-tabs-area__tabs--title${activeTab === name ? ' selected' : ''}`, 'data-count': count || null, style: 'cursor:pointer' }, name);
       tab.addEventListener('click', () => { activeTab = name; drawTabs(); drawBody(); });
       return h('span', {}, tab, h('span.detail-tabs-area__tabs--title__truncated', { style: 'display:none' }, name.slice(0, 3)));
     }));
@@ -43,8 +46,10 @@ export function createDetailsPanel() {
         ? h('div.alert-area', {}, current.alerts.map((a) => h('div.alert-area__alert-card', { style: 'border:1px solid #e3e8ee;border-radius:6px;margin:6px 12px;padding:6px 10px' },
             h('div.alert-area__alert-card__alert-information--title', { style: 'font-weight:600' }, a.code),
             h('div.alert-area__alert-card__alert-information--description', {}, a.description),
-            h('div.alert-area__alert-card__alert-information--severity--title', { style: 'color:#61758a' }, a.severity))))
+            h('div.alert-area__alert-card__alert-information--severity--title', { 'data-severity': a.severity }, a.severity))))
         : h('div.noAlerts', { style: 'padding:12px' }, 'No alerts'));
+    } else if (activeTab === 'Event Log') {
+      body.replaceChildren(h('ol.event-log', {}, (current.events ?? []).map((e) => h('li.event-log__entry', {}, h('span.event-log__text', {}, e.text), h('span.event-log__meta', {}, `${e.at} · ${e.by}`)))));
     } else {
       body.replaceChildren(current.comments.length
         ? h('ul.comments', {}, current.comments.map((c) => h('li', {}, `${c.text} — ${c.by}`)))
@@ -57,12 +62,17 @@ export function createDetailsPanel() {
     const mine = ++loadId;
     subject.textContent = key;
     body.replaceChildren(h('div.details-panel__skeleton', { style: 'height:120px;background:repeating-linear-gradient(180deg,#eef1f4 0 18px,#fff 18px 24px);margin:8px 12px' }));
-    buttons.replaceChildren(h('button.btn.btn-outline-secondary', { onClick: () => openActionMenu(id, key) }, 'Actions'));
+    header.removeAttribute('data-entity');
+    const follow = h('button.btn.icon-btn.toggleFollow', { 'aria-label': 'Follow item', title: 'Follow item', 'aria-pressed': 'false' });
+    follow.addEventListener('click', () => { const on = follow.getAttribute('aria-pressed') !== 'true'; follow.setAttribute('aria-pressed', String(on)); emit('follow', { key, on }); });
+    buttons.replaceChildren(h('button.btn.btn-outline-secondary', { onClick: () => openActionMenu(id, key) }, 'Actions'), h('span.details-panel__spacer'), follow,
+      h('button.btn.icon-btn.details-panel__hide', { 'aria-label': 'Hide details panel', title: 'Hide details panel', onClick: () => clear() }));
     emit('panelOpened', { key });
     await sleep(Number(scenario.panelDelayMs ?? 500));
     const { status, body: data } = await api(`/api/ops/orders/${id}`);
     if (mine !== loadId) return;
     current = status === 200 ? data : null;
+    if (current?.entity) header.setAttribute('data-entity', current.entity);
     drawTabs();
     drawBody();
   }
@@ -71,6 +81,7 @@ export function createDetailsPanel() {
     loadId += 1;
     current = null;
     subject.textContent = 'Please select a row';
+    header.removeAttribute('data-entity');
     buttons.replaceChildren();
     tabs.replaceChildren();
     body.replaceChildren();

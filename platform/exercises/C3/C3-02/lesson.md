@@ -34,4 +34,4 @@ Gợi ý: dùng `.trim().replace(/\s+/g, ' ')` để gom khoảng trắng thừa
 ## Kiểm tra ẩn
 
 - Có `evaluateAll`, không đọc từng dòng bằng `nth(i)`.
-- Log có `SO-10004 has 11 fields`.
+- Log có `SO-10004 has 28 fields`.

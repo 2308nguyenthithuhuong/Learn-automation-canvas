@@ -12,6 +12,7 @@ export function mountGridWidget(container, widget, panel) {
   const menuButton = h('button.icon-btn.widget-header__menu', { 'aria-label': 'Widget menu' }, '⋯');
   const body = h('div.widget-body');
   const pagination = h('div.pagination__info', {}, '');
+  // Row count is drawn by CSS from data-rows so the title's text stays the widget name alone.
   container.replaceChildren(h('div.widget-header', { style: 'position:relative' }, title, funnel, menuButton), body, pagination);
 
   let close = () => {};
@@ -25,7 +26,7 @@ export function mountGridWidget(container, widget, panel) {
     const { body: m } = await api(`/api/ops/widgets/${widget.id}`);
     meta = m;
     const attrs = meta.columns.map((c) => meta.attributes[c]).filter(Boolean);
-    const keyAttr = widget.entity === 'PO' ? 'purchase_order_number' : 'sales_order_number';
+    const keyAttr = meta.key ?? (widget.entity === 'PO' ? 'purchase_order_number' : 'sales_order_number');
     const select = [...new Set([...attrs, keyAttr])];
     const rows = new Map();
     let table = null;
@@ -58,6 +59,7 @@ export function mountGridWidget(container, widget, panel) {
         table.setRows(list.map((r) => meta.columns.map((c) => r.attrs[meta.attributes[c]] ?? '')));
       }
       pagination.textContent = `Row ${list.length ? 1 : 0} - ${Math.min(list.length, 8)} out of ${list.length}`;
+      title.setAttribute('data-rows', `${list.length} rows`);
     };
     let completed = false;
     close = openFeed(`widget/${widget.id}?$select=${select.join(',')}`, (message) => {

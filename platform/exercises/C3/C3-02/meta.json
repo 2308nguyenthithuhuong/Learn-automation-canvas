@@ -21,6 +21,6 @@
     ]
   },
   "checks": [
-    { "type": "stdout", "pattern": "SO-10004 has 11 fields", "vi": "Log in ra đúng số trường của panel: \"SO-10004 has 11 fields\"." }
+    { "type": "stdout", "pattern": "SO-10004 has 28 fields", "vi": "Log in ra đúng số trường của panel: \"SO-10004 has 28 fields\"." }
   ]
 }

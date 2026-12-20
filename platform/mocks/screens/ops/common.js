@@ -41,6 +41,8 @@ export async function opsShell(active) {
       h('span.shell-header__brand', {}, 'Mini Ops'),
       h('app-main-navigation', {}, link('/ops/dashboard', 'Dashboards'), link('/ops/admin/users', 'Admin'), link('/ops/masterdata', 'Master data')),
       h('span.shell-header__spacer'),
+      h('span.shell-header__icons', { 'aria-hidden': 'true' }, h('i.ico.ico-search'), h('i.ico.ico-bell'), h('i.ico.ico-help')),
+      h('span.shell-header__env', { 'aria-hidden': 'true' }, 'PRACTICE'),
       settings),
     h('main'),
   );
@@ -92,7 +94,7 @@ function ensureToasts() {
 }
 export function toast(text, kind = 'success') {
   ensureToasts();
-  const el = h('div.toast', { role: 'status', style: `background:${kind === 'error' ? '#b42318' : '#1f7a4a'};color:#fff;padding:10px 14px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);max-width:360px` }, text);
+  const el = h('div.toast', { role: 'status', class: `toast toast--${kind}`, style: `background:${kind === 'error' ? '#b42318' : '#1f7a4a'};color:#fff;padding:10px 14px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);max-width:360px` }, text);
   document.getElementById('toast-container').append(el);
   setTimeout(() => el.remove(), Number(scenario.toastMs ?? 4000));
 }
