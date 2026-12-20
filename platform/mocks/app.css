@@ -195,10 +195,13 @@ table.table-header th:hover { background: #e9eef6; cursor: pointer; }
 
 /* Overlays */
 .backdrop { background: rgba(13, 35, 64, .42); }
-.modal-card { border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(13,35,64,.35); }
+.modal-card { border-radius: 12px; box-shadow: 0 24px 60px rgba(13,35,64,.35); }
 .modal-card__header { background: #f6f8fb; }
 .modal-card__title { color: var(--ops-navy); }
 .context-menu { border-radius: 8px; border-color: var(--ops-line); box-shadow: 0 10px 26px rgba(13,35,64,.2); }
 .context-menu a:hover, .action-menu__item:hover { background: var(--ops-accent-soft); color: var(--ops-accent); }
 .login-card { border-radius: 12px; border-color: var(--ops-line); box-shadow: 0 12px 40px rgba(13,35,64,.12); }
 .login-card h1 { color: var(--ops-navy); }
+
+.modal-card__header { border-radius: 12px 12px 0 0; }
+.welcome-hint { margin-top: 14px; color: var(--ops-muted); font-size: 13px; }
