@@ -19,7 +19,6 @@ export async function renderWelcome() {
   main.append(
     h('h1', {}, user ? `Welcome, ${user}` : 'Welcome to Mini Ops'),
     h('p', {}, 'Mini Ops is a small order-management application for practising test automation.'),
-    h('a', { href: `${BASE}/ops/dashboard`, onClick: (e) => { e.preventDefault(); navigate('/ops/dashboard'); } }, 'Open the dashboard'),
-    h('p.welcome-hint', {}, 'Practice account: learner / practice@123'),
+    h('a', { href: `${BASE}/dashboard`, onClick: (e) => { e.preventDefault(); navigate('/dashboard'); } }, 'Open the dashboard'),
   );
 }

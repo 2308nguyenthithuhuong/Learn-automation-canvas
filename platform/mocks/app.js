@@ -106,9 +106,9 @@ export function shell(active) {
   root.replaceChildren(
     h('header.shell-header', {},
       h('span.shell-header__brand', {}, 'Mini Ops'),
-      // Dashboard opens the grid cockpit (canvas grids, Advanced Filter, details panel). The older
-      // /dashboard, /filter and /grid screens stay reachable by URL for the exercises that use them.
-      h('app-main-navigation', {}, link('/home', 'Home'), link('/ops/dashboard', 'Dashboard')),
+      // The dashboard holds the canvas grids (filter, details panel, context menu). The older /filter
+      // and /grid screens stay reachable by URL for the exercises that use them.
+      h('app-main-navigation', {}, link('/home', 'Home'), link('/dashboard', 'Dashboard')),
       h('span.shell-header__spacer'),
       h('span.shell-header__user', {}, sessionStorage.getItem('mini-ops.user') ?? 'guest')),
     h('main'),

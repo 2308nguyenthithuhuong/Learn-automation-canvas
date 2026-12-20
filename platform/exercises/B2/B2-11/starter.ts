@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 const EXPECTED = [
   { title: 'Sales Orders', pagination: 'Row 1 - 5 out of 12' },
   { title: 'Sales Orders Archive', pagination: 'Row 1 - 5 out of 230' },
-  { title: 'Purchase Orders', pagination: 'Row 1 - 4 out of 8' },
+  { title: 'Purchase Orders', pagination: 'Row 1 - 5 out of 8' },
 ];
 
 /** The dashboard widget whose header title is exactly `title`. */

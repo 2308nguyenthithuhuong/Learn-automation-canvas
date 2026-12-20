@@ -9,10 +9,10 @@
 - [B] `locator.nth(i)`: phần tử thứ `i`, **đếm từ 0** (`nth(0)` là phần tử đầu).
 
 ```ts
-const rows = page.locator('tr.row');
+const rows = page.locator('app-widget-container'); // one per widget
 const total = await rows.count();
-console.log(`rows: ${total}`);
-await expect(rows.first()).toContainText('SO-10001');
+console.log(`widgets: ${total}`);
+await expect(rows.first()).toContainText('Sales Orders');
 await expect(rows.nth(total - 1)).toBeVisible();     // the last one, same as rows.last()
 ```
 
